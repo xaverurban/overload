@@ -1,0 +1,6 @@
+dist
+dev-dist
+node_modules
+coverage
+src/data/exercises.json
+package-lock.json

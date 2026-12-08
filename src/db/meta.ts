@@ -1,0 +1,16 @@
+import { db } from './db'
+
+export type MetaKey = 'seedVersion' | 'lastBackupAt' | 'persistRequested' | 'restTimer'
+
+export async function getMeta<T>(key: MetaKey): Promise<T | undefined> {
+  const row = await db.meta.get(key)
+  return row?.value as T | undefined
+}
+
+export async function setMeta(key: MetaKey, value: unknown): Promise<void> {
+  await db.meta.put({ key, value })
+}
+
+export async function deleteMeta(key: MetaKey): Promise<void> {
+  await db.meta.delete(key)
+}

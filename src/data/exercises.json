@@ -1,0 +1,1773 @@
+[
+  {
+    "id": "seed-ab-crunch-machine",
+    "name": "Ab Crunch (Machine)",
+    "primaryMuscle": "abdominals",
+    "secondaryMuscles": [],
+    "equipment": "machine",
+    "defaultRestSec": 60
+  },
+  {
+    "id": "seed-ab-wheel-rollout",
+    "name": "Ab Wheel Rollout",
+    "primaryMuscle": "abdominals",
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": "bodyweight",
+    "defaultRestSec": 60
+  },
+  {
+    "id": "seed-alternating-bicep-curl-dumbbell",
+    "name": "Alternating Bicep Curl (Dumbbell)",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": "dumbbell",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-arnold-press-dumbbell",
+    "name": "Arnold Press (Dumbbell)",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "triceps"
+    ],
+    "equipment": "dumbbell",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-assisted-pull-up-band",
+    "name": "Assisted Pull-Up (Band)",
+    "primaryMuscle": "lats",
+    "secondaryMuscles": [
+      "abdominals",
+      "forearms",
+      "middle back"
+    ],
+    "equipment": "band",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-back-extension",
+    "name": "Back Extension",
+    "primaryMuscle": "lower back",
+    "secondaryMuscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "equipment": "bodyweight",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-back-squat-barbell",
+    "name": "Back Squat (Barbell)",
+    "primaryMuscle": "quadriceps",
+    "secondaryMuscles": [
+      "calves",
+      "glutes",
+      "hamstrings",
+      "lower back"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-bench-dip",
+    "name": "Bench Dip",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [
+      "chest",
+      "shoulders"
+    ],
+    "equipment": "bodyweight",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-bench-press-barbell",
+    "name": "Bench Press (Barbell)",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-bench-press-dumbbell",
+    "name": "Bench Press (Dumbbell)",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "equipment": "dumbbell",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-bench-press-smith-machine",
+    "name": "Bench Press (Smith Machine)",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "equipment": "smith machine",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-bent-over-row-barbell",
+    "name": "Bent-Over Row (Barbell)",
+    "primaryMuscle": "middle back",
+    "secondaryMuscles": [
+      "biceps",
+      "lats",
+      "shoulders"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-bent-over-row-dumbbell",
+    "name": "Bent-Over Row (Dumbbell)",
+    "primaryMuscle": "middle back",
+    "secondaryMuscles": [
+      "biceps",
+      "lats",
+      "shoulders"
+    ],
+    "equipment": "dumbbell",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-bent-over-row-smith-machine",
+    "name": "Bent-Over Row (Smith Machine)",
+    "primaryMuscle": "middle back",
+    "secondaryMuscles": [
+      "biceps",
+      "lats",
+      "shoulders"
+    ],
+    "equipment": "smith machine",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-bicep-curl-barbell",
+    "name": "Bicep Curl (Barbell)",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-bicep-curl-cable",
+    "name": "Bicep Curl (Cable)",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [],
+    "equipment": "cable",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-bicep-curl-dumbbell",
+    "name": "Bicep Curl (Dumbbell)",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": "dumbbell",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-bicep-curl-ez-bar",
+    "name": "Bicep Curl (EZ Bar)",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [],
+    "equipment": "ez bar",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-bicep-curl-machine",
+    "name": "Bicep Curl (Machine)",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [],
+    "equipment": "machine",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-bodyweight-squat",
+    "name": "Bodyweight Squat",
+    "primaryMuscle": "quadriceps",
+    "secondaryMuscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "equipment": "bodyweight",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-box-squat-barbell",
+    "name": "Box Squat (Barbell)",
+    "primaryMuscle": "quadriceps",
+    "secondaryMuscles": [
+      "adductors",
+      "calves",
+      "glutes",
+      "hamstrings",
+      "lower back"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-cable-crossover",
+    "name": "Cable Crossover",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": "cable",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-cable-crunch",
+    "name": "Cable Crunch",
+    "primaryMuscle": "abdominals",
+    "secondaryMuscles": [],
+    "equipment": "cable",
+    "defaultRestSec": 60
+  },
+  {
+    "id": "seed-cable-pull-through",
+    "name": "Cable Pull-Through",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [
+      "hamstrings",
+      "lower back"
+    ],
+    "equipment": "cable",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-cable-woodchop",
+    "name": "Cable Woodchop",
+    "primaryMuscle": "abdominals",
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": "cable",
+    "defaultRestSec": 60
+  },
+  {
+    "id": "seed-calf-raise-dumbbell",
+    "name": "Calf Raise (Dumbbell)",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-calf-raise-smith-machine",
+    "name": "Calf Raise (Smith Machine)",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [],
+    "equipment": "smith machine",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-captains-chair-knee-raise",
+    "name": "Captain's Chair Knee Raise",
+    "primaryMuscle": "abdominals",
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "defaultRestSec": 60
+  },
+  {
+    "id": "seed-chest-dip",
+    "name": "Chest Dip",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "equipment": "bodyweight",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-chest-fly-dumbbell",
+    "name": "Chest Fly (Dumbbell)",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-chest-press-machine",
+    "name": "Chest Press (Machine)",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "equipment": "machine",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-chest-supported-row-dumbbell",
+    "name": "Chest-Supported Row (Dumbbell)",
+    "primaryMuscle": "middle back",
+    "secondaryMuscles": [
+      "biceps",
+      "forearms",
+      "lats",
+      "shoulders"
+    ],
+    "equipment": "dumbbell",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-chest-supported-t-bar-row",
+    "name": "Chest-Supported T-Bar Row",
+    "primaryMuscle": "middle back",
+    "secondaryMuscles": [
+      "biceps",
+      "lats"
+    ],
+    "equipment": "machine",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-chin-up",
+    "name": "Chin-Up",
+    "primaryMuscle": "lats",
+    "secondaryMuscles": [
+      "biceps",
+      "forearms",
+      "middle back"
+    ],
+    "equipment": "bodyweight",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-clean-and-press-barbell",
+    "name": "Clean and Press (Barbell)",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "abdominals",
+      "calves",
+      "glutes",
+      "hamstrings",
+      "lower back",
+      "middle back",
+      "quadriceps",
+      "traps",
+      "triceps"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-close-grip-bench-press-barbell",
+    "name": "Close-Grip Bench Press (Barbell)",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [
+      "chest",
+      "shoulders"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-close-grip-lat-pulldown-cable",
+    "name": "Close-Grip Lat Pulldown (Cable)",
+    "primaryMuscle": "lats",
+    "secondaryMuscles": [
+      "biceps",
+      "middle back",
+      "shoulders"
+    ],
+    "equipment": "cable",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-close-grip-push-up",
+    "name": "Close-Grip Push-Up",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [
+      "chest",
+      "shoulders"
+    ],
+    "equipment": "bodyweight",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-concentration-curl-dumbbell",
+    "name": "Concentration Curl (Dumbbell)",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": "dumbbell",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-crunch",
+    "name": "Crunch",
+    "primaryMuscle": "abdominals",
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "defaultRestSec": 60
+  },
+  {
+    "id": "seed-dead-bug",
+    "name": "Dead Bug",
+    "primaryMuscle": "abdominals",
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "defaultRestSec": 60
+  },
+  {
+    "id": "seed-deadlift-barbell",
+    "name": "Deadlift (Barbell)",
+    "primaryMuscle": "lower back",
+    "secondaryMuscles": [
+      "calves",
+      "forearms",
+      "glutes",
+      "hamstrings",
+      "lats",
+      "middle back",
+      "quadriceps",
+      "traps"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-decline-bench-press-barbell",
+    "name": "Decline Bench Press (Barbell)",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-decline-bench-press-dumbbell",
+    "name": "Decline Bench Press (Dumbbell)",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "equipment": "dumbbell",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-decline-crunch",
+    "name": "Decline Crunch",
+    "primaryMuscle": "abdominals",
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "defaultRestSec": 60
+  },
+  {
+    "id": "seed-decline-push-up",
+    "name": "Decline Push-Up",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "equipment": "bodyweight",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-deficit-deadlift-barbell",
+    "name": "Deficit Deadlift (Barbell)",
+    "primaryMuscle": "lower back",
+    "secondaryMuscles": [
+      "forearms",
+      "glutes",
+      "hamstrings",
+      "middle back",
+      "quadriceps",
+      "traps"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-drag-curl-barbell",
+    "name": "Drag Curl (Barbell)",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-external-rotation-cable",
+    "name": "External Rotation (Cable)",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [],
+    "equipment": "cable",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-face-pull-cable",
+    "name": "Face Pull (Cable)",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "middle back"
+    ],
+    "equipment": "cable",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-farmers-walk",
+    "name": "Farmer's Walk",
+    "primaryMuscle": "forearms",
+    "secondaryMuscles": [
+      "abdominals",
+      "glutes",
+      "hamstrings",
+      "lower back",
+      "quadriceps",
+      "traps"
+    ],
+    "equipment": "dumbbell",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-front-raise-cable",
+    "name": "Front Raise (Cable)",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [],
+    "equipment": "cable",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-front-raise-dumbbell",
+    "name": "Front Raise (Dumbbell)",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-front-raise-plate",
+    "name": "Front Raise (Plate)",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [],
+    "equipment": "plate",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-front-squat-barbell",
+    "name": "Front Squat (Barbell)",
+    "primaryMuscle": "quadriceps",
+    "secondaryMuscles": [
+      "calves",
+      "glutes",
+      "hamstrings"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-glute-bridge-barbell",
+    "name": "Glute Bridge (Barbell)",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [
+      "calves",
+      "hamstrings"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-glute-kickback-cable",
+    "name": "Glute Kickback (Cable)",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "equipment": "cable",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-glute-ham-raise",
+    "name": "Glute-Ham Raise",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "calves",
+      "glutes"
+    ],
+    "equipment": "machine",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-goblet-squat",
+    "name": "Goblet Squat",
+    "primaryMuscle": "quadriceps",
+    "secondaryMuscles": [
+      "calves",
+      "glutes",
+      "hamstrings",
+      "shoulders"
+    ],
+    "equipment": "kettlebell",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-good-morning-barbell",
+    "name": "Good Morning (Barbell)",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "abdominals",
+      "glutes",
+      "lower back"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-hack-squat-machine",
+    "name": "Hack Squat (Machine)",
+    "primaryMuscle": "quadriceps",
+    "secondaryMuscles": [
+      "calves",
+      "glutes",
+      "hamstrings"
+    ],
+    "equipment": "machine",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-hammer-curl-cable",
+    "name": "Hammer Curl (Cable)",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [],
+    "equipment": "cable",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-hammer-curl-dumbbell",
+    "name": "Hammer Curl (Dumbbell)",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-handstand-push-up",
+    "name": "Handstand Push-Up",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "triceps"
+    ],
+    "equipment": "bodyweight",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-hanging-leg-raise",
+    "name": "Hanging Leg Raise",
+    "primaryMuscle": "abdominals",
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "defaultRestSec": 60
+  },
+  {
+    "id": "seed-high-row-machine",
+    "name": "High Row (Machine)",
+    "primaryMuscle": "middle back",
+    "secondaryMuscles": [
+      "lats"
+    ],
+    "equipment": "machine",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-hip-abduction-machine",
+    "name": "Hip Abduction (Machine)",
+    "primaryMuscle": "abductors",
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "equipment": "machine",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-hip-adduction-machine",
+    "name": "Hip Adduction (Machine)",
+    "primaryMuscle": "adductors",
+    "secondaryMuscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "equipment": "machine",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-hip-thrust-barbell",
+    "name": "Hip Thrust (Barbell)",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [
+      "calves",
+      "hamstrings"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-incline-bench-press-barbell",
+    "name": "Incline Bench Press (Barbell)",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-incline-bench-press-dumbbell",
+    "name": "Incline Bench Press (Dumbbell)",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "equipment": "dumbbell",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-incline-bench-press-smith-machine",
+    "name": "Incline Bench Press (Smith Machine)",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "equipment": "smith machine",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-incline-cable-fly",
+    "name": "Incline Cable Fly",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": "cable",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-incline-chest-fly-dumbbell",
+    "name": "Incline Chest Fly (Dumbbell)",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": "dumbbell",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-incline-chest-press-machine",
+    "name": "Incline Chest Press (Machine)",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "equipment": "machine",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-incline-curl-dumbbell",
+    "name": "Incline Curl (Dumbbell)",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-inverted-row",
+    "name": "Inverted Row",
+    "primaryMuscle": "middle back",
+    "secondaryMuscles": [
+      "biceps",
+      "lats"
+    ],
+    "equipment": "bodyweight",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-iso-lateral-row-machine",
+    "name": "Iso-Lateral Row (Machine)",
+    "primaryMuscle": "lats",
+    "secondaryMuscles": [
+      "biceps",
+      "middle back"
+    ],
+    "equipment": "machine",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-jm-press-barbell",
+    "name": "JM Press (Barbell)",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [
+      "chest",
+      "shoulders"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-kettlebell-swing",
+    "name": "Kettlebell Swing",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "calves",
+      "glutes",
+      "lower back",
+      "shoulders"
+    ],
+    "equipment": "kettlebell",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-lat-pulldown-cable",
+    "name": "Lat Pulldown (Cable)",
+    "primaryMuscle": "lats",
+    "secondaryMuscles": [
+      "biceps",
+      "middle back",
+      "shoulders"
+    ],
+    "equipment": "cable",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-lateral-raise-cable",
+    "name": "Lateral Raise (Cable)",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "middle back",
+      "traps"
+    ],
+    "equipment": "cable",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-lateral-raise-dumbbell",
+    "name": "Lateral Raise (Dumbbell)",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-leg-extension-machine",
+    "name": "Leg Extension (Machine)",
+    "primaryMuscle": "quadriceps",
+    "secondaryMuscles": [],
+    "equipment": "machine",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-leg-press-machine",
+    "name": "Leg Press (Machine)",
+    "primaryMuscle": "quadriceps",
+    "secondaryMuscles": [
+      "calves",
+      "glutes",
+      "hamstrings"
+    ],
+    "equipment": "machine",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-leg-press-calf-raise-machine",
+    "name": "Leg Press Calf Raise (Machine)",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [],
+    "equipment": "machine",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-low-to-high-cable-fly",
+    "name": "Low-to-High Cable Fly",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": "cable",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-lunge-barbell",
+    "name": "Lunge (Barbell)",
+    "primaryMuscle": "quadriceps",
+    "secondaryMuscles": [
+      "calves",
+      "glutes",
+      "hamstrings"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-lunge-dumbbell",
+    "name": "Lunge (Dumbbell)",
+    "primaryMuscle": "quadriceps",
+    "secondaryMuscles": [
+      "calves",
+      "glutes",
+      "hamstrings"
+    ],
+    "equipment": "dumbbell",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-lying-leg-curl-machine",
+    "name": "Lying Leg Curl (Machine)",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [],
+    "equipment": "machine",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-nordic-hamstring-curl",
+    "name": "Nordic Hamstring Curl",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "calves",
+      "glutes",
+      "lower back"
+    ],
+    "equipment": "bodyweight",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-overhead-cable-curl",
+    "name": "Overhead Cable Curl",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [],
+    "equipment": "cable",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-overhead-press-barbell",
+    "name": "Overhead Press (Barbell)",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "triceps"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-overhead-press-smith-machine",
+    "name": "Overhead Press (Smith Machine)",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "triceps"
+    ],
+    "equipment": "smith machine",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-overhead-triceps-extension-cable",
+    "name": "Overhead Triceps Extension (Cable)",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [],
+    "equipment": "cable",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-overhead-triceps-extension-dumbbell",
+    "name": "Overhead Triceps Extension (Dumbbell)",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-pallof-press-cable",
+    "name": "Pallof Press (Cable)",
+    "primaryMuscle": "abdominals",
+    "secondaryMuscles": [
+      "chest",
+      "shoulders",
+      "triceps"
+    ],
+    "equipment": "cable",
+    "defaultRestSec": 60
+  },
+  {
+    "id": "seed-pec-deck-machine",
+    "name": "Pec Deck (Machine)",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [],
+    "equipment": "machine",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-plank",
+    "name": "Plank",
+    "primaryMuscle": "abdominals",
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "defaultRestSec": 60
+  },
+  {
+    "id": "seed-power-clean-barbell",
+    "name": "Power Clean (Barbell)",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "calves",
+      "forearms",
+      "glutes",
+      "lower back",
+      "middle back",
+      "quadriceps",
+      "shoulders",
+      "traps",
+      "triceps"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-preacher-curl-barbell",
+    "name": "Preacher Curl (Barbell)",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [],
+    "equipment": "barbell",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-preacher-curl-cable",
+    "name": "Preacher Curl (Cable)",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": "cable",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-preacher-curl-dumbbell",
+    "name": "Preacher Curl (Dumbbell)",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-preacher-curl-machine",
+    "name": "Preacher Curl (Machine)",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [],
+    "equipment": "machine",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-pull-up",
+    "name": "Pull-Up",
+    "primaryMuscle": "lats",
+    "secondaryMuscles": [
+      "biceps",
+      "middle back"
+    ],
+    "equipment": "bodyweight",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-pullover-dumbbell",
+    "name": "Pullover (Dumbbell)",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "lats",
+      "shoulders",
+      "triceps"
+    ],
+    "equipment": "dumbbell",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-push-press-barbell",
+    "name": "Push Press (Barbell)",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "quadriceps",
+      "triceps"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-push-up",
+    "name": "Push-Up",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "equipment": "bodyweight",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-rack-pull-barbell",
+    "name": "Rack Pull (Barbell)",
+    "primaryMuscle": "lower back",
+    "secondaryMuscles": [
+      "forearms",
+      "glutes",
+      "hamstrings",
+      "traps"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-rear-delt-fly-cable",
+    "name": "Rear Delt Fly (Cable)",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [],
+    "equipment": "cable",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-reverse-crunch",
+    "name": "Reverse Crunch",
+    "primaryMuscle": "abdominals",
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "defaultRestSec": 60
+  },
+  {
+    "id": "seed-reverse-curl-barbell",
+    "name": "Reverse Curl (Barbell)",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-reverse-fly-dumbbell",
+    "name": "Reverse Fly (Dumbbell)",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-reverse-lunge-dumbbell",
+    "name": "Reverse Lunge (Dumbbell)",
+    "primaryMuscle": "quadriceps",
+    "secondaryMuscles": [
+      "calves",
+      "glutes",
+      "hamstrings"
+    ],
+    "equipment": "dumbbell",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-reverse-pec-deck-machine",
+    "name": "Reverse Pec Deck (Machine)",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [],
+    "equipment": "machine",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-reverse-wrist-curl-barbell",
+    "name": "Reverse Wrist Curl (Barbell)",
+    "primaryMuscle": "forearms",
+    "secondaryMuscles": [],
+    "equipment": "barbell",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-reverse-grip-lat-pulldown-cable",
+    "name": "Reverse-Grip Lat Pulldown (Cable)",
+    "primaryMuscle": "lats",
+    "secondaryMuscles": [
+      "biceps",
+      "middle back",
+      "shoulders"
+    ],
+    "equipment": "cable",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-reverse-grip-triceps-pushdown",
+    "name": "Reverse-Grip Triceps Pushdown",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [],
+    "equipment": "cable",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-romanian-deadlift-barbell",
+    "name": "Romanian Deadlift (Barbell)",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "calves",
+      "glutes",
+      "lower back"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-romanian-deadlift-dumbbell",
+    "name": "Romanian Deadlift (Dumbbell)",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "glutes",
+      "lower back"
+    ],
+    "equipment": "dumbbell",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-russian-twist",
+    "name": "Russian Twist",
+    "primaryMuscle": "abdominals",
+    "secondaryMuscles": [
+      "lower back"
+    ],
+    "equipment": "bodyweight",
+    "defaultRestSec": 60
+  },
+  {
+    "id": "seed-seated-cable-row",
+    "name": "Seated Cable Row",
+    "primaryMuscle": "middle back",
+    "secondaryMuscles": [
+      "biceps",
+      "lats",
+      "shoulders"
+    ],
+    "equipment": "cable",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-seated-calf-raise-machine",
+    "name": "Seated Calf Raise (Machine)",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [],
+    "equipment": "machine",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-seated-dip-machine",
+    "name": "Seated Dip (Machine)",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [
+      "chest",
+      "shoulders"
+    ],
+    "equipment": "machine",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-seated-lateral-raise-dumbbell",
+    "name": "Seated Lateral Raise (Dumbbell)",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-seated-leg-curl-machine",
+    "name": "Seated Leg Curl (Machine)",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [],
+    "equipment": "machine",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-seated-overhead-press-barbell",
+    "name": "Seated Overhead Press (Barbell)",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "triceps"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-seated-rear-delt-raise-dumbbell",
+    "name": "Seated Rear Delt Raise (Dumbbell)",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-shoulder-press-dumbbell",
+    "name": "Shoulder Press (Dumbbell)",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "triceps"
+    ],
+    "equipment": "dumbbell",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-shoulder-press-machine",
+    "name": "Shoulder Press (Machine)",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "triceps"
+    ],
+    "equipment": "machine",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-shrug-barbell",
+    "name": "Shrug (Barbell)",
+    "primaryMuscle": "traps",
+    "secondaryMuscles": [],
+    "equipment": "barbell",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-shrug-cable",
+    "name": "Shrug (Cable)",
+    "primaryMuscle": "traps",
+    "secondaryMuscles": [],
+    "equipment": "cable",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-shrug-dumbbell",
+    "name": "Shrug (Dumbbell)",
+    "primaryMuscle": "traps",
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-shrug-machine",
+    "name": "Shrug (Machine)",
+    "primaryMuscle": "traps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": "machine",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-side-bend-dumbbell",
+    "name": "Side Bend (Dumbbell)",
+    "primaryMuscle": "abdominals",
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "defaultRestSec": 60
+  },
+  {
+    "id": "seed-side-plank",
+    "name": "Side Plank",
+    "primaryMuscle": "abdominals",
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": "bodyweight",
+    "defaultRestSec": 60
+  },
+  {
+    "id": "seed-single-arm-cable-row",
+    "name": "Single-Arm Cable Row",
+    "primaryMuscle": "middle back",
+    "secondaryMuscles": [
+      "biceps",
+      "lats",
+      "traps"
+    ],
+    "equipment": "cable",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-single-arm-lat-pulldown-cable",
+    "name": "Single-Arm Lat Pulldown (Cable)",
+    "primaryMuscle": "lats",
+    "secondaryMuscles": [
+      "biceps",
+      "middle back"
+    ],
+    "equipment": "cable",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-single-arm-row-dumbbell",
+    "name": "Single-Arm Row (Dumbbell)",
+    "primaryMuscle": "middle back",
+    "secondaryMuscles": [
+      "biceps",
+      "lats",
+      "shoulders"
+    ],
+    "equipment": "dumbbell",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-single-arm-triceps-pushdown",
+    "name": "Single-Arm Triceps Pushdown",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [],
+    "equipment": "cable",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-single-leg-romanian-deadlift-kettlebell",
+    "name": "Single-Leg Romanian Deadlift (Kettlebell)",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "glutes",
+      "lower back"
+    ],
+    "equipment": "kettlebell",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-sit-up",
+    "name": "Sit-Up",
+    "primaryMuscle": "abdominals",
+    "secondaryMuscles": [],
+    "equipment": "bodyweight",
+    "defaultRestSec": 60
+  },
+  {
+    "id": "seed-skull-crusher-dumbbell",
+    "name": "Skull Crusher (Dumbbell)",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [
+      "chest",
+      "shoulders"
+    ],
+    "equipment": "dumbbell",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-skull-crusher-ez-bar",
+    "name": "Skull Crusher (EZ Bar)",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": "ez bar",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-spider-curl",
+    "name": "Spider Curl",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [],
+    "equipment": "ez bar",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-split-squat-dumbbell",
+    "name": "Split Squat (Dumbbell)",
+    "primaryMuscle": "quadriceps",
+    "secondaryMuscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "equipment": "dumbbell",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-squat-smith-machine",
+    "name": "Squat (Smith Machine)",
+    "primaryMuscle": "quadriceps",
+    "secondaryMuscles": [
+      "calves",
+      "glutes",
+      "hamstrings",
+      "lower back"
+    ],
+    "equipment": "smith machine",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-standing-calf-raise-machine",
+    "name": "Standing Calf Raise (Machine)",
+    "primaryMuscle": "calves",
+    "secondaryMuscles": [],
+    "equipment": "machine",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-standing-leg-curl-machine",
+    "name": "Standing Leg Curl (Machine)",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [],
+    "equipment": "machine",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-standing-shoulder-press-dumbbell",
+    "name": "Standing Shoulder Press (Dumbbell)",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "triceps"
+    ],
+    "equipment": "dumbbell",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-step-up-dumbbell",
+    "name": "Step-Up (Dumbbell)",
+    "primaryMuscle": "quadriceps",
+    "secondaryMuscles": [
+      "calves",
+      "glutes",
+      "hamstrings"
+    ],
+    "equipment": "dumbbell",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-stiff-leg-deadlift-barbell",
+    "name": "Stiff-Leg Deadlift (Barbell)",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "glutes",
+      "lower back"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-straight-arm-pulldown-cable",
+    "name": "Straight-Arm Pulldown (Cable)",
+    "primaryMuscle": "lats",
+    "secondaryMuscles": [],
+    "equipment": "cable",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-sumo-deadlift-barbell",
+    "name": "Sumo Deadlift (Barbell)",
+    "primaryMuscle": "hamstrings",
+    "secondaryMuscles": [
+      "adductors",
+      "forearms",
+      "glutes",
+      "lower back",
+      "middle back",
+      "quadriceps",
+      "traps"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-t-bar-row",
+    "name": "T-Bar Row",
+    "primaryMuscle": "middle back",
+    "secondaryMuscles": [
+      "biceps",
+      "lats"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-trap-bar-deadlift",
+    "name": "Trap Bar Deadlift",
+    "primaryMuscle": "quadriceps",
+    "secondaryMuscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "equipment": "trap bar",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-triceps-dip",
+    "name": "Triceps Dip",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [
+      "chest",
+      "shoulders"
+    ],
+    "equipment": "bodyweight",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-triceps-extension-machine",
+    "name": "Triceps Extension (Machine)",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [],
+    "equipment": "machine",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-triceps-kickback-dumbbell",
+    "name": "Triceps Kickback (Dumbbell)",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-triceps-pushdown-bar",
+    "name": "Triceps Pushdown (Bar)",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [],
+    "equipment": "cable",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-triceps-pushdown-rope",
+    "name": "Triceps Pushdown (Rope)",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [],
+    "equipment": "cable",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-triceps-pushdown-v-bar",
+    "name": "Triceps Pushdown (V-Bar)",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [],
+    "equipment": "cable",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-underhand-row-barbell",
+    "name": "Underhand Row (Barbell)",
+    "primaryMuscle": "middle back",
+    "secondaryMuscles": [
+      "biceps",
+      "lats",
+      "shoulders"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-upright-row-barbell",
+    "name": "Upright Row (Barbell)",
+    "primaryMuscle": "shoulders",
+    "secondaryMuscles": [
+      "traps"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-upright-row-cable",
+    "name": "Upright Row (Cable)",
+    "primaryMuscle": "traps",
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": "cable",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-v-bar-lat-pulldown-cable",
+    "name": "V-Bar Lat Pulldown (Cable)",
+    "primaryMuscle": "lats",
+    "secondaryMuscles": [
+      "biceps",
+      "middle back",
+      "shoulders"
+    ],
+    "equipment": "cable",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-walking-lunge-barbell",
+    "name": "Walking Lunge (Barbell)",
+    "primaryMuscle": "quadriceps",
+    "secondaryMuscles": [
+      "calves",
+      "glutes",
+      "hamstrings"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-weighted-pull-up",
+    "name": "Weighted Pull-Up",
+    "primaryMuscle": "lats",
+    "secondaryMuscles": [
+      "biceps",
+      "middle back"
+    ],
+    "equipment": "bodyweight",
+    "defaultRestSec": 120
+  },
+  {
+    "id": "seed-wide-grip-bench-press-barbell",
+    "name": "Wide-Grip Bench Press (Barbell)",
+    "primaryMuscle": "chest",
+    "secondaryMuscles": [
+      "shoulders",
+      "triceps"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-wrist-curl-barbell",
+    "name": "Wrist Curl (Barbell)",
+    "primaryMuscle": "forearms",
+    "secondaryMuscles": [],
+    "equipment": "barbell",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-wrist-roller",
+    "name": "Wrist Roller",
+    "primaryMuscle": "forearms",
+    "secondaryMuscles": [
+      "shoulders"
+    ],
+    "equipment": "other",
+    "defaultRestSec": 90
+  },
+  {
+    "id": "seed-zercher-squat-barbell",
+    "name": "Zercher Squat (Barbell)",
+    "primaryMuscle": "quadriceps",
+    "secondaryMuscles": [
+      "calves",
+      "glutes",
+      "hamstrings"
+    ],
+    "equipment": "barbell",
+    "defaultRestSec": 180
+  },
+  {
+    "id": "seed-zottman-curl",
+    "name": "Zottman Curl",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "equipment": "dumbbell",
+    "defaultRestSec": 90
+  }
+]

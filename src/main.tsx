@@ -1,0 +1,31 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { RouterProvider } from 'react-router'
+import { Toaster } from 'sonner'
+import { SettingsProvider } from '@/app/providers/settings'
+import { ThemeSync } from '@/app/providers/theme'
+import { bootstrap } from '@/app/bootstrap'
+import { router } from '@/app/router'
+import './index.css'
+
+const root = createRoot(document.getElementById('root')!)
+
+bootstrap()
+  .catch((err: unknown) => console.warn('Startup task failed', err))
+  .finally(() => {
+    root.render(
+      <StrictMode>
+        <SettingsProvider>
+          <ThemeSync />
+          <RouterProvider router={router} />
+          <Toaster
+            position="top-center"
+            theme="system"
+            toastOptions={{
+              className: '!bg-card !text-foreground !border-border !rounded-lg',
+            }}
+          />
+        </SettingsProvider>
+      </StrictMode>,
+    )
+  })
