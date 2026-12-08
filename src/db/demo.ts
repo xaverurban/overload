@@ -112,13 +112,26 @@ export async function loadDemoData(now = new Date()): Promise<void> {
         updatedAt: ts,
       })),
     )
+    // Weekly waist readings that follow the weight trend (about 1 cm per kg).
+    await db.measurements.bulkAdd(
+      demo.bodyWeights
+        .filter((_, i) => i % 7 === 0)
+        .map((b) => ({
+          id: newId(),
+          type: 'waist' as const,
+          date: b.date,
+          valueCm: Math.round((88 + (b.weightKg - 84)) * 10) / 10,
+          createdAt: ts,
+          updatedAt: ts,
+        })),
+    )
   })
   await updateSettings({
     heightCm: 180,
     goalStartDate: localDateKey(demo.start),
     goalStartWeightKg: 84,
     goalWeightKg: 78,
-    targetRateKgPerWeek: -0.35,
+    targetRateKgPerWeek: 0.25,
   })
   await recomputeAllPRs()
 }

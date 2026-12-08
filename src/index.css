@@ -26,6 +26,7 @@
   --gold-ink: #92600a;
   --up: #15803d;
   --down: #c2410c;
+  --warn: #b45309;
   --danger: #dc2626;
   --danger-foreground: #ffffff;
   --overlay: rgb(10 10 11 / 0.45);
@@ -51,6 +52,7 @@
   --gold-ink: #f5c542;
   --up: #4ade80;
   --down: #f2777a;
+  --warn: #fbbf24;
   --danger: #ef4444;
   --danger-foreground: #ffffff;
   --overlay: rgb(0 0 0 / 0.6);
@@ -78,6 +80,7 @@
   --color-gold-ink: var(--gold-ink);
   --color-up: var(--up);
   --color-down: var(--down);
+  --color-warn: var(--warn);
   --color-danger: var(--danger);
   --color-danger-foreground: var(--danger-foreground);
   --color-overlay: var(--overlay);
