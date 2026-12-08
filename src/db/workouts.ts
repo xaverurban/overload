@@ -2,6 +2,7 @@ import { db, recordDeletions } from './db'
 import type { SetType, Workout, WorkoutExercise, WorkoutSet } from './types'
 import { newId, nowIso } from '@/lib/ids'
 import { prefillFor } from '@/lib/sets'
+import { recomputePRs } from './prs'
 
 const DEFAULT_SET_COUNT = 3
 
@@ -311,7 +312,7 @@ export interface FinishResult {
  * and the template's lastUsedAt is updated. Refuses (ok: false) if nothing was completed.
  */
 export async function finishWorkout(workoutId: string): Promise<FinishResult> {
-  return db.transaction('rw', [...WORKOUT_TABLES, db.deletions], async () => {
+  const res = await db.transaction('rw', [...WORKOUT_TABLES, db.deletions], async () => {
     const workout = await db.workouts.get(workoutId)
     if (!workout || workout.status !== 'active') return { ok: false, droppedSets: 0 }
     const wes = await db.workoutExercises.where('workoutId').equals(workoutId).sortBy('order')
@@ -347,10 +348,19 @@ export async function finishWorkout(workoutId: string): Promise<FinishResult> {
     }
     return { ok: true, droppedSets: dropped.length }
   })
+  if (res.ok) await recomputePRs(await workoutExerciseIds(workoutId))
+  return res
 }
 
-/** Deletes a workout and everything in it. */
+async function workoutExerciseIds(workoutId: string): Promise<string[]> {
+  const wes = await db.workoutExercises.where('workoutId').equals(workoutId).toArray()
+  return wes.map((we) => we.exerciseId)
+}
+
+/** Deletes a workout and everything in it, then repairs the PR history it was part of. */
 export async function deleteWorkout(workoutId: string): Promise<void> {
+  const wasDone = (await db.workouts.get(workoutId))?.status === 'done'
+  const exerciseIds = await workoutExerciseIds(workoutId)
   await db.transaction(
     'rw',
     [db.workouts, db.workoutExercises, db.sets, db.personalRecords, db.deletions],
@@ -366,6 +376,7 @@ export async function deleteWorkout(workoutId: string): Promise<void> {
       await recordDeletions('workouts', [workoutId])
     },
   )
+  if (wasDone) await recomputePRs(exerciseIds)
 }
 
 export const discardWorkout = deleteWorkout

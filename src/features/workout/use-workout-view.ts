@@ -1,6 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/db/db'
 import { previousPerformance } from '@/db/workouts'
+import { historyBests } from '@/db/prs'
+import type { Bests } from '@/lib/prs'
 import type { Exercise, Workout, WorkoutExercise, WorkoutSet } from '@/db/types'
 
 export interface WorkoutItem {
@@ -59,4 +61,16 @@ export function usePreviousSets(
     }
     return map
   }, [key, workout?.id, workout?.startedAt])
+}
+
+/** Per-exercise bests from history before this workout, for live PR badges. */
+export function useHistoryBests(
+  exerciseIds: string[],
+  workout: Pick<Workout, 'id' | 'startedAt'> | undefined,
+): Map<string, Bests> | undefined {
+  const key = [...new Set(exerciseIds)].sort().join(',')
+  return useLiveQuery(
+    async () => (workout && key ? historyBests(key.split(','), workout) : new Map<string, Bests>()),
+    [key, workout?.id, workout?.startedAt],
+  )
 }

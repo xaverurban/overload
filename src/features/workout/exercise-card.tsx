@@ -29,9 +29,9 @@ interface ExerciseCardProps {
   onToggleSet: (item: WorkoutItem, set: WorkoutSet) => void
   onReorder: () => void
   onRemove: () => void
-  /** Optional per-set badge (Phase 3: comparison / PR). */
-  badgeFor?: (set: WorkoutSet, index: number) => React.ReactNode
-  /** Optional chip under the header (Phase 3: progression hint). */
+  /** Badge shown on a ticked set (comparison with last time, or PR). */
+  badgeFor?: (set: WorkoutSet, index: number, previous: WorkoutSet | null) => React.ReactNode
+  /** Optional chip under the header (progression hint). */
   hint?: React.ReactNode
 }
 
@@ -149,7 +149,7 @@ export function ExerciseCard({
               repPlaceholder={repPlaceholder}
               exerciseName={name}
               onToggle={(set) => onToggleSet(item, set)}
-              badge={badgeFor?.(s, i)}
+              badge={badgeFor?.(s, i, prevMatched[i] ?? null)}
             />
           ))}
         </div>

@@ -28,6 +28,11 @@ export const router = createBrowserRouter(
       children: [
         { path: 'settings', lazy: lazyPage(() => import('@/features/settings/settings-page')) },
         { path: 'workout', element: <ActiveWorkoutPage /> },
+        { path: 'summary/:id', lazy: lazyPage(() => import('@/features/workout/summary-page')) },
+        {
+          path: 'history/:id',
+          lazy: lazyPage(() => import('@/features/history/workout-detail-page')),
+        },
         {
           path: 'templates/:id',
           lazy: lazyPage(() => import('@/features/templates/template-editor')),

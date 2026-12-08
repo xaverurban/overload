@@ -297,7 +297,7 @@ interface NumberFieldProps {
  * Text input with a numeric keypad. While focused it edits a local draft (so "62." can be
  * typed); every valid keystroke is saved immediately, so nothing is lost on refresh.
  */
-function NumberField({
+export function NumberField({
   field,
   value,
   display = String,

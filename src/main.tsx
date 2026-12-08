@@ -21,6 +21,8 @@ bootstrap()
           <Toaster
             position="top-center"
             theme="system"
+            duration={2500}
+            offset={{ top: 'calc(env(safe-area-inset-top) + 8px)' }}
             toastOptions={{
               className: '!bg-card !text-foreground !border-border !rounded-lg',
             }}

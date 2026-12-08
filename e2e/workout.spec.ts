@@ -36,7 +36,9 @@ test('create a template, log a workout, survive a reload, finish', async ({ page
   await page.getByRole('button', { name: 'Skip' }).click()
   await page.getByRole('button', { name: 'Finish', exact: true }).click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Finish' }).click()
-  await expect(page).toHaveURL(/history/)
+  await expect(page).toHaveURL(/summary/)
+  await expect(page.getByText('Workout complete')).toBeVisible()
+  await page.getByRole('link', { name: 'Done' }).click()
 
   // Next time the set is pre-filled from last time: one tap to log.
   await page.goto('/train')
@@ -44,6 +46,27 @@ test('create a template, log a workout, survive a reload, finish', async ({ page
   await expect(page.getByLabel('Weight in kg, set 1, Bench Press (Barbell)')).toHaveValue('60')
   await expect(page.getByLabel('Reps, set 1, Bench Press (Barbell)')).toHaveValue('10')
   await expect(page.getByRole('button', { name: /Previous: 60 × 10/ })).toBeVisible()
+
+  // Beat last time: live PR badge, then PRs on the summary and in history.
+  await page.getByLabel('Weight in kg, set 1, Bench Press (Barbell)').fill('65')
+  await page.getByRole('button', { name: 'Complete set 1' }).click()
+  await expect(page.getByText('PR', { exact: true }).first()).toBeVisible()
+  await page.getByRole('button', { name: 'Finish', exact: true }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Finish' }).click()
+  await expect(page.getByText(/personal record/)).toBeVisible()
+  await expect(page.getByText('Heaviest weight')).toBeVisible()
+  await page.getByRole('link', { name: 'Done' }).click()
+
+  await page.getByRole('link', { name: 'History' }).click()
+  await expect(page.getByText('This week')).toBeVisible()
+  await page
+    .getByRole('link', { name: /Push Day/ })
+    .first()
+    .click()
+  await page.getByRole('button', { name: 'Edit' }).click()
+  await page.getByLabel('Reps, set 1, Bench Press (Barbell)').fill('12')
+  await page.getByRole('button', { name: 'Done' }).click()
+  await expect(page.getByText('65 kg × 12')).toBeVisible()
 
   expect(errors).toEqual([])
 })

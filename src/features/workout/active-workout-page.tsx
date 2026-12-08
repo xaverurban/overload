@@ -25,10 +25,19 @@ import { useWakeLock } from '@/hooks/use-wake-lock'
 import { haptics, unlockAudio } from '@/hooks/feedback'
 import { formatDuration } from '@/lib/dates'
 import { resolveRestSec } from '@/lib/rest'
+import { compareSet } from '@/lib/compare'
+import { livePR, prLabel } from '@/lib/prs'
+import { PRBadge, TrendBadge } from '@/components/shared/set-badge'
+import { ProgressionChip } from './progression-chip'
 import { ExerciseCard } from './exercise-card'
 import { RestTimerBar } from './rest-timer-bar'
 import { ReorderSheet } from './reorder-sheet'
-import { usePreviousSets, useWorkoutView, type WorkoutItem } from './use-workout-view'
+import {
+  useHistoryBests,
+  usePreviousSets,
+  useWorkoutView,
+  type WorkoutItem,
+} from './use-workout-view'
 
 export default function ActiveWorkoutPage() {
   const active = useActiveWorkout()
@@ -43,7 +52,9 @@ function ActiveWorkout({ workoutId }: { workoutId: string }) {
   const navigate = useNavigate()
   const settings = useSettings()
   const view = useWorkoutView(workoutId)
-  const previous = usePreviousSets(view?.items.map((i) => i.we.exerciseId) ?? [], view?.workout)
+  const exerciseIds = view?.items.map((i) => i.we.exerciseId) ?? []
+  const previous = usePreviousSets(exerciseIds, view?.workout)
+  const bests = useHistoryBests(exerciseIds, view?.workout)
   const now = useNow(1000)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [reorderOpen, setReorderOpen] = useState(false)
@@ -59,11 +70,32 @@ function ActiveWorkout({ workoutId }: { workoutId: string }) {
   const doneSets = allSets.filter((s) => s.completed).length
   const untickedWithValues = allSets.filter((s) => !s.completed).length
 
+  /** PR type for a ticked set, judged against history and earlier sets of this exercise today. */
+  const prFor = (item: WorkoutItem, set: WorkoutSet) => {
+    const b = bests?.get(item.we.exerciseId)
+    if (!b) return null
+    const earlier = item.sets.filter((s) => s.completed && s.id !== set.id && s.order < set.order)
+    return livePR(set, b, earlier)
+  }
+
+  const badgeFor =
+    (item: WorkoutItem) => (set: WorkoutSet, _i: number, prev: WorkoutSet | null) => {
+      if (!set.completed) return null
+      const pr = prFor(item, set)
+      if (pr) return <PRBadge label={pr === 'reps-at-weight' ? 'Rep PR' : 'PR'} />
+      const cmp = compareSet(set, prev, settings.unit)
+      return cmp ? <TrendBadge trend={cmp.trend} label={cmp.label} /> : null
+    }
+
   const onToggleSet = async (item: WorkoutItem, set: WorkoutSet) => {
     unlockAudio()
     const completed = await toggleSetComplete(set.id)
     if (completed) {
-      haptics.tick()
+      const pr = prFor(item, { ...set, completed: true, weightKg: set.weightKg ?? 0 })
+      if (pr) {
+        haptics.pr()
+        toast(`${prLabel(pr)}: new personal record`, { icon: '🏆' })
+      } else haptics.tick()
       await startRestTimer(
         resolveRestSec(item.we.restSec, item.exercise?.defaultRestSec, settings.defaultRestSec),
         item.we.id,
@@ -75,12 +107,11 @@ function ActiveWorkout({ workoutId }: { workoutId: string }) {
     const res = await finishWorkout(workoutId)
     if (!res.ok) return
     await clearRestTimer()
-    toast.success('Workout saved. Nice work.')
-    navigate('/history', { replace: true })
+    navigate(`/summary/${workoutId}`, { replace: true })
   }
 
   return (
-    <div className="pb-32">
+    <div className="-mt-[env(safe-area-inset-top)] pb-32">
       <header className="sticky top-0 z-30 -mx-[env(safe-area-inset-left)] border-b bg-background/90 pt-safe backdrop-blur-xl">
         <div className="flex items-center gap-1 px-2 py-2">
           <Button
@@ -138,6 +169,16 @@ function ActiveWorkout({ workoutId }: { workoutId: string }) {
             onToggleSet={onToggleSet}
             onReorder={() => setReorderOpen(true)}
             onRemove={() => setToRemove(item)}
+            badgeFor={badgeFor(item)}
+            hint={
+              item.we.repRangeMax ? (
+                <ProgressionChip
+                  previous={previous?.get(item.we.exerciseId) ?? []}
+                  repRangeMax={item.we.repRangeMax}
+                  sets={item.sets}
+                />
+              ) : null
+            }
           />
         ))}
         {items.length > 0 && (
