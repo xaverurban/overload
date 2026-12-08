@@ -264,13 +264,6 @@ function equipmentFor(display, src) {
   return EQUIPMENT_FROM_SOURCE[src.equipment ?? 'other'] ?? 'other'
 }
 
-function restFor(src, equipment, primary) {
-  if (primary === 'abdominals') return 60
-  if (src.mechanic === 'compound' && ['barbell', 'trap bar'].includes(equipment)) return 180
-  if (src.mechanic === 'compound') return 120
-  return 90
-}
-
 async function loadSource(arg) {
   if (arg) return JSON.parse(await readFile(arg, 'utf8'))
   const res = await fetch(SOURCE_URL)
@@ -300,7 +293,6 @@ const out = CURATED.map(([name, display]) => {
     primaryMuscle,
     secondaryMuscles: src.secondaryMuscles.filter((m) => m !== primaryMuscle),
     equipment,
-    defaultRestSec: restFor(src, equipment, primaryMuscle),
   }
 }).sort((a, b) => a.name.localeCompare(b.name))
 

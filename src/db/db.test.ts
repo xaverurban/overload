@@ -21,10 +21,10 @@ describe('seed', () => {
   it('never overwrites a user edit to a built-in exercise', async () => {
     await ensureSeed()
     const id = seed[0]!.id
-    await db.exercises.update(id, { defaultRestSec: 42 })
+    await db.exercises.update(id, { notes: 'elbows tucked' })
     await db.meta.delete('seedVersion')
     await ensureSeed()
-    expect((await db.exercises.get(id))?.defaultRestSec).toBe(42)
+    expect((await db.exercises.get(id))?.notes).toBe('elbows tucked')
   })
 
   it('has unique ids and sane fields', () => {
@@ -32,7 +32,7 @@ describe('seed', () => {
     expect(seed.length).toBeGreaterThanOrEqual(150)
     for (const s of seed) {
       expect(s.name).toBeTruthy()
-      expect(s.defaultRestSec).toBeGreaterThan(0)
+      expect(s.primaryMuscle).toBeTruthy()
     }
   })
 })

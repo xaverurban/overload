@@ -1,19 +1,268 @@
-import { Dumbbell } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Copy, Dumbbell, MoreHorizontal, Pencil, Play, Plus, Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
 import { PageHeader } from '@/components/shared/page-header'
 import { EmptyState } from '@/components/shared/empty-state'
+import { ProgressRing } from '@/components/shared/progress-ring'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/alert-dialog'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { useSettings } from '@/app/providers/settings'
+import { db } from '@/db/db'
+import { deleteTemplate, duplicateTemplate } from '@/db/templates'
+import { discardWorkout, startWorkout } from '@/db/workouts'
+import type { Exercise, Template } from '@/db/types'
+import { useActiveWorkout } from '@/hooks/use-active-workout'
+import { unlockAudio } from '@/hooks/feedback'
 import { greeting } from '@/lib/greeting'
+import { relativeDay } from '@/lib/dates'
+import { weeklyStreak, workoutsThisWeek } from '@/lib/streaks'
 
 export default function TrainHome() {
+  const settings = useSettings()
+  const navigate = useNavigate()
+  const active = useActiveWorkout()
+  const templates = useLiveQuery(
+    async () =>
+      (await db.templates.toArray()).sort(
+        (a, b) =>
+          (b.lastUsedAt ?? '').localeCompare(a.lastUsedAt ?? '') || a.name.localeCompare(b.name),
+      ),
+    [],
+  )
+  const exercises = useLiveQuery(
+    async () => new Map((await db.exercises.toArray()).map((e) => [e.id, e])),
+    [],
+  )
+  const doneStarts = useLiveQuery(
+    async () =>
+      (await db.workouts.where('status').equals('done').toArray()).map((w) => w.startedAt),
+    [],
+  )
+  const [pendingStart, setPendingStart] = useState<{ templateId?: string } | null>(null)
+  const [toDelete, setToDelete] = useState<Template | null>(null)
+
+  const now = new Date()
+  const thisWeek = workoutsThisWeek(doneStarts ?? [], now, settings.weekStartsOn)
+  const streak = weeklyStreak(
+    doneStarts ?? [],
+    settings.weeklyWorkoutGoal,
+    now,
+    settings.weekStartsOn,
+  )
+  const goal = settings.weeklyWorkoutGoal
+
+  const begin = async (templateId?: string) => {
+    unlockAudio()
+    if (active) {
+      setPendingStart({ templateId })
+      return
+    }
+    await startWorkout({ templateId })
+    navigate('/workout')
+  }
+
   return (
     <>
-      <PageHeader subtitle={greeting(new Date())} title="Train" />
-      <div className="px-4">
-        <EmptyState
-          icon={Dumbbell}
-          title="Build your first template"
-          body="Templates hold the exercises you repeat. One tap and the whole workout is loaded."
-        />
+      <PageHeader subtitle={greeting(now)} title="Train" />
+      <div className="space-y-6 px-4">
+        <section
+          aria-label="This week"
+          className="flex items-center gap-4 rounded-lg border bg-card p-4"
+        >
+          <ProgressRing
+            value={thisWeek}
+            max={goal}
+            label={`${thisWeek} of ${goal} workouts this week`}
+          >
+            <span className="text-xl font-extrabold">
+              {thisWeek}
+              <span className="text-sm font-semibold text-muted-foreground">/{goal}</span>
+            </span>
+          </ProgressRing>
+          <div className="min-w-0">
+            <p className="text-lg leading-tight font-bold">
+              {thisWeek >= goal ? 'Weekly goal hit' : `${goal - thisWeek} more to hit your goal`}
+            </p>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              {streak > 0
+                ? `${streak}-week streak${thisWeek >= goal ? '' : ' — keep it alive'}`
+                : 'Hit your weekly goal to start a streak'}
+            </p>
+          </div>
+        </section>
+
+        <section>
+          <div className="mb-2 flex min-h-9 items-center justify-between">
+            <h2 className="text-lg font-bold">Templates</h2>
+            {templates && templates.length > 0 && (
+              <Link
+                to="/templates/new"
+                className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+              >
+                <Plus /> New
+              </Link>
+            )}
+          </div>
+          {templates && templates.length === 0 && (
+            <EmptyState
+              icon={Dumbbell}
+              title="Build your first template"
+              body="Templates hold the exercises you repeat. One tap and the whole workout is loaded."
+              action={
+                <Link to="/templates/new" className={buttonVariants()}>
+                  <Plus /> Create your first template
+                </Link>
+              }
+            />
+          )}
+          <ul className="space-y-3">
+            {templates?.map((t) => (
+              <li key={t.id}>
+                <TemplateCard
+                  template={t}
+                  exercises={exercises}
+                  onStart={() => begin(t.id)}
+                  onEdit={() => navigate(`/templates/${t.id}`)}
+                  onDuplicate={async () => {
+                    await duplicateTemplate(t.id)
+                    toast.success('Template duplicated')
+                  }}
+                  onDelete={() => setToDelete(t)}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <Button variant="secondary" size="lg" className="w-full" onClick={() => begin()}>
+          <Play /> Start empty workout
+        </Button>
       </div>
+
+      <ConfirmDialog
+        open={!!pendingStart}
+        onOpenChange={(o) => !o && setPendingStart(null)}
+        title="A workout is in progress"
+        description={`Discard “${active?.name ?? ''}” and start a new one? This can't be undone.`}
+        confirmLabel="Discard & start"
+        destructive
+        onConfirm={async () => {
+          if (active) await discardWorkout(active.id)
+          await startWorkout({ templateId: pendingStart?.templateId })
+          setPendingStart(null)
+          navigate('/workout')
+        }}
+      >
+        <Button variant="outline" onClick={() => navigate('/workout')}>
+          Resume current workout
+        </Button>
+      </ConfirmDialog>
+      <ConfirmDialog
+        open={!!toDelete}
+        onOpenChange={(o) => !o && setToDelete(null)}
+        title={`Delete “${toDelete?.name ?? ''}”?`}
+        description="Past workouts stay in your history."
+        confirmLabel="Delete"
+        destructive
+        onConfirm={async () => {
+          if (toDelete) await deleteTemplate(toDelete.id)
+          setToDelete(null)
+        }}
+      />
     </>
+  )
+}
+
+function TemplateCard({
+  template,
+  exercises,
+  onStart,
+  onEdit,
+  onDuplicate,
+  onDelete,
+}: {
+  template: Template
+  exercises: Map<string, Exercise> | undefined
+  onStart: () => void
+  onEdit: () => void
+  onDuplicate: () => void
+  onDelete: () => void
+}) {
+  const names = [...template.exercises]
+    .sort((a, b) => a.order - b.order)
+    .map((e) => exercises?.get(e.exerciseId)?.name)
+    .filter(Boolean)
+  const count = template.exercises.length
+  return (
+    <div className="relative overflow-hidden rounded-lg border bg-card transition-transform active:scale-[0.99]">
+      <span
+        className="absolute inset-y-0 left-0 w-1.5"
+        style={{ backgroundColor: template.colour }}
+        aria-hidden
+      />
+      <button
+        type="button"
+        onClick={onStart}
+        className="flex w-full items-start gap-3 py-4 pr-14 pl-5 text-left"
+        aria-label={`Start ${template.name}`}
+      >
+        <span
+          className="grid size-12 shrink-0 place-items-center rounded-md text-2xl"
+          style={{ backgroundColor: `${template.colour}22` }}
+          aria-hidden
+        >
+          {template.emoji ?? '💪'}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-lg leading-tight font-bold">{template.name}</span>
+          <span className="mt-0.5 block text-sm text-muted-foreground">
+            {count} exercise{count === 1 ? '' : 's'}
+            {' · '}
+            {template.lastUsedAt ? `last done ${relativeDay(template.lastUsedAt)}` : 'not done yet'}
+          </span>
+          {names.length > 0 && (
+            <span className="mt-1.5 line-clamp-1 block text-xs text-muted-foreground/80">
+              {names.join(' · ')}
+            </span>
+          )}
+        </span>
+      </button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute top-2.5 right-2"
+            aria-label={`${template.name} options`}
+          >
+            <MoreHorizontal />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem onSelect={onStart}>
+            <Play /> Start
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={onEdit}>
+            <Pencil /> Edit
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={onDuplicate}>
+            <Copy /> Duplicate
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem destructive onSelect={onDelete}>
+            <Trash2 /> Delete
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   )
 }

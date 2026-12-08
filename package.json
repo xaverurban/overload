@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc -b",
-    "seed:exercises": "node scripts/build-exercises.mjs"
+    "seed:exercises": "node scripts/build-exercises.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",

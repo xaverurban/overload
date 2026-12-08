@@ -4,8 +4,7 @@
     "name": "Ab Crunch (Machine)",
     "primaryMuscle": "abdominals",
     "secondaryMuscles": [],
-    "equipment": "machine",
-    "defaultRestSec": 60
+    "equipment": "machine"
   },
   {
     "id": "seed-ab-wheel-rollout",
@@ -14,8 +13,7 @@
     "secondaryMuscles": [
       "shoulders"
     ],
-    "equipment": "bodyweight",
-    "defaultRestSec": 60
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-alternating-bicep-curl-dumbbell",
@@ -24,8 +22,7 @@
     "secondaryMuscles": [
       "forearms"
     ],
-    "equipment": "dumbbell",
-    "defaultRestSec": 90
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-arnold-press-dumbbell",
@@ -34,8 +31,7 @@
     "secondaryMuscles": [
       "triceps"
     ],
-    "equipment": "dumbbell",
-    "defaultRestSec": 120
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-assisted-pull-up-band",
@@ -46,8 +42,7 @@
       "forearms",
       "middle back"
     ],
-    "equipment": "band",
-    "defaultRestSec": 120
+    "equipment": "band"
   },
   {
     "id": "seed-back-extension",
@@ -57,8 +52,7 @@
       "glutes",
       "hamstrings"
     ],
-    "equipment": "bodyweight",
-    "defaultRestSec": 90
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-back-squat-barbell",
@@ -70,8 +64,7 @@
       "hamstrings",
       "lower back"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-bench-dip",
@@ -81,8 +74,7 @@
       "chest",
       "shoulders"
     ],
-    "equipment": "bodyweight",
-    "defaultRestSec": 120
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-bench-press-barbell",
@@ -92,8 +84,7 @@
       "shoulders",
       "triceps"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-bench-press-dumbbell",
@@ -103,8 +94,7 @@
       "shoulders",
       "triceps"
     ],
-    "equipment": "dumbbell",
-    "defaultRestSec": 120
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-bench-press-smith-machine",
@@ -114,8 +104,7 @@
       "shoulders",
       "triceps"
     ],
-    "equipment": "smith machine",
-    "defaultRestSec": 120
+    "equipment": "smith machine"
   },
   {
     "id": "seed-bent-over-row-barbell",
@@ -126,8 +115,7 @@
       "lats",
       "shoulders"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-bent-over-row-dumbbell",
@@ -138,8 +126,7 @@
       "lats",
       "shoulders"
     ],
-    "equipment": "dumbbell",
-    "defaultRestSec": 120
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-bent-over-row-smith-machine",
@@ -150,8 +137,7 @@
       "lats",
       "shoulders"
     ],
-    "equipment": "smith machine",
-    "defaultRestSec": 120
+    "equipment": "smith machine"
   },
   {
     "id": "seed-bicep-curl-barbell",
@@ -160,16 +146,14 @@
     "secondaryMuscles": [
       "forearms"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 90
+    "equipment": "barbell"
   },
   {
     "id": "seed-bicep-curl-cable",
     "name": "Bicep Curl (Cable)",
     "primaryMuscle": "biceps",
     "secondaryMuscles": [],
-    "equipment": "cable",
-    "defaultRestSec": 90
+    "equipment": "cable"
   },
   {
     "id": "seed-bicep-curl-dumbbell",
@@ -178,24 +162,21 @@
     "secondaryMuscles": [
       "forearms"
     ],
-    "equipment": "dumbbell",
-    "defaultRestSec": 90
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-bicep-curl-ez-bar",
     "name": "Bicep Curl (EZ Bar)",
     "primaryMuscle": "biceps",
     "secondaryMuscles": [],
-    "equipment": "ez bar",
-    "defaultRestSec": 90
+    "equipment": "ez bar"
   },
   {
     "id": "seed-bicep-curl-machine",
     "name": "Bicep Curl (Machine)",
     "primaryMuscle": "biceps",
     "secondaryMuscles": [],
-    "equipment": "machine",
-    "defaultRestSec": 90
+    "equipment": "machine"
   },
   {
     "id": "seed-bodyweight-squat",
@@ -205,8 +186,7 @@
       "glutes",
       "hamstrings"
     ],
-    "equipment": "bodyweight",
-    "defaultRestSec": 120
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-box-squat-barbell",
@@ -219,8 +199,7 @@
       "hamstrings",
       "lower back"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-cable-crossover",
@@ -229,16 +208,14 @@
     "secondaryMuscles": [
       "shoulders"
     ],
-    "equipment": "cable",
-    "defaultRestSec": 90
+    "equipment": "cable"
   },
   {
     "id": "seed-cable-crunch",
     "name": "Cable Crunch",
     "primaryMuscle": "abdominals",
     "secondaryMuscles": [],
-    "equipment": "cable",
-    "defaultRestSec": 60
+    "equipment": "cable"
   },
   {
     "id": "seed-cable-pull-through",
@@ -248,8 +225,7 @@
       "hamstrings",
       "lower back"
     ],
-    "equipment": "cable",
-    "defaultRestSec": 120
+    "equipment": "cable"
   },
   {
     "id": "seed-cable-woodchop",
@@ -258,32 +234,28 @@
     "secondaryMuscles": [
       "shoulders"
     ],
-    "equipment": "cable",
-    "defaultRestSec": 60
+    "equipment": "cable"
   },
   {
     "id": "seed-calf-raise-dumbbell",
     "name": "Calf Raise (Dumbbell)",
     "primaryMuscle": "calves",
     "secondaryMuscles": [],
-    "equipment": "dumbbell",
-    "defaultRestSec": 90
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-calf-raise-smith-machine",
     "name": "Calf Raise (Smith Machine)",
     "primaryMuscle": "calves",
     "secondaryMuscles": [],
-    "equipment": "smith machine",
-    "defaultRestSec": 90
+    "equipment": "smith machine"
   },
   {
     "id": "seed-captains-chair-knee-raise",
     "name": "Captain's Chair Knee Raise",
     "primaryMuscle": "abdominals",
     "secondaryMuscles": [],
-    "equipment": "bodyweight",
-    "defaultRestSec": 60
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-chest-dip",
@@ -293,16 +265,14 @@
       "shoulders",
       "triceps"
     ],
-    "equipment": "bodyweight",
-    "defaultRestSec": 120
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-chest-fly-dumbbell",
     "name": "Chest Fly (Dumbbell)",
     "primaryMuscle": "chest",
     "secondaryMuscles": [],
-    "equipment": "dumbbell",
-    "defaultRestSec": 90
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-chest-press-machine",
@@ -312,8 +282,7 @@
       "shoulders",
       "triceps"
     ],
-    "equipment": "machine",
-    "defaultRestSec": 120
+    "equipment": "machine"
   },
   {
     "id": "seed-chest-supported-row-dumbbell",
@@ -325,8 +294,7 @@
       "lats",
       "shoulders"
     ],
-    "equipment": "dumbbell",
-    "defaultRestSec": 120
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-chest-supported-t-bar-row",
@@ -336,8 +304,7 @@
       "biceps",
       "lats"
     ],
-    "equipment": "machine",
-    "defaultRestSec": 120
+    "equipment": "machine"
   },
   {
     "id": "seed-chin-up",
@@ -348,8 +315,7 @@
       "forearms",
       "middle back"
     ],
-    "equipment": "bodyweight",
-    "defaultRestSec": 120
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-clean-and-press-barbell",
@@ -366,8 +332,7 @@
       "traps",
       "triceps"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-close-grip-bench-press-barbell",
@@ -377,8 +342,7 @@
       "chest",
       "shoulders"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-close-grip-lat-pulldown-cable",
@@ -389,8 +353,7 @@
       "middle back",
       "shoulders"
     ],
-    "equipment": "cable",
-    "defaultRestSec": 120
+    "equipment": "cable"
   },
   {
     "id": "seed-close-grip-push-up",
@@ -400,8 +363,7 @@
       "chest",
       "shoulders"
     ],
-    "equipment": "bodyweight",
-    "defaultRestSec": 120
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-concentration-curl-dumbbell",
@@ -410,24 +372,21 @@
     "secondaryMuscles": [
       "forearms"
     ],
-    "equipment": "dumbbell",
-    "defaultRestSec": 90
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-crunch",
     "name": "Crunch",
     "primaryMuscle": "abdominals",
     "secondaryMuscles": [],
-    "equipment": "bodyweight",
-    "defaultRestSec": 60
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-dead-bug",
     "name": "Dead Bug",
     "primaryMuscle": "abdominals",
     "secondaryMuscles": [],
-    "equipment": "bodyweight",
-    "defaultRestSec": 60
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-deadlift-barbell",
@@ -443,8 +402,7 @@
       "quadriceps",
       "traps"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-decline-bench-press-barbell",
@@ -454,8 +412,7 @@
       "shoulders",
       "triceps"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-decline-bench-press-dumbbell",
@@ -465,16 +422,14 @@
       "shoulders",
       "triceps"
     ],
-    "equipment": "dumbbell",
-    "defaultRestSec": 120
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-decline-crunch",
     "name": "Decline Crunch",
     "primaryMuscle": "abdominals",
     "secondaryMuscles": [],
-    "equipment": "bodyweight",
-    "defaultRestSec": 60
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-decline-push-up",
@@ -484,8 +439,7 @@
       "shoulders",
       "triceps"
     ],
-    "equipment": "bodyweight",
-    "defaultRestSec": 120
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-deficit-deadlift-barbell",
@@ -499,8 +453,7 @@
       "quadriceps",
       "traps"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-drag-curl-barbell",
@@ -509,16 +462,14 @@
     "secondaryMuscles": [
       "forearms"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-external-rotation-cable",
     "name": "External Rotation (Cable)",
     "primaryMuscle": "shoulders",
     "secondaryMuscles": [],
-    "equipment": "cable",
-    "defaultRestSec": 90
+    "equipment": "cable"
   },
   {
     "id": "seed-face-pull-cable",
@@ -527,8 +478,7 @@
     "secondaryMuscles": [
       "middle back"
     ],
-    "equipment": "cable",
-    "defaultRestSec": 120
+    "equipment": "cable"
   },
   {
     "id": "seed-farmers-walk",
@@ -542,32 +492,28 @@
       "quadriceps",
       "traps"
     ],
-    "equipment": "dumbbell",
-    "defaultRestSec": 120
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-front-raise-cable",
     "name": "Front Raise (Cable)",
     "primaryMuscle": "shoulders",
     "secondaryMuscles": [],
-    "equipment": "cable",
-    "defaultRestSec": 90
+    "equipment": "cable"
   },
   {
     "id": "seed-front-raise-dumbbell",
     "name": "Front Raise (Dumbbell)",
     "primaryMuscle": "shoulders",
     "secondaryMuscles": [],
-    "equipment": "dumbbell",
-    "defaultRestSec": 90
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-front-raise-plate",
     "name": "Front Raise (Plate)",
     "primaryMuscle": "shoulders",
     "secondaryMuscles": [],
-    "equipment": "plate",
-    "defaultRestSec": 90
+    "equipment": "plate"
   },
   {
     "id": "seed-front-squat-barbell",
@@ -578,8 +524,7 @@
       "glutes",
       "hamstrings"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-glute-bridge-barbell",
@@ -589,8 +534,7 @@
       "calves",
       "hamstrings"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-glute-kickback-cable",
@@ -599,8 +543,7 @@
     "secondaryMuscles": [
       "hamstrings"
     ],
-    "equipment": "cable",
-    "defaultRestSec": 90
+    "equipment": "cable"
   },
   {
     "id": "seed-glute-ham-raise",
@@ -610,8 +553,7 @@
       "calves",
       "glutes"
     ],
-    "equipment": "machine",
-    "defaultRestSec": 120
+    "equipment": "machine"
   },
   {
     "id": "seed-goblet-squat",
@@ -623,8 +565,7 @@
       "hamstrings",
       "shoulders"
     ],
-    "equipment": "kettlebell",
-    "defaultRestSec": 120
+    "equipment": "kettlebell"
   },
   {
     "id": "seed-good-morning-barbell",
@@ -635,8 +576,7 @@
       "glutes",
       "lower back"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-hack-squat-machine",
@@ -647,24 +587,21 @@
       "glutes",
       "hamstrings"
     ],
-    "equipment": "machine",
-    "defaultRestSec": 120
+    "equipment": "machine"
   },
   {
     "id": "seed-hammer-curl-cable",
     "name": "Hammer Curl (Cable)",
     "primaryMuscle": "biceps",
     "secondaryMuscles": [],
-    "equipment": "cable",
-    "defaultRestSec": 90
+    "equipment": "cable"
   },
   {
     "id": "seed-hammer-curl-dumbbell",
     "name": "Hammer Curl (Dumbbell)",
     "primaryMuscle": "biceps",
     "secondaryMuscles": [],
-    "equipment": "dumbbell",
-    "defaultRestSec": 90
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-handstand-push-up",
@@ -673,16 +610,14 @@
     "secondaryMuscles": [
       "triceps"
     ],
-    "equipment": "bodyweight",
-    "defaultRestSec": 120
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-hanging-leg-raise",
     "name": "Hanging Leg Raise",
     "primaryMuscle": "abdominals",
     "secondaryMuscles": [],
-    "equipment": "bodyweight",
-    "defaultRestSec": 60
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-high-row-machine",
@@ -691,8 +626,7 @@
     "secondaryMuscles": [
       "lats"
     ],
-    "equipment": "machine",
-    "defaultRestSec": 120
+    "equipment": "machine"
   },
   {
     "id": "seed-hip-abduction-machine",
@@ -701,8 +635,7 @@
     "secondaryMuscles": [
       "glutes"
     ],
-    "equipment": "machine",
-    "defaultRestSec": 90
+    "equipment": "machine"
   },
   {
     "id": "seed-hip-adduction-machine",
@@ -712,8 +645,7 @@
       "glutes",
       "hamstrings"
     ],
-    "equipment": "machine",
-    "defaultRestSec": 90
+    "equipment": "machine"
   },
   {
     "id": "seed-hip-thrust-barbell",
@@ -723,8 +655,7 @@
       "calves",
       "hamstrings"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-incline-bench-press-barbell",
@@ -734,8 +665,7 @@
       "shoulders",
       "triceps"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-incline-bench-press-dumbbell",
@@ -745,8 +675,7 @@
       "shoulders",
       "triceps"
     ],
-    "equipment": "dumbbell",
-    "defaultRestSec": 120
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-incline-bench-press-smith-machine",
@@ -756,8 +685,7 @@
       "shoulders",
       "triceps"
     ],
-    "equipment": "smith machine",
-    "defaultRestSec": 120
+    "equipment": "smith machine"
   },
   {
     "id": "seed-incline-cable-fly",
@@ -766,8 +694,7 @@
     "secondaryMuscles": [
       "shoulders"
     ],
-    "equipment": "cable",
-    "defaultRestSec": 90
+    "equipment": "cable"
   },
   {
     "id": "seed-incline-chest-fly-dumbbell",
@@ -776,8 +703,7 @@
     "secondaryMuscles": [
       "shoulders"
     ],
-    "equipment": "dumbbell",
-    "defaultRestSec": 120
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-incline-chest-press-machine",
@@ -787,16 +713,14 @@
       "shoulders",
       "triceps"
     ],
-    "equipment": "machine",
-    "defaultRestSec": 120
+    "equipment": "machine"
   },
   {
     "id": "seed-incline-curl-dumbbell",
     "name": "Incline Curl (Dumbbell)",
     "primaryMuscle": "biceps",
     "secondaryMuscles": [],
-    "equipment": "dumbbell",
-    "defaultRestSec": 90
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-inverted-row",
@@ -806,8 +730,7 @@
       "biceps",
       "lats"
     ],
-    "equipment": "bodyweight",
-    "defaultRestSec": 120
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-iso-lateral-row-machine",
@@ -817,8 +740,7 @@
       "biceps",
       "middle back"
     ],
-    "equipment": "machine",
-    "defaultRestSec": 120
+    "equipment": "machine"
   },
   {
     "id": "seed-jm-press-barbell",
@@ -828,8 +750,7 @@
       "chest",
       "shoulders"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-kettlebell-swing",
@@ -841,8 +762,7 @@
       "lower back",
       "shoulders"
     ],
-    "equipment": "kettlebell",
-    "defaultRestSec": 120
+    "equipment": "kettlebell"
   },
   {
     "id": "seed-lat-pulldown-cable",
@@ -853,8 +773,7 @@
       "middle back",
       "shoulders"
     ],
-    "equipment": "cable",
-    "defaultRestSec": 120
+    "equipment": "cable"
   },
   {
     "id": "seed-lateral-raise-cable",
@@ -864,24 +783,21 @@
       "middle back",
       "traps"
     ],
-    "equipment": "cable",
-    "defaultRestSec": 90
+    "equipment": "cable"
   },
   {
     "id": "seed-lateral-raise-dumbbell",
     "name": "Lateral Raise (Dumbbell)",
     "primaryMuscle": "shoulders",
     "secondaryMuscles": [],
-    "equipment": "dumbbell",
-    "defaultRestSec": 90
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-leg-extension-machine",
     "name": "Leg Extension (Machine)",
     "primaryMuscle": "quadriceps",
     "secondaryMuscles": [],
-    "equipment": "machine",
-    "defaultRestSec": 90
+    "equipment": "machine"
   },
   {
     "id": "seed-leg-press-machine",
@@ -892,16 +808,14 @@
       "glutes",
       "hamstrings"
     ],
-    "equipment": "machine",
-    "defaultRestSec": 120
+    "equipment": "machine"
   },
   {
     "id": "seed-leg-press-calf-raise-machine",
     "name": "Leg Press Calf Raise (Machine)",
     "primaryMuscle": "calves",
     "secondaryMuscles": [],
-    "equipment": "machine",
-    "defaultRestSec": 90
+    "equipment": "machine"
   },
   {
     "id": "seed-low-to-high-cable-fly",
@@ -910,8 +824,7 @@
     "secondaryMuscles": [
       "shoulders"
     ],
-    "equipment": "cable",
-    "defaultRestSec": 90
+    "equipment": "cable"
   },
   {
     "id": "seed-lunge-barbell",
@@ -922,8 +835,7 @@
       "glutes",
       "hamstrings"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-lunge-dumbbell",
@@ -934,16 +846,14 @@
       "glutes",
       "hamstrings"
     ],
-    "equipment": "dumbbell",
-    "defaultRestSec": 120
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-lying-leg-curl-machine",
     "name": "Lying Leg Curl (Machine)",
     "primaryMuscle": "hamstrings",
     "secondaryMuscles": [],
-    "equipment": "machine",
-    "defaultRestSec": 90
+    "equipment": "machine"
   },
   {
     "id": "seed-nordic-hamstring-curl",
@@ -954,16 +864,14 @@
       "glutes",
       "lower back"
     ],
-    "equipment": "bodyweight",
-    "defaultRestSec": 120
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-overhead-cable-curl",
     "name": "Overhead Cable Curl",
     "primaryMuscle": "biceps",
     "secondaryMuscles": [],
-    "equipment": "cable",
-    "defaultRestSec": 90
+    "equipment": "cable"
   },
   {
     "id": "seed-overhead-press-barbell",
@@ -972,8 +880,7 @@
     "secondaryMuscles": [
       "triceps"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-overhead-press-smith-machine",
@@ -982,24 +889,21 @@
     "secondaryMuscles": [
       "triceps"
     ],
-    "equipment": "smith machine",
-    "defaultRestSec": 120
+    "equipment": "smith machine"
   },
   {
     "id": "seed-overhead-triceps-extension-cable",
     "name": "Overhead Triceps Extension (Cable)",
     "primaryMuscle": "triceps",
     "secondaryMuscles": [],
-    "equipment": "cable",
-    "defaultRestSec": 90
+    "equipment": "cable"
   },
   {
     "id": "seed-overhead-triceps-extension-dumbbell",
     "name": "Overhead Triceps Extension (Dumbbell)",
     "primaryMuscle": "triceps",
     "secondaryMuscles": [],
-    "equipment": "dumbbell",
-    "defaultRestSec": 90
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-pallof-press-cable",
@@ -1010,24 +914,21 @@
       "shoulders",
       "triceps"
     ],
-    "equipment": "cable",
-    "defaultRestSec": 60
+    "equipment": "cable"
   },
   {
     "id": "seed-pec-deck-machine",
     "name": "Pec Deck (Machine)",
     "primaryMuscle": "chest",
     "secondaryMuscles": [],
-    "equipment": "machine",
-    "defaultRestSec": 90
+    "equipment": "machine"
   },
   {
     "id": "seed-plank",
     "name": "Plank",
     "primaryMuscle": "abdominals",
     "secondaryMuscles": [],
-    "equipment": "bodyweight",
-    "defaultRestSec": 60
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-power-clean-barbell",
@@ -1044,16 +945,14 @@
       "traps",
       "triceps"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-preacher-curl-barbell",
     "name": "Preacher Curl (Barbell)",
     "primaryMuscle": "biceps",
     "secondaryMuscles": [],
-    "equipment": "barbell",
-    "defaultRestSec": 90
+    "equipment": "barbell"
   },
   {
     "id": "seed-preacher-curl-cable",
@@ -1062,24 +961,21 @@
     "secondaryMuscles": [
       "forearms"
     ],
-    "equipment": "cable",
-    "defaultRestSec": 90
+    "equipment": "cable"
   },
   {
     "id": "seed-preacher-curl-dumbbell",
     "name": "Preacher Curl (Dumbbell)",
     "primaryMuscle": "biceps",
     "secondaryMuscles": [],
-    "equipment": "dumbbell",
-    "defaultRestSec": 90
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-preacher-curl-machine",
     "name": "Preacher Curl (Machine)",
     "primaryMuscle": "biceps",
     "secondaryMuscles": [],
-    "equipment": "machine",
-    "defaultRestSec": 90
+    "equipment": "machine"
   },
   {
     "id": "seed-pull-up",
@@ -1089,8 +985,7 @@
       "biceps",
       "middle back"
     ],
-    "equipment": "bodyweight",
-    "defaultRestSec": 120
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-pullover-dumbbell",
@@ -1101,8 +996,7 @@
       "shoulders",
       "triceps"
     ],
-    "equipment": "dumbbell",
-    "defaultRestSec": 120
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-push-press-barbell",
@@ -1112,8 +1006,7 @@
       "quadriceps",
       "triceps"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-push-up",
@@ -1123,8 +1016,7 @@
       "shoulders",
       "triceps"
     ],
-    "equipment": "bodyweight",
-    "defaultRestSec": 120
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-rack-pull-barbell",
@@ -1136,24 +1028,21 @@
       "hamstrings",
       "traps"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-rear-delt-fly-cable",
     "name": "Rear Delt Fly (Cable)",
     "primaryMuscle": "shoulders",
     "secondaryMuscles": [],
-    "equipment": "cable",
-    "defaultRestSec": 90
+    "equipment": "cable"
   },
   {
     "id": "seed-reverse-crunch",
     "name": "Reverse Crunch",
     "primaryMuscle": "abdominals",
     "secondaryMuscles": [],
-    "equipment": "bodyweight",
-    "defaultRestSec": 60
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-reverse-curl-barbell",
@@ -1162,16 +1051,14 @@
     "secondaryMuscles": [
       "forearms"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 90
+    "equipment": "barbell"
   },
   {
     "id": "seed-reverse-fly-dumbbell",
     "name": "Reverse Fly (Dumbbell)",
     "primaryMuscle": "shoulders",
     "secondaryMuscles": [],
-    "equipment": "dumbbell",
-    "defaultRestSec": 90
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-reverse-lunge-dumbbell",
@@ -1182,24 +1069,21 @@
       "glutes",
       "hamstrings"
     ],
-    "equipment": "dumbbell",
-    "defaultRestSec": 120
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-reverse-pec-deck-machine",
     "name": "Reverse Pec Deck (Machine)",
     "primaryMuscle": "shoulders",
     "secondaryMuscles": [],
-    "equipment": "machine",
-    "defaultRestSec": 90
+    "equipment": "machine"
   },
   {
     "id": "seed-reverse-wrist-curl-barbell",
     "name": "Reverse Wrist Curl (Barbell)",
     "primaryMuscle": "forearms",
     "secondaryMuscles": [],
-    "equipment": "barbell",
-    "defaultRestSec": 90
+    "equipment": "barbell"
   },
   {
     "id": "seed-reverse-grip-lat-pulldown-cable",
@@ -1210,16 +1094,14 @@
       "middle back",
       "shoulders"
     ],
-    "equipment": "cable",
-    "defaultRestSec": 120
+    "equipment": "cable"
   },
   {
     "id": "seed-reverse-grip-triceps-pushdown",
     "name": "Reverse-Grip Triceps Pushdown",
     "primaryMuscle": "triceps",
     "secondaryMuscles": [],
-    "equipment": "cable",
-    "defaultRestSec": 90
+    "equipment": "cable"
   },
   {
     "id": "seed-romanian-deadlift-barbell",
@@ -1230,8 +1112,7 @@
       "glutes",
       "lower back"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-romanian-deadlift-dumbbell",
@@ -1241,8 +1122,7 @@
       "glutes",
       "lower back"
     ],
-    "equipment": "dumbbell",
-    "defaultRestSec": 120
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-russian-twist",
@@ -1251,8 +1131,7 @@
     "secondaryMuscles": [
       "lower back"
     ],
-    "equipment": "bodyweight",
-    "defaultRestSec": 60
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-seated-cable-row",
@@ -1263,16 +1142,14 @@
       "lats",
       "shoulders"
     ],
-    "equipment": "cable",
-    "defaultRestSec": 120
+    "equipment": "cable"
   },
   {
     "id": "seed-seated-calf-raise-machine",
     "name": "Seated Calf Raise (Machine)",
     "primaryMuscle": "calves",
     "secondaryMuscles": [],
-    "equipment": "machine",
-    "defaultRestSec": 90
+    "equipment": "machine"
   },
   {
     "id": "seed-seated-dip-machine",
@@ -1282,24 +1159,21 @@
       "chest",
       "shoulders"
     ],
-    "equipment": "machine",
-    "defaultRestSec": 120
+    "equipment": "machine"
   },
   {
     "id": "seed-seated-lateral-raise-dumbbell",
     "name": "Seated Lateral Raise (Dumbbell)",
     "primaryMuscle": "shoulders",
     "secondaryMuscles": [],
-    "equipment": "dumbbell",
-    "defaultRestSec": 90
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-seated-leg-curl-machine",
     "name": "Seated Leg Curl (Machine)",
     "primaryMuscle": "hamstrings",
     "secondaryMuscles": [],
-    "equipment": "machine",
-    "defaultRestSec": 90
+    "equipment": "machine"
   },
   {
     "id": "seed-seated-overhead-press-barbell",
@@ -1308,16 +1182,14 @@
     "secondaryMuscles": [
       "triceps"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-seated-rear-delt-raise-dumbbell",
     "name": "Seated Rear Delt Raise (Dumbbell)",
     "primaryMuscle": "shoulders",
     "secondaryMuscles": [],
-    "equipment": "dumbbell",
-    "defaultRestSec": 90
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-shoulder-press-dumbbell",
@@ -1326,8 +1198,7 @@
     "secondaryMuscles": [
       "triceps"
     ],
-    "equipment": "dumbbell",
-    "defaultRestSec": 120
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-shoulder-press-machine",
@@ -1336,32 +1207,28 @@
     "secondaryMuscles": [
       "triceps"
     ],
-    "equipment": "machine",
-    "defaultRestSec": 120
+    "equipment": "machine"
   },
   {
     "id": "seed-shrug-barbell",
     "name": "Shrug (Barbell)",
     "primaryMuscle": "traps",
     "secondaryMuscles": [],
-    "equipment": "barbell",
-    "defaultRestSec": 90
+    "equipment": "barbell"
   },
   {
     "id": "seed-shrug-cable",
     "name": "Shrug (Cable)",
     "primaryMuscle": "traps",
     "secondaryMuscles": [],
-    "equipment": "cable",
-    "defaultRestSec": 90
+    "equipment": "cable"
   },
   {
     "id": "seed-shrug-dumbbell",
     "name": "Shrug (Dumbbell)",
     "primaryMuscle": "traps",
     "secondaryMuscles": [],
-    "equipment": "dumbbell",
-    "defaultRestSec": 90
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-shrug-machine",
@@ -1370,16 +1237,14 @@
     "secondaryMuscles": [
       "forearms"
     ],
-    "equipment": "machine",
-    "defaultRestSec": 90
+    "equipment": "machine"
   },
   {
     "id": "seed-side-bend-dumbbell",
     "name": "Side Bend (Dumbbell)",
     "primaryMuscle": "abdominals",
     "secondaryMuscles": [],
-    "equipment": "dumbbell",
-    "defaultRestSec": 60
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-side-plank",
@@ -1388,8 +1253,7 @@
     "secondaryMuscles": [
       "shoulders"
     ],
-    "equipment": "bodyweight",
-    "defaultRestSec": 60
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-single-arm-cable-row",
@@ -1400,8 +1264,7 @@
       "lats",
       "traps"
     ],
-    "equipment": "cable",
-    "defaultRestSec": 120
+    "equipment": "cable"
   },
   {
     "id": "seed-single-arm-lat-pulldown-cable",
@@ -1411,8 +1274,7 @@
       "biceps",
       "middle back"
     ],
-    "equipment": "cable",
-    "defaultRestSec": 120
+    "equipment": "cable"
   },
   {
     "id": "seed-single-arm-row-dumbbell",
@@ -1423,16 +1285,14 @@
       "lats",
       "shoulders"
     ],
-    "equipment": "dumbbell",
-    "defaultRestSec": 120
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-single-arm-triceps-pushdown",
     "name": "Single-Arm Triceps Pushdown",
     "primaryMuscle": "triceps",
     "secondaryMuscles": [],
-    "equipment": "cable",
-    "defaultRestSec": 90
+    "equipment": "cable"
   },
   {
     "id": "seed-single-leg-romanian-deadlift-kettlebell",
@@ -1442,16 +1302,14 @@
       "glutes",
       "lower back"
     ],
-    "equipment": "kettlebell",
-    "defaultRestSec": 120
+    "equipment": "kettlebell"
   },
   {
     "id": "seed-sit-up",
     "name": "Sit-Up",
     "primaryMuscle": "abdominals",
     "secondaryMuscles": [],
-    "equipment": "bodyweight",
-    "defaultRestSec": 60
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-skull-crusher-dumbbell",
@@ -1461,8 +1319,7 @@
       "chest",
       "shoulders"
     ],
-    "equipment": "dumbbell",
-    "defaultRestSec": 90
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-skull-crusher-ez-bar",
@@ -1471,16 +1328,14 @@
     "secondaryMuscles": [
       "forearms"
     ],
-    "equipment": "ez bar",
-    "defaultRestSec": 90
+    "equipment": "ez bar"
   },
   {
     "id": "seed-spider-curl",
     "name": "Spider Curl",
     "primaryMuscle": "biceps",
     "secondaryMuscles": [],
-    "equipment": "ez bar",
-    "defaultRestSec": 90
+    "equipment": "ez bar"
   },
   {
     "id": "seed-split-squat-dumbbell",
@@ -1490,8 +1345,7 @@
       "glutes",
       "hamstrings"
     ],
-    "equipment": "dumbbell",
-    "defaultRestSec": 120
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-squat-smith-machine",
@@ -1503,24 +1357,21 @@
       "hamstrings",
       "lower back"
     ],
-    "equipment": "smith machine",
-    "defaultRestSec": 120
+    "equipment": "smith machine"
   },
   {
     "id": "seed-standing-calf-raise-machine",
     "name": "Standing Calf Raise (Machine)",
     "primaryMuscle": "calves",
     "secondaryMuscles": [],
-    "equipment": "machine",
-    "defaultRestSec": 90
+    "equipment": "machine"
   },
   {
     "id": "seed-standing-leg-curl-machine",
     "name": "Standing Leg Curl (Machine)",
     "primaryMuscle": "hamstrings",
     "secondaryMuscles": [],
-    "equipment": "machine",
-    "defaultRestSec": 90
+    "equipment": "machine"
   },
   {
     "id": "seed-standing-shoulder-press-dumbbell",
@@ -1529,8 +1380,7 @@
     "secondaryMuscles": [
       "triceps"
     ],
-    "equipment": "dumbbell",
-    "defaultRestSec": 120
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-step-up-dumbbell",
@@ -1541,8 +1391,7 @@
       "glutes",
       "hamstrings"
     ],
-    "equipment": "dumbbell",
-    "defaultRestSec": 120
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-stiff-leg-deadlift-barbell",
@@ -1552,16 +1401,14 @@
       "glutes",
       "lower back"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-straight-arm-pulldown-cable",
     "name": "Straight-Arm Pulldown (Cable)",
     "primaryMuscle": "lats",
     "secondaryMuscles": [],
-    "equipment": "cable",
-    "defaultRestSec": 90
+    "equipment": "cable"
   },
   {
     "id": "seed-sumo-deadlift-barbell",
@@ -1576,8 +1423,7 @@
       "quadriceps",
       "traps"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-t-bar-row",
@@ -1587,8 +1433,7 @@
       "biceps",
       "lats"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-trap-bar-deadlift",
@@ -1598,8 +1443,7 @@
       "glutes",
       "hamstrings"
     ],
-    "equipment": "trap bar",
-    "defaultRestSec": 180
+    "equipment": "trap bar"
   },
   {
     "id": "seed-triceps-dip",
@@ -1609,48 +1453,42 @@
       "chest",
       "shoulders"
     ],
-    "equipment": "bodyweight",
-    "defaultRestSec": 120
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-triceps-extension-machine",
     "name": "Triceps Extension (Machine)",
     "primaryMuscle": "triceps",
     "secondaryMuscles": [],
-    "equipment": "machine",
-    "defaultRestSec": 90
+    "equipment": "machine"
   },
   {
     "id": "seed-triceps-kickback-dumbbell",
     "name": "Triceps Kickback (Dumbbell)",
     "primaryMuscle": "triceps",
     "secondaryMuscles": [],
-    "equipment": "dumbbell",
-    "defaultRestSec": 90
+    "equipment": "dumbbell"
   },
   {
     "id": "seed-triceps-pushdown-bar",
     "name": "Triceps Pushdown (Bar)",
     "primaryMuscle": "triceps",
     "secondaryMuscles": [],
-    "equipment": "cable",
-    "defaultRestSec": 90
+    "equipment": "cable"
   },
   {
     "id": "seed-triceps-pushdown-rope",
     "name": "Triceps Pushdown (Rope)",
     "primaryMuscle": "triceps",
     "secondaryMuscles": [],
-    "equipment": "cable",
-    "defaultRestSec": 90
+    "equipment": "cable"
   },
   {
     "id": "seed-triceps-pushdown-v-bar",
     "name": "Triceps Pushdown (V-Bar)",
     "primaryMuscle": "triceps",
     "secondaryMuscles": [],
-    "equipment": "cable",
-    "defaultRestSec": 90
+    "equipment": "cable"
   },
   {
     "id": "seed-underhand-row-barbell",
@@ -1661,8 +1499,7 @@
       "lats",
       "shoulders"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-upright-row-barbell",
@@ -1671,8 +1508,7 @@
     "secondaryMuscles": [
       "traps"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-upright-row-cable",
@@ -1681,8 +1517,7 @@
     "secondaryMuscles": [
       "shoulders"
     ],
-    "equipment": "cable",
-    "defaultRestSec": 120
+    "equipment": "cable"
   },
   {
     "id": "seed-v-bar-lat-pulldown-cable",
@@ -1693,8 +1528,7 @@
       "middle back",
       "shoulders"
     ],
-    "equipment": "cable",
-    "defaultRestSec": 120
+    "equipment": "cable"
   },
   {
     "id": "seed-walking-lunge-barbell",
@@ -1705,8 +1539,7 @@
       "glutes",
       "hamstrings"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-weighted-pull-up",
@@ -1716,8 +1549,7 @@
       "biceps",
       "middle back"
     ],
-    "equipment": "bodyweight",
-    "defaultRestSec": 120
+    "equipment": "bodyweight"
   },
   {
     "id": "seed-wide-grip-bench-press-barbell",
@@ -1727,16 +1559,14 @@
       "shoulders",
       "triceps"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-wrist-curl-barbell",
     "name": "Wrist Curl (Barbell)",
     "primaryMuscle": "forearms",
     "secondaryMuscles": [],
-    "equipment": "barbell",
-    "defaultRestSec": 90
+    "equipment": "barbell"
   },
   {
     "id": "seed-wrist-roller",
@@ -1745,8 +1575,7 @@
     "secondaryMuscles": [
       "shoulders"
     ],
-    "equipment": "other",
-    "defaultRestSec": 90
+    "equipment": "other"
   },
   {
     "id": "seed-zercher-squat-barbell",
@@ -1757,8 +1586,7 @@
       "glutes",
       "hamstrings"
     ],
-    "equipment": "barbell",
-    "defaultRestSec": 180
+    "equipment": "barbell"
   },
   {
     "id": "seed-zottman-curl",
@@ -1767,7 +1595,6 @@
     "secondaryMuscles": [
       "forearms"
     ],
-    "equipment": "dumbbell",
-    "defaultRestSec": 90
+    "equipment": "dumbbell"
   }
 ]

@@ -3,6 +3,7 @@ import { FullLayout, TabLayout } from './layout'
 import NotFound from './not-found'
 import TrainHome from '@/features/train/train-home'
 import HistoryPage from '@/features/history/history-page'
+import ActiveWorkoutPage from '@/features/workout/active-workout-page'
 
 /** Chart-heavy screens load on demand so Recharts stays out of the first bundle. */
 const lazyPage = (load: () => Promise<{ default: React.ComponentType }>) => async () => ({
@@ -26,6 +27,11 @@ export const router = createBrowserRouter(
       element: <FullLayout />,
       children: [
         { path: 'settings', lazy: lazyPage(() => import('@/features/settings/settings-page')) },
+        { path: 'workout', element: <ActiveWorkoutPage /> },
+        {
+          path: 'templates/:id',
+          lazy: lazyPage(() => import('@/features/templates/template-editor')),
+        },
       ],
     },
   ],

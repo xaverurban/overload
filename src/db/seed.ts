@@ -11,7 +11,6 @@ interface SeedExercise {
   primaryMuscle: string
   secondaryMuscles: string[]
   equipment: string
-  defaultRestSec: number
 }
 
 /**

@@ -8,6 +8,7 @@ Offline-first gym tracker PWA. No backend, no accounts: all data lives in Indexe
 - `npm run build`: type check + production build (outputs `dist/`, includes the service worker)
 - `npm run preview`: serve the production build
 - `npm test`: Vitest unit tests (`npm run test:watch` while developing)
+- `npm run e2e -- --trace off`: Playwright smoke test of the core workout flow (builds + previews)
 - `npm run lint` / `npm run format` / `npm run typecheck`
 - `npm run seed:exercises [path]`: rebuild `src/data/exercises.json` from free-exercise-db
 - `node scripts/generate-icons.mjs`: re-render PWA icons from `scripts/icon.svg`
@@ -61,6 +62,9 @@ src/
   or derived state over syncing props into state in an effect).
 
 ## Testing
+
+`e2e/` holds Playwright smoke tests (mobile viewport, Chromium). Prefer accessible locators
+(`getByRole`, `getByLabel`); set inputs have labels like "Weight in kg, set 1, Bench Press (Barbell)".
 
 Unit tests run in Node; Dexie tests import `fake-indexeddb/auto` and reset with
 `db.delete(); db.open()` in `beforeEach`.

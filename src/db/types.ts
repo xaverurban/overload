@@ -19,7 +19,8 @@ export interface Exercise extends Row {
   secondaryMuscles: string[]
   equipment: string
   isCustom: boolean
-  defaultRestSec: number
+  /** Set only when the user picks a rest time for this exercise; else Settings' default applies. */
+  defaultRestSec?: number
   notes: string
   /** Set instead of deleting when history still references the exercise. */
   archivedAt?: string
