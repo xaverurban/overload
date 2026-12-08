@@ -8,12 +8,19 @@ Offline-first gym tracker PWA. No backend, no accounts: all data lives in Indexe
 - `npm run build`: type check + production build (outputs `dist/`, includes the service worker)
 - `npm run preview`: serve the production build
 - `npm test`: Vitest unit tests (`npm run test:watch` while developing)
-- `npm run e2e -- --trace off`: Playwright smoke test of the core workout flow (builds + previews)
+- `npm run e2e -- --trace off`: Playwright end-to-end tests (builds + previews on :4173)
 - `npm run lint` / `npm run format` / `npm run typecheck`
 - `npm run seed:exercises [path]`: rebuild `src/data/exercises.json` from free-exercise-db
 - `node scripts/generate-icons.mjs`: re-render PWA icons from `scripts/icon.svg`
 
-Run `npm run lint && npm test && npm run build` before committing.
+Before committing, run all of these and make sure each one passes (don't pipe them through
+`grep`, which hides a failing exit code):
+
+```bash
+npm run format:check && npm run lint && npm run typecheck && npm test && npm run e2e -- --trace off
+```
+
+CI (`.github/workflows/ci.yml`) runs the same on every push and PR.
 
 ## Stack
 
@@ -35,8 +42,22 @@ src/
   lib/          PURE logic only (no Dexie, no React) + colocated *.test.ts
   features/     one folder per area: train, templates, history, progress, body, settings
   components/   ui/ = primitives (button, sheet, dialog…), shared/ = app-level building blocks
-  hooks/        browser APIs (wake lock, rest timer, vibration…)
+  hooks/        browser APIs (wake lock, rest timer, vibration, confetti, milestone toasts)
 ```
+
+Key modules:
+
+- `lib/calc.ts` e1RM (Epley, ≤12 reps) and volume (working sets only); `lib/prs.ts` PR detection;
+  `db/prs.ts` rebuilds the cached `personalRecords` (call `recomputePRs` after any history edit).
+- `lib/body.ts` EMA trend (alpha 0.1, day by day, carried over gaps), goal plan line, ahead/behind,
+  weekly rate, projection, BMI, guardrails. `lib/csv.ts` CSV parse/map/export.
+- `lib/backup.ts` validates backup files (format 1); `db/backup.ts` creates/restores them in one
+  transaction, then recomputes PRs. Bump `BACKUP_FORMAT` only for breaking changes and keep
+  reading old formats.
+- `lib/milestones.ts` + `db/milestones.ts`: thresholds and the "already celebrated" list in
+  `meta.milestones`. Anything that bulk-loads history (demo, restore) calls `markMilestonesSeen`.
+- `lib/motivation.ts` the one-liners on Train (picked by situation, steady per day).
+- `db/demo.ts` loads 16 weeks of demo data (`/settings?demo`, or any dev build).
 
 ## Conventions
 
@@ -61,10 +82,21 @@ src/
 - No `any`. ESLint's react-hooks rules are on (including set-state-in-effect: prefer keyed remounts
   or derived state over syncing props into state in an effect).
 
+## Deploying
+
+Static build. `BASE_PATH=/sub/path/ npm run build` for a subfolder host (GitHub Pages uses
+`/<repo>/`). The build copies `index.html` to `404.html` (SPA fallback for Pages);
+`public/_redirects` (Netlify) and `vercel.json` (Vercel) rewrite every path to `index.html`.
+The service worker precaches everything, claims the page on first visit, and auto-updates.
+The Pages deploy job in CI only runs once Pages is set to "GitHub Actions" in the repo settings.
+
 ## Testing
 
-`e2e/` holds Playwright smoke tests (mobile viewport, Chromium). Prefer accessible locators
-(`getByRole`, `getByLabel`); set inputs have labels like "Weight in kg, set 1, Bench Press (Barbell)".
+`e2e/` holds Playwright tests (iPhone 13 viewport, Chromium): the workout flow, Progress, Body
+(log, goal, CSV import/export), backup/delete/restore, offline use, and an axe accessibility
+scan of the main screens in both themes, which must report no WCAG 2.1 AA violations. Prefer
+accessible locators (`getByRole`, `getByLabel`); set inputs have labels like
+"Weight in kg, set 1, Bench Press (Barbell)".
 
 Unit tests run in Node; Dexie tests import `fake-indexeddb/auto` and reset with
 `db.delete(); db.open()` in `beforeEach`.
