@@ -29,6 +29,8 @@
   --danger: #dc2626;
   --danger-foreground: #ffffff;
   --overlay: rgb(10 10 11 / 0.45);
+  /* single-series chart colour; validated ≥3:1 against the card surface in each mode */
+  --chart-1: #65a30d;
   color-scheme: light;
 }
 
@@ -52,6 +54,7 @@
   --danger: #ef4444;
   --danger-foreground: #ffffff;
   --overlay: rgb(0 0 0 / 0.6);
+  --chart-1: #c6f432;
   color-scheme: dark;
 }
 
@@ -78,6 +81,7 @@
   --color-danger: var(--danger);
   --color-danger-foreground: var(--danger-foreground);
   --color-overlay: var(--overlay);
+  --color-chart-1: var(--chart-1);
 
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
@@ -161,6 +165,10 @@
 }
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
+}
+/* Large standalone numbers read better with proportional digits (tabular is for columns). */
+@utility nums-prop {
+  font-variant-numeric: proportional-nums;
 }
 @utility px-safe {
   padding-left: env(safe-area-inset-left);
