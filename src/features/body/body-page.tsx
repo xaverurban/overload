@@ -21,6 +21,7 @@ import { downloadText } from '@/lib/download'
 import { rangeStart, RANGES, type Range } from '@/lib/progress'
 import { kgToUnit } from '@/lib/units'
 import { cn } from '@/lib/cn'
+import { announceMilestones } from '@/hooks/milestones'
 import { BmiCard } from './bmi-card'
 import { CsvImportSheet } from './csv-import-sheet'
 import { GoalCard } from './goal-card'
@@ -84,7 +85,12 @@ export default function BodyPage() {
         settings={settings}
         currentKg={trendKg}
       />
-      <CsvImportSheet open={importOpen} onOpenChange={setImportOpen} unit={unit} />
+      <CsvImportSheet
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        unit={unit}
+        onImported={() => void announceMilestones()}
+      />
     </>
   )
 
@@ -95,7 +101,7 @@ export default function BodyPage() {
       <>
         <PageHeader title="Body" trailing={menu} />
         <div className="space-y-3 px-4 pb-6">
-          <LogWeightCard weights={weights} unit={unit} />
+          <LogWeightCard weights={weights} unit={unit} onLogged={() => void announceMilestones()} />
           <EmptyState
             icon={Scale}
             title="Your trend starts here"
@@ -130,7 +136,7 @@ export default function BodyPage() {
     <>
       <PageHeader title="Body" trailing={menu} />
       <div className="space-y-3 px-4 pb-6">
-        <LogWeightCard weights={weights} unit={unit} />
+        <LogWeightCard weights={weights} unit={unit} onLogged={() => void announceMilestones()} />
 
         <section className="grid grid-cols-2 gap-2" aria-label="Trend summary">
           <div className="rounded-lg border bg-card px-3 py-3">

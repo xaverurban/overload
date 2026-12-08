@@ -12,6 +12,8 @@ interface ConfirmDialogProps {
   cancelLabel?: string
   destructive?: boolean
   onConfirm: () => void
+  /** Keeps the confirm button disabled, e.g. until a phrase is typed. */
+  confirmDisabled?: boolean
   children?: React.ReactNode
 }
 
@@ -25,6 +27,7 @@ export function ConfirmDialog({
   cancelLabel = 'Cancel',
   destructive,
   onConfirm,
+  confirmDisabled,
   children,
 }: ConfirmDialogProps) {
   return (
@@ -50,6 +53,7 @@ export function ConfirmDialog({
             <AD.Action
               className={cn(buttonVariants({ variant: destructive ? 'danger' : 'primary' }))}
               onClick={onConfirm}
+              disabled={confirmDisabled}
             >
               {confirmLabel}
             </AD.Action>

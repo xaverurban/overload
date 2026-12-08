@@ -1,10 +1,29 @@
 /// <reference types="vitest/config" />
+import fs from 'node:fs'
 import path from 'node:path'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import pkg from './package.json' with { type: 'json' }
+
+/**
+ * GitHub Pages serves 404.html for unknown paths. A copy of index.html there lets deep links
+ * like /overload/history load the app, which then routes client-side.
+ */
+function spaFallback(): Plugin {
+  let outDir = 'dist'
+  return {
+    name: 'spa-404-fallback',
+    apply: 'build',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir)
+    },
+    closeBundle() {
+      fs.copyFileSync(path.join(outDir, 'index.html'), path.join(outDir, '404.html'))
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -14,8 +33,10 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    spaFallback(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: 'script-defer',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Overload',

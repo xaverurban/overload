@@ -24,7 +24,9 @@ import { useActiveWorkout } from '@/hooks/use-active-workout'
 import { unlockAudio } from '@/hooks/feedback'
 import { greeting } from '@/lib/greeting'
 import { relativeDay } from '@/lib/dates'
-import { weeklyStreak, workoutsThisWeek } from '@/lib/streaks'
+import { daysSinceLast, weeklyStreak, workoutsThisWeek } from '@/lib/streaks'
+import { daySeed, motivationLine } from '@/lib/motivation'
+import { BackupNudge } from './backup-nudge'
 
 export default function TrainHome() {
   const settings = useSettings()
@@ -59,6 +61,19 @@ export default function TrainHome() {
     settings.weekStartsOn,
   )
   const goal = settings.weeklyWorkoutGoal
+  const line =
+    doneStarts &&
+    motivationLine(
+      {
+        totalWorkouts: doneStarts.length,
+        thisWeek,
+        weeklyGoal: goal,
+        streak,
+        daysSinceLast: daysSinceLast(doneStarts, now),
+        hour: now.getHours(),
+      },
+      daySeed(now),
+    )
 
   const begin = async (templateId?: string) => {
     unlockAudio()
@@ -74,6 +89,10 @@ export default function TrainHome() {
     <>
       <PageHeader subtitle={greeting(now)} title="Train" />
       <div className="space-y-6 px-4">
+        {/* Space is reserved before data loads so the cards below don't jump. */}
+        <p className="-mt-2 -mb-3 min-h-[2lh] text-[15px] leading-snug font-medium text-muted-foreground">
+          {line}
+        </p>
         <section
           aria-label="This week"
           className="flex items-center gap-4 rounded-lg border bg-card p-4"
@@ -99,6 +118,8 @@ export default function TrainHome() {
             </p>
           </div>
         </section>
+
+        {doneStarts && <BackupNudge workouts={doneStarts.length} />}
 
         <section>
           <div className="mb-2 flex min-h-9 items-center justify-between">
@@ -213,7 +234,6 @@ function TemplateCard({
         type="button"
         onClick={onStart}
         className="flex w-full items-start gap-3 py-4 pr-14 pl-5 text-left"
-        aria-label={`Start ${template.name}`}
       >
         <span
           className="grid size-12 shrink-0 place-items-center rounded-md text-2xl"
@@ -223,14 +243,17 @@ function TemplateCard({
           {template.emoji ?? '💪'}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-lg leading-tight font-bold">{template.name}</span>
+          <span className="block truncate text-lg leading-tight font-bold">
+            <span className="sr-only">Start </span>
+            {template.name}
+          </span>
           <span className="mt-0.5 block text-sm text-muted-foreground">
             {count} exercise{count === 1 ? '' : 's'}
             {' · '}
             {template.lastUsedAt ? `last done ${relativeDay(template.lastUsedAt)}` : 'not done yet'}
           </span>
           {names.length > 0 && (
-            <span className="mt-1.5 line-clamp-1 block text-xs text-muted-foreground/80">
+            <span className="mt-1.5 line-clamp-1 block text-xs text-muted-foreground">
               {names.join(' · ')}
             </span>
           )}

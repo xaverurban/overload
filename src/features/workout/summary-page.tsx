@@ -15,6 +15,7 @@ import { createTemplate, TEMPLATE_COLOURS, updateTemplate } from '@/db/templates
 import { exerciseName } from '@/db/exercises'
 import type { Exercise, PersonalRecord, Template } from '@/db/types'
 import { celebrate } from '@/hooks/confetti'
+import { announceMilestones } from '@/hooks/milestones'
 import { formatDurationShort } from '@/lib/dates'
 import { formatPRValue, signedPct } from '@/lib/format'
 import { MAJOR_PR_TYPES, prLabel } from '@/lib/prs'
@@ -78,6 +79,11 @@ function Summary({
       const t = setTimeout(celebrate, 350)
       return () => clearTimeout(t)
     }
+  }, [prs.length])
+  // Milestones (10th workout, 10,000 kg lifted...) after the PR celebration settles.
+  useEffect(() => {
+    const t = setTimeout(() => void announceMilestones(), prs.length > 0 ? 1400 : 500)
+    return () => clearTimeout(t)
   }, [prs.length])
 
   const vol = (v: number) => `${Math.round(v).toLocaleString('en-US')}`

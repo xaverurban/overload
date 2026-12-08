@@ -1,5 +1,6 @@
 import { addMinutes } from 'date-fns'
 import { db } from './db'
+import { markMilestonesSeen } from './milestones'
 import { recomputeAllPRs } from './prs'
 import { updateSettings } from './settings'
 import type { Template, Workout, WorkoutExercise, WorkoutSet } from './types'
@@ -134,4 +135,5 @@ export async function loadDemoData(now = new Date()): Promise<void> {
     targetRateKgPerWeek: 0.25,
   })
   await recomputeAllPRs()
+  await markMilestonesSeen()
 }

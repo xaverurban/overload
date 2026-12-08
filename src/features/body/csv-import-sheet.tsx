@@ -24,10 +24,12 @@ export function CsvImportSheet({
   open,
   onOpenChange,
   unit,
+  onImported,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   unit: Unit
+  onImported?: () => void
 }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -36,7 +38,15 @@ export function CsvImportSheet({
         description="From a smart-scale or another app's export. Needs a date and a weight column."
       >
         <div className="overflow-y-auto px-5 pb-5">
-          {open && <Importer unit={unit} onDone={() => onOpenChange(false)} />}
+          {open && (
+            <Importer
+              unit={unit}
+              onDone={() => {
+                onOpenChange(false)
+                onImported?.()
+              }}
+            />
+          )}
         </div>
       </SheetContent>
     </Sheet>

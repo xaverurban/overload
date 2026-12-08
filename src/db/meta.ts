@@ -1,6 +1,14 @@
 import { db } from './db'
 
-export type MetaKey = 'seedVersion' | 'lastBackupAt' | 'persistRequested' | 'restTimer'
+export type MetaKey =
+  | 'seedVersion'
+  | 'lastBackupAt'
+  | 'persistRequested'
+  | 'restTimer'
+  /** Ids of milestones already celebrated. */
+  | 'milestones'
+  /** ISO time until which the backup reminder stays hidden. */
+  | 'backupNudgeSnoozedUntil'
 
 export async function getMeta<T>(key: MetaKey): Promise<T | undefined> {
   const row = await db.meta.get(key)
