@@ -9,6 +9,7 @@ import type { Exercise } from '@/db/types'
 import { compressPhoto } from '@/hooks/photo'
 import { EQUIPMENT, equipmentLabel, MUSCLES, muscleLabel } from '@/lib/muscles'
 import { cn } from '@/lib/cn'
+import type { LoadType } from '@/lib/load'
 
 const selectClass =
   'h-11 w-full rounded-md border border-input bg-card px-3 text-[16px] text-foreground focus-visible:border-ring focus-visible:outline-none'
@@ -33,6 +34,7 @@ export function ExerciseForm({
   const [muscle, setMuscle] = useState<string>(existing?.primaryMuscle ?? 'chest')
   const [secondary, setSecondary] = useState<string[]>(existing?.secondaryMuscles ?? [])
   const [equipment, setEquipment] = useState<string>(existing?.equipment ?? 'barbell')
+  const [loadType, setLoadType] = useState<LoadType>(existing?.loadType ?? 'weighted')
   const [stepsText, setStepsText] = useState((existing?.steps ?? []).join('\n'))
   const [photo, setPhoto] = useState<string | undefined>(existing?.photo)
   const [busy, setBusy] = useState(false)
@@ -58,6 +60,7 @@ export function ExerciseForm({
           secondaryMuscles: secondary.filter((m) => m !== muscle),
           steps,
           photo,
+          loadType,
         }
         if (existing) {
           await updateExercise(existing.id, fields)
@@ -110,6 +113,19 @@ export function ExerciseForm({
               ))}
             </select>
           </div>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="ex-load">The weight you enter is</Label>
+          <select
+            id="ex-load"
+            className={selectClass}
+            value={loadType}
+            onChange={(e) => setLoadType(e.target.value as LoadType)}
+          >
+            <option value="weighted">The weight lifted</option>
+            <option value="bodyweight">Added to your bodyweight (dips, pull-ups)</option>
+            <option value="assisted">Assistance (assisted machines, bands)</option>
+          </select>
         </div>
         <fieldset>
           <legend className="mb-1.5 text-sm font-semibold">Also works (optional)</legend>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { format, parseISO } from 'date-fns'
-import { Check, History, Info, Pencil, Plus, Trash2, Trophy } from 'lucide-react'
+import { Check, History, Info, Pencil, Plus, Repeat, Trash2, Trophy } from 'lucide-react'
 import { useGuide } from '@/app/providers/guide'
 import { toast } from 'sonner'
 import { PageHeader } from '@/components/shared/page-header'
@@ -25,7 +25,13 @@ import { db } from '@/db/db'
 import { addCompletedSet, workoutStats, type WorkoutStats } from '@/db/history'
 import { recomputePRs } from '@/db/prs'
 import { exerciseName } from '@/db/exercises'
-import { deleteWorkout, removeSet, updateSet } from '@/db/workouts'
+import {
+  deleteWorkout,
+  removeSet,
+  updateSet,
+  getActiveWorkout,
+  startFromWorkout,
+} from '@/db/workouts'
 import type { Exercise, SetType, Workout, WorkoutSet } from '@/db/types'
 import { NumberField } from '@/features/workout/set-row'
 import { formatDurationShort } from '@/lib/dates'
@@ -36,6 +42,8 @@ import { e1rm } from '@/lib/calc'
 import { formatWeight, kgToUnit, unitToKg } from '@/lib/units'
 import { nowIso } from '@/lib/ids'
 import { cn } from '@/lib/cn'
+import { deleteWithUndo } from '@/hooks/undo'
+import { snapshotSet, snapshotWorkout } from '@/db/undo'
 
 export default function WorkoutDetailPage() {
   const { id } = useParams()
@@ -209,9 +217,26 @@ function Detail({ stats, exMap }: { stats: WorkoutStats; exMap: Map<string, Exer
           )
         })}
 
-        {editing && (
+        {editing ? (
           <Button variant="danger-ghost" className="w-full" onClick={() => setConfirmDelete(true)}>
             <Trash2 /> Delete workout
+          </Button>
+        ) : (
+          <Button
+            variant="secondary"
+            size="lg"
+            className="w-full"
+            onClick={async () => {
+              if (await getActiveWorkout()) {
+                toast('Finish or discard your current workout first.')
+                navigate('/workout')
+                return
+              }
+              await startFromWorkout(w.id)
+              navigate('/workout')
+            }}
+          >
+            <Repeat /> Do this workout again
           </Button>
         )}
       </div>
@@ -219,12 +244,15 @@ function Detail({ stats, exMap }: { stats: WorkoutStats; exMap: Map<string, Exer
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
         title="Delete this workout?"
-        description="It will be removed from your history and stats. This can't be undone."
+        description="It will be removed from your history and stats."
         confirmLabel="Delete"
         destructive
         onConfirm={async () => {
-          await deleteWorkout(w.id)
-          toast('Workout deleted')
+          await deleteWithUndo(
+            'Workout deleted',
+            () => snapshotWorkout(w.id),
+            () => deleteWorkout(w.id),
+          )
           navigate('/history', { replace: true })
         }}
       />
@@ -323,7 +351,16 @@ function EditSetRow({ set, label, name }: { set: WorkoutSet; label: string; name
             </DropdownMenuItem>
           ))}
           <DropdownMenuSeparator />
-          <DropdownMenuItem destructive onSelect={() => void removeSet(set.id)}>
+          <DropdownMenuItem
+            destructive
+            onSelect={() =>
+              void deleteWithUndo(
+                'Set deleted',
+                () => snapshotSet(set.id),
+                () => removeSet(set.id),
+              )
+            }
+          >
             <Trash2 /> Delete set
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -356,7 +393,13 @@ function EditSetRow({ set, label, name }: { set: WorkoutSet; label: string; name
         variant="ghost"
         size="icon"
         aria-label={`Delete set ${label}`}
-        onClick={() => void removeSet(set.id)}
+        onClick={() =>
+          void deleteWithUndo(
+            'Set deleted',
+            () => snapshotSet(set.id),
+            () => removeSet(set.id),
+          )
+        }
       >
         <Trash2 className="text-muted-foreground" />
       </Button>

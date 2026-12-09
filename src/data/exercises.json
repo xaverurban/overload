@@ -42,7 +42,8 @@
       "forearms",
       "middle back"
     ],
-    "equipment": "band"
+    "equipment": "band",
+    "loadType": "assisted"
   },
   {
     "id": "seed-back-extension",
@@ -52,7 +53,8 @@
       "glutes",
       "hamstrings"
     ],
-    "equipment": "bodyweight"
+    "equipment": "bodyweight",
+    "loadType": "bodyweight"
   },
   {
     "id": "seed-back-squat-barbell",
@@ -74,7 +76,8 @@
       "chest",
       "shoulders"
     ],
-    "equipment": "bodyweight"
+    "equipment": "bodyweight",
+    "loadType": "bodyweight"
   },
   {
     "id": "seed-bench-press-barbell",
@@ -186,7 +189,8 @@
       "glutes",
       "hamstrings"
     ],
-    "equipment": "bodyweight"
+    "equipment": "bodyweight",
+    "loadType": "bodyweight"
   },
   {
     "id": "seed-box-squat-barbell",
@@ -265,7 +269,8 @@
       "shoulders",
       "triceps"
     ],
-    "equipment": "bodyweight"
+    "equipment": "bodyweight",
+    "loadType": "bodyweight"
   },
   {
     "id": "seed-chest-fly-dumbbell",
@@ -315,7 +320,8 @@
       "forearms",
       "middle back"
     ],
-    "equipment": "bodyweight"
+    "equipment": "bodyweight",
+    "loadType": "bodyweight"
   },
   {
     "id": "seed-clean-and-press-barbell",
@@ -363,7 +369,8 @@
       "chest",
       "shoulders"
     ],
-    "equipment": "bodyweight"
+    "equipment": "bodyweight",
+    "loadType": "bodyweight"
   },
   {
     "id": "seed-concentration-curl-dumbbell",
@@ -439,7 +446,8 @@
       "shoulders",
       "triceps"
     ],
-    "equipment": "bodyweight"
+    "equipment": "bodyweight",
+    "loadType": "bodyweight"
   },
   {
     "id": "seed-deficit-deadlift-barbell",
@@ -553,7 +561,8 @@
       "calves",
       "glutes"
     ],
-    "equipment": "machine"
+    "equipment": "machine",
+    "loadType": "bodyweight"
   },
   {
     "id": "seed-goblet-squat",
@@ -610,7 +619,8 @@
     "secondaryMuscles": [
       "triceps"
     ],
-    "equipment": "bodyweight"
+    "equipment": "bodyweight",
+    "loadType": "bodyweight"
   },
   {
     "id": "seed-hanging-leg-raise",
@@ -730,7 +740,8 @@
       "biceps",
       "lats"
     ],
-    "equipment": "bodyweight"
+    "equipment": "bodyweight",
+    "loadType": "bodyweight"
   },
   {
     "id": "seed-iso-lateral-row-machine",
@@ -864,7 +875,8 @@
       "glutes",
       "lower back"
     ],
-    "equipment": "bodyweight"
+    "equipment": "bodyweight",
+    "loadType": "bodyweight"
   },
   {
     "id": "seed-overhead-cable-curl",
@@ -985,7 +997,8 @@
       "biceps",
       "middle back"
     ],
-    "equipment": "bodyweight"
+    "equipment": "bodyweight",
+    "loadType": "bodyweight"
   },
   {
     "id": "seed-pullover-dumbbell",
@@ -1016,7 +1029,8 @@
       "shoulders",
       "triceps"
     ],
-    "equipment": "bodyweight"
+    "equipment": "bodyweight",
+    "loadType": "bodyweight"
   },
   {
     "id": "seed-rack-pull-barbell",
@@ -1453,7 +1467,8 @@
       "chest",
       "shoulders"
     ],
-    "equipment": "bodyweight"
+    "equipment": "bodyweight",
+    "loadType": "bodyweight"
   },
   {
     "id": "seed-triceps-extension-machine",
@@ -1549,7 +1564,8 @@
       "biceps",
       "middle back"
     ],
-    "equipment": "bodyweight"
+    "equipment": "bodyweight",
+    "loadType": "bodyweight"
   },
   {
     "id": "seed-wide-grip-bench-press-barbell",

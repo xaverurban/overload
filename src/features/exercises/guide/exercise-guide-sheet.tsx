@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { format, parseISO } from 'date-fns'
+import { format, parseISO, subWeeks } from 'date-fns'
 import { ChevronRight, Pencil, Star, TriangleAlert, CircleCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { FullSheet } from '@/components/ui/full-sheet'
@@ -15,6 +15,7 @@ import { exerciseSessions } from '@/db/prs'
 import type { Exercise } from '@/db/types'
 import { equipmentLabel } from '@/lib/muscles'
 import { exerciseSeries, type ExerciseSessionPoint } from '@/lib/progress'
+import { bestRecentE1rm, repMaxTable } from '@/lib/rep-max'
 import { formatWeight, type Unit } from '@/lib/units'
 import { cn } from '@/lib/cn'
 import { BodyMap } from './body-map'
@@ -301,13 +302,67 @@ function Sparkline({ points, unit }: { points: ExerciseSessionPoint[]; unit: Uni
   )
 }
 
+/** Estimated weights for 1–12 reps from the best set of the last 8 weeks (Epley). */
+function RepMaxes({
+  sessions,
+  unit,
+}: {
+  sessions: Awaited<ReturnType<typeof exerciseSessions>>
+  unit: Unit
+}) {
+  const since = subWeeks(new Date(), 8).toISOString()
+  const best = bestRecentE1rm(sessions, since)
+  if (!best) return null
+  const rows = repMaxTable(best.e1rmKg)
+  return (
+    <details className="group mt-4 rounded-lg border bg-card">
+      <summary className="flex min-h-11 cursor-pointer items-center justify-between px-3 py-2 text-sm font-semibold select-none">
+        Rep max calculator
+        <ChevronRight className="size-4 transition-transform group-open:rotate-90" aria-hidden />
+      </summary>
+      <div className="border-t px-3 py-3">
+        <p className="mb-2 text-xs text-muted-foreground">
+          Estimated from {formatWeight(best.from.weightKg, unit, 1)} {unit} × {best.from.reps} on{' '}
+          {format(parseISO(best.from.startedAt), 'd MMM')}. A guide, not a target.
+        </p>
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left text-xs text-muted-foreground">
+              <th className="py-1 font-semibold" scope="col">
+                Reps
+              </th>
+              <th className="py-1 text-right font-semibold" scope="col">
+                Weight ({unit})
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {rows.map((r) => (
+              <tr key={r.reps}>
+                <td className="py-1.5">{r.reps}</td>
+                <td className="py-1.5 text-right font-semibold">
+                  {formatWeight(r.weightKg, unit, 1)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  )
+}
+
 function Stats({ exerciseId, onClose }: { exerciseId: string; onClose: () => void }) {
   const { unit } = useSettings()
-  const series = useLiveQuery(
-    async () => exerciseSeries(await exerciseSessions(exerciseId)),
-    [exerciseId],
-  )
-  if (!series) return null
+  const data = useLiveQuery(async () => {
+    const [sessions, ex] = await Promise.all([
+      exerciseSessions(exerciseId),
+      db.exercises.get(exerciseId),
+    ])
+    return { sessions, series: exerciseSeries(sessions), loadType: ex?.loadType }
+  }, [exerciseId])
+  if (!data) return null
+  const { series, sessions } = data
   const w = (kg: number) => `${formatWeight(kg, unit, 1)} ${unit}`
   if (series.length === 0)
     return (
@@ -345,6 +400,9 @@ function Stats({ exerciseId, onClose }: { exerciseId: string; onClose: () => voi
         ))}
       </dl>
       <Sparkline points={series} unit={unit} />
+      {(!data.loadType || data.loadType === 'weighted') && (
+        <RepMaxes sessions={sessions} unit={unit} />
+      )}
       <Link
         to={`/progress/exercise/${exerciseId}`}
         onClick={onClose}

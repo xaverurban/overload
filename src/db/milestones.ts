@@ -2,7 +2,8 @@ import { db } from './db'
 import { getMeta, setMeta } from './meta'
 import { getSettings } from './settings'
 import { emaTrend, goalFromSettings } from '@/lib/body'
-import { isWorkingSet, setVolume } from '@/lib/calc'
+import { isWorkingSet } from '@/lib/calc'
+import { listWorkoutStats } from './history'
 import {
   newMilestones,
   reachedMilestones,
@@ -18,11 +19,9 @@ export async function milestoneStats(): Promise<MilestoneStats> {
     (s) => s.completed && isWorkingSet(s),
   )
   let maxLiftKg = 0
-  let totalVolumeKg = 0
-  for (const s of sets) {
-    if ((s.reps ?? 0) > 0) maxLiftKg = Math.max(maxLiftKg, s.weightKg ?? 0)
-    totalVolumeKg += setVolume(s)
-  }
+  for (const s of sets) if ((s.reps ?? 0) > 0) maxLiftKg = Math.max(maxLiftKg, s.weightKg ?? 0)
+  // Same total as History and Progress (bodyweight exercises count bodyweight).
+  const totalVolumeKg = (await listWorkoutStats()).reduce((sum, w) => sum + w.volume, 0)
 
   const [weights, settings] = await Promise.all([
     db.bodyWeights.orderBy('date').toArray(),

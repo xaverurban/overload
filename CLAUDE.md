@@ -69,6 +69,18 @@ Key modules:
   (`body-highlighter`, MIT) is imported on demand, and `lib/muscle-map.ts` maps
   free-exercise-db muscles to body-map regions. Pinned notes and favourites are in the
   `exerciseNotes` table (Dexie v2), keyed by exercise id, for built-in exercises too.
+- Supersets: `supersetId` on workout and template exercises (`lib/supersets.ts`): the rest
+  timer starts only after the last exercise of a round. Undo: `db/undo.ts` snapshots rows
+  (and sibling order) before a delete and restores the same ids, clearing tombstones.
+- `loadType` (weighted | bodyweight | assisted) on exercises: the weight field is added weight
+  or assistance; volume uses the nearest weigh-in (`db/load-context.ts`). Assisted exercises
+  only get rep PRs. Plate calculator (`lib/plates.ts`) and warm-up generator
+  (`lib/warmups.ts`) read their setup from Settings, in the display unit.
+- Onboarding (`/welcome`) shows once on a fresh install (`db/onboarding.ts`); e2e tests start
+  as a returning user via `storageState` in `playwright.config.ts`.
+- First-load budget: Train is the only eagerly loaded route. Keep `motion` and Radix
+  DropdownMenu (floating-ui) out of it; it loads ~190 KB of gzipped JS and scores a median of
+  90 on mobile Lighthouse. Check with 5 runs before adding anything to the Train screen.
 - Web: exercise photos are not precached; the service worker caches each on first view
   (`exercise-images` cache), and Settings can download all of them.
 

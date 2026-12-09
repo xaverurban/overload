@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'motion/react'
+import { useEffect, useState } from 'react'
 
 interface ProgressRingProps {
   value: number
@@ -9,7 +9,11 @@ interface ProgressRingProps {
   label: string
 }
 
-/** Circular progress (weekly goal). Fills with the accent colour; animates on change. */
+/**
+ * Circular progress (weekly goal). Fills with the accent colour and animates with a plain CSS
+ * transition (no animation library on the first screen); the global reduced-motion rule in
+ * index.css turns the transition off.
+ */
 export function ProgressRing({
   value,
   max,
@@ -18,7 +22,12 @@ export function ProgressRing({
   children,
   label,
 }: ProgressRingProps) {
-  const reduce = useReducedMotion()
+  const [shown, setShown] = useState(false)
+  useEffect(() => {
+    // Start empty, then fill on the next frame so the ring animates in.
+    const id = requestAnimationFrame(() => setShown(true))
+    return () => cancelAnimationFrame(id)
+  }, [])
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
   const pct = max > 0 ? Math.min(1, value / max) : 0
@@ -38,7 +47,7 @@ export function ProgressRing({
           stroke="var(--color-muted)"
           strokeWidth={stroke}
         />
-        <motion.circle
+        <circle
           cx={size / 2}
           cy={size / 2}
           r={r}
@@ -47,9 +56,8 @@ export function ProgressRing({
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}
-          initial={{ strokeDashoffset: c }}
-          animate={{ strokeDashoffset: c * (1 - pct) }}
-          transition={reduce ? { duration: 0 } : { duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
+          strokeDashoffset={shown ? c * (1 - pct) : c}
+          style={{ transition: 'stroke-dashoffset 600ms cubic-bezier(0.2, 0.8, 0.2, 1)' }}
         />
       </svg>
       <div className="absolute inset-0 grid place-items-center">{children}</div>

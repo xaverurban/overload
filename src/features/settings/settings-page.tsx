@@ -9,6 +9,8 @@ import { useSettings } from '@/app/providers/settings'
 import { updateSettings } from '@/db/settings'
 import { storagePersisted } from '@/app/bootstrap'
 import { DataSection } from './data-section'
+import { HEALTH_DISCLAIMER } from '@/lib/disclaimer'
+import { LiftingTools } from './lifting-tools'
 import { OfflineGuides } from './offline-guides'
 import { Row, Section } from './section'
 import type { Theme } from '@/db/types'
@@ -100,7 +102,10 @@ export default function SettingsPage() {
               aria-label="Weight unit"
               className="w-32"
               value={s.unit}
-              onValueChange={(unit) => updateSettings({ unit })}
+              onValueChange={(unit) =>
+                // Plate sizes are stored in the display unit, so a unit change resets them.
+                updateSettings({ unit, plateBar: undefined, plateSet: undefined })
+              }
               options={[
                 { value: 'kg', label: 'kg' },
                 { value: 'lb', label: 'lb' },
@@ -174,6 +179,10 @@ export default function SettingsPage() {
           </Row>
         </Section>
 
+        <Section title="Plates and warm-ups">
+          <LiftingTools key={s.unit} s={s} />
+        </Section>
+
         <Section title="Appearance">
           <div className="p-3">
             <Segmented<Theme>
@@ -194,6 +203,10 @@ export default function SettingsPage() {
         <DataSection />
 
         <Section title="About">
+          <div className="px-4 py-3">
+            <p className="text-[15px] font-medium">Health disclaimer</p>
+            <p className="mt-1 text-xs text-muted-foreground">{HEALTH_DISCLAIMER}</p>
+          </div>
           <Row label="Storage" hint="All data stays on this device">
             <span className="text-sm text-muted-foreground">
               {persisted === null ? '—' : persisted ? 'Protected' : 'Best effort'}

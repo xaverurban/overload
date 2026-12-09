@@ -4,13 +4,19 @@ import {
   ArrowUpDown,
   Flame,
   Info,
+  Link2,
   MoreHorizontal,
   NotebookPen,
   Pin,
   Plus,
   Timer,
   Trash2,
+  Unlink,
 } from 'lucide-react'
+import { loadColumnLabel } from '@/lib/load'
+import { toast } from 'sonner'
+import { DEFAULT_WARMUP, warmupSets } from '@/lib/warmups'
+import { defaultBar, DEFAULT_PLATES, PLATE_EQUIPMENT } from '@/lib/plates'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/input'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
@@ -22,7 +28,13 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { NumberStepper } from '@/components/shared/number-stepper'
-import { addSet, updateWorkoutExercise } from '@/db/workouts'
+import {
+  addSet,
+  updateWorkoutExercise,
+  leaveSuperset,
+  supersetWithNext,
+  setWarmups,
+} from '@/db/workouts'
 import { exerciseName, updateExercise } from '@/db/exercises'
 import { db } from '@/db/db'
 import { useGuide } from '@/app/providers/guide'
@@ -32,7 +44,7 @@ import { formatDuration } from '@/lib/dates'
 import { matchPrevious, setLabels } from '@/lib/sets'
 import { resolveRestSec } from '@/lib/rest'
 import { muscleLabel } from '@/lib/muscles'
-import { stepperIncrement } from '@/lib/units'
+import { kgToUnit, stepperIncrement, unitToKg } from '@/lib/units'
 import { SET_GRID, SetRow } from './set-row'
 import type { WorkoutItem } from './use-workout-view'
 
@@ -46,6 +58,10 @@ interface ExerciseCardProps {
   badgeFor?: (set: WorkoutSet, index: number, previous: WorkoutSet | null) => React.ReactNode
   /** Optional chip under the header (progression hint). */
   hint?: React.ReactNode
+  /** Set when this exercise is part of a superset. */
+  superset?: { label: string; color: string }
+  /** Whether there is an exercise after this one to superset with. */
+  canSupersetNext?: boolean
 }
 
 export function ExerciseCard({
@@ -56,6 +72,8 @@ export function ExerciseCard({
   onRemove,
   badgeFor,
   hint,
+  superset,
+  canSupersetNext,
 }: ExerciseCardProps) {
   const settings = useSettings()
   const { we, exercise, sets } = item
@@ -76,16 +94,56 @@ export function ExerciseCard({
       : undefined
   const done = sets.filter((s) => s.completed).length
   const { openGuide } = useGuide()
+
+  /** Warm-ups from the first working weight, using the steps set in Settings. */
+  const generateWarmups = async () => {
+    const first = sets.find((s) => s.type !== 'warmup' && (s.weightKg ?? 0) > 0)
+    if (!first?.weightKg) {
+      toast('Enter your first working weight, then generate warm-ups.')
+      return
+    }
+    const unit = settings.unit
+    const equipment = exercise?.equipment
+    const bar = PLATE_EQUIPMENT.has(equipment ?? '')
+      ? defaultBar(equipment, unit, settings.plateBar ?? DEFAULT_PLATES[unit].bar)
+      : 0
+    const list = warmupSets(
+      kgToUnit(first.weightKg, unit),
+      settings.warmupSteps ?? DEFAULT_WARMUP,
+      {
+        barKg: bar,
+        stepKg: stepperIncrement(settings.kgIncrement, unit),
+      },
+    ).map((w) => ({ weightKg: unitToKg(w.weightKg, unit), reps: w.reps }))
+    if (list.length === 0) {
+      toast('That weight is light enough to skip warm-ups.')
+      return
+    }
+    await setWarmups(we.id, list)
+    toast(`${list.length} warm-up set${list.length === 1 ? '' : 's'} added`)
+  }
   const pinned = useLiveQuery(
     async () => (exercise ? ((await db.exerciseNotes.get(exercise.id))?.note ?? '') : ''),
     [exercise?.id],
   )
 
   return (
-    <section className="rounded-lg border bg-card" aria-label={name}>
+    <section
+      className="rounded-lg border bg-card"
+      aria-label={superset ? `${name}, superset ${superset.label}` : name}
+      style={superset ? { borderLeft: `4px solid ${superset.color}` } : undefined}
+    >
       <header className="flex items-start gap-2 px-4 pt-3 pb-1">
         <div className="min-w-0 flex-1">
           <h2 className="text-[17px] leading-snug font-bold text-accent-ink">{name}</h2>
+          {superset && (
+            <span
+              className="mb-0.5 inline-block rounded-full px-2 py-0.5 text-[11px] font-bold text-background"
+              style={{ backgroundColor: superset.color }}
+            >
+              Superset {superset.label}
+            </span>
+          )}
           <p className="text-xs text-muted-foreground">
             {exercise ? muscleLabel(exercise.primaryMuscle) : ''}
             {repPlaceholder && ` · ${repPlaceholder} reps`} · Rest {formatDuration(rest)} · {done}/
@@ -120,9 +178,22 @@ export function ExerciseCard({
             >
               <Timer /> Rest time
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => void addSet(we.id, 'warmup')}>
-              <Flame /> Add warm-up set
+            <DropdownMenuItem onSelect={() => void generateWarmups()}>
+              <Flame /> Generate warm-ups
             </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => void addSet(we.id, 'warmup')}>
+              <Plus /> Add one warm-up set
+            </DropdownMenuItem>
+            {canSupersetNext && (
+              <DropdownMenuItem onSelect={() => void supersetWithNext(we.id)}>
+                <Link2 /> Superset with next
+              </DropdownMenuItem>
+            )}
+            {we.supersetId && (
+              <DropdownMenuItem onSelect={() => void leaveSuperset(we.id)}>
+                <Unlink /> Remove from superset
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onSelect={onReorder}>
               <ArrowUpDown /> Reorder exercises
             </DropdownMenuItem>
@@ -173,7 +244,7 @@ export function ExerciseCard({
         >
           <span className="text-center">Set</span>
           <span className="px-1">Previous</span>
-          <span className="text-center">{settings.unit}</span>
+          <span className="text-center">{loadColumnLabel(exercise?.loadType, settings.unit)}</span>
           <span className="text-center">Reps</span>
           {settings.showRir && <span className="text-center">RIR</span>}
           <span className="text-center">✓</span>
@@ -190,6 +261,7 @@ export function ExerciseCard({
               showRir={settings.showRir}
               repPlaceholder={repPlaceholder}
               exerciseName={name}
+              equipment={exercise?.equipment}
               onToggle={(set) => onToggleSet(item, set)}
               badge={badgeFor?.(s, i, prevMatched[i] ?? null)}
             />

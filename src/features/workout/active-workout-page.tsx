@@ -17,6 +17,7 @@ import {
   toggleSetComplete,
 } from '@/db/workouts'
 import { clearRestTimer, startRestTimer } from '@/db/rest-timer'
+import { nextInSuperset, restsAfter, supersetLabels } from '@/lib/supersets'
 import { exerciseName } from '@/db/exercises'
 import type { WorkoutSet } from '@/db/types'
 import { useActiveWorkout } from '@/hooks/use-active-workout'
@@ -38,6 +39,8 @@ import {
   useWorkoutView,
   type WorkoutItem,
 } from './use-workout-view'
+import { deleteWithUndo } from '@/hooks/undo'
+import { snapshotWorkout, snapshotWorkoutExercise } from '@/db/undo'
 
 export default function ActiveWorkoutPage() {
   const active = useActiveWorkout()
@@ -60,7 +63,6 @@ function ActiveWorkout({ workoutId }: { workoutId: string }) {
   const [reorderOpen, setReorderOpen] = useState(false)
   const [discardOpen, setDiscardOpen] = useState(false)
   const [finishPrompt, setFinishPrompt] = useState<FinishPrompt>(null)
-  const [toRemove, setToRemove] = useState<WorkoutItem | null>(null)
   useWakeLock(true)
 
   if (!view) return null
@@ -75,7 +77,9 @@ function ActiveWorkout({ workoutId }: { workoutId: string }) {
     const b = bests?.get(item.we.exerciseId)
     if (!b) return null
     const earlier = item.sets.filter((s) => s.completed && s.id !== set.id && s.order < set.order)
-    return livePR(set, b, earlier)
+    const pr = livePR(set, b, earlier)
+    // With assistance, a bigger number is easier: only rep PRs make sense.
+    return item.exercise?.loadType === 'assisted' && pr !== 'reps-at-weight' ? null : pr
   }
 
   const badgeFor =
@@ -96,12 +100,24 @@ function ActiveWorkout({ workoutId }: { workoutId: string }) {
         haptics.pr()
         toast(`${prLabel(pr)}: new personal record`, { icon: '🏆' })
       } else haptics.tick()
-      await startRestTimer(
-        resolveRestSec(item.we.restSec, item.exercise?.defaultRestSec, settings.defaultRestSec),
-        item.we.id,
-      )
+      const wes = items.map((i) => i.we)
+      if (restsAfter(wes, item.we.id)) {
+        await startRestTimer(
+          resolveRestSec(item.we.restSec, item.exercise?.defaultRestSec, settings.defaultRestSec),
+          item.we.id,
+        )
+      } else {
+        // Superset: straight on to the next exercise, rest after the round.
+        const next = nextInSuperset(wes, item.we.id)
+        if (next)
+          document.getElementById(`we-${next.id}`)?.scrollIntoView({
+            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+            block: 'start',
+          })
+      }
     }
   }
+  const supersetLabelMap = supersetLabels(items.map((i) => i.we))
 
   const finish = async () => {
     const res = await finishWorkout(workoutId)
@@ -161,25 +177,41 @@ function ActiveWorkout({ workoutId }: { workoutId: string }) {
             }
           />
         )}
-        {items.map((item) => (
-          <ExerciseCard
-            key={item.we.id}
-            item={item}
-            previous={previous?.get(item.we.exerciseId) ?? []}
-            onToggleSet={onToggleSet}
-            onReorder={() => setReorderOpen(true)}
-            onRemove={() => setToRemove(item)}
-            badgeFor={badgeFor(item)}
-            hint={
-              item.we.repRangeMax ? (
-                <ProgressionChip
-                  previous={previous?.get(item.we.exerciseId) ?? []}
-                  repRangeMax={item.we.repRangeMax}
-                  sets={item.sets}
-                />
-              ) : null
-            }
-          />
+        {items.map((item, index) => (
+          <div key={item.we.id} id={`we-${item.we.id}`} className="scroll-mt-20">
+            <ExerciseCard
+              item={item}
+              superset={
+                item.we.supersetId && supersetLabelMap.has(item.we.supersetId)
+                  ? supersetStyle(supersetLabelMap.get(item.we.supersetId)!)
+                  : undefined
+              }
+              canSupersetNext={
+                index < items.length - 1 &&
+                (!item.we.supersetId || items[index + 1]!.we.supersetId !== item.we.supersetId)
+              }
+              previous={previous?.get(item.we.exerciseId) ?? []}
+              onToggleSet={onToggleSet}
+              onReorder={() => setReorderOpen(true)}
+              onRemove={() =>
+                void deleteWithUndo(
+                  `${exerciseName(item.exercise)} removed`,
+                  () => snapshotWorkoutExercise(item.we.id),
+                  () => removeWorkoutExercise(item.we.id),
+                )
+              }
+              badgeFor={badgeFor(item)}
+              hint={
+                item.we.repRangeMax ? (
+                  <ProgressionChip
+                    previous={previous?.get(item.we.exerciseId) ?? []}
+                    repRangeMax={item.we.repRangeMax}
+                    sets={item.sets}
+                  />
+                ) : null
+              }
+            />
+          </div>
         ))}
         {items.length > 0 && (
           <Button
@@ -211,27 +243,19 @@ function ActiveWorkout({ workoutId }: { workoutId: string }) {
         onSave={(ids) => void reorderWorkoutExercises(workoutId, ids)}
       />
       <ConfirmDialog
-        open={!!toRemove}
-        onOpenChange={(o) => !o && setToRemove(null)}
-        title={`Remove ${exerciseName(toRemove?.exercise)}?`}
-        description="Its sets in this workout will be deleted."
-        confirmLabel="Remove"
-        destructive
-        onConfirm={() => {
-          if (toRemove) void removeWorkoutExercise(toRemove.we.id)
-          setToRemove(null)
-        }}
-      />
-      <ConfirmDialog
         open={discardOpen}
         onOpenChange={setDiscardOpen}
         title="Discard this workout?"
-        description="Everything logged in this session will be deleted. This can't be undone."
+        description="Everything logged in this session will be deleted."
         confirmLabel="Discard"
         destructive
         onConfirm={async () => {
           await clearRestTimer()
-          await discardWorkout(workoutId)
+          await deleteWithUndo(
+            'Workout discarded',
+            () => snapshotWorkout(workoutId),
+            () => discardWorkout(workoutId),
+          )
           navigate('/train', { replace: true })
         }}
       />
@@ -264,4 +288,11 @@ function ActiveWorkout({ workoutId }: { workoutId: string }) {
       />
     </div>
   )
+}
+
+const SUPERSET_COLOURS = ['#38bdf8', '#a78bfa', '#f472b6', '#2dd4bf']
+
+function supersetStyle(label: string): { label: string; color: string } {
+  const i = label.charCodeAt(0) - 65
+  return { label, color: SUPERSET_COLOURS[i % SUPERSET_COLOURS.length]! }
 }

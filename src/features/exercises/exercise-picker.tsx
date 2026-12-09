@@ -14,6 +14,19 @@ import aliases from '@/data/exercise-aliases.json'
 import { useGuide } from '@/app/providers/guide'
 import { ExerciseForm } from './exercise-form'
 
+/** Equipment filters, most common first. */
+const PICKER_EQUIPMENT = [
+  'barbell',
+  'dumbbell',
+  'cable',
+  'machine',
+  'bodyweight',
+  'smith machine',
+  'kettlebell',
+  'ez bar',
+  'band',
+]
+
 interface ExercisePickerProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -63,6 +76,7 @@ function PickerBody({
   const { openGuide } = useGuide()
   const [query, setQuery] = useState('')
   const [group, setGroup] = useState<MuscleGroup | null>(null)
+  const [equip, setEquip] = useState<string | null>(null)
   const [selected, setSelected] = useState<string[]>([])
   const [creating, setCreating] = useState(false)
   const existing = useMemo(() => new Set(existingIds), [existingIds])
@@ -70,15 +84,16 @@ function PickerBody({
   const { favouriteList, recentList, allList } = useMemo(() => {
     const all = exercises ?? []
     const filtered = searchExercises(all, query, aliases).filter(
-      (e) => !group || muscleGroup(e.primaryMuscle) === group,
+      (e) =>
+        (!group || muscleGroup(e.primaryMuscle) === group) && (!equip || e.equipment === equip),
     )
     const byId = new Map(all.map((e) => [e.id, e]))
-    const showRecent = !query && !group
+    const showRecent = !query && !group && !equip
     const pick = (ids: string[] | undefined) =>
       showRecent ? (ids ?? []).map((id) => byId.get(id)).filter((e): e is Exercise => !!e) : []
     const favouriteList = pick(favourites).sort((a, b) => a.name.localeCompare(b.name))
     return { favouriteList, recentList: pick(recent), allList: filtered }
-  }, [exercises, recent, favourites, query, group])
+  }, [exercises, recent, favourites, query, group, equip])
 
   const toggle = (id: string) =>
     setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
@@ -173,6 +188,28 @@ function PickerBody({
               )}
             >
               {g ?? 'All'}
+            </button>
+          ))}
+        </div>
+        <div
+          className="-mx-5 flex [scrollbar-width:none] gap-2 overflow-x-auto px-5 pb-1"
+          role="group"
+          aria-label="Filter by equipment"
+        >
+          {[null, ...PICKER_EQUIPMENT].map((q) => (
+            <button
+              key={q ?? 'any'}
+              type="button"
+              aria-pressed={equip === q}
+              onClick={() => setEquip(q)}
+              className={cn(
+                'h-9 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors',
+                equip === q
+                  ? 'border-foreground bg-foreground text-background'
+                  : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              {q ? equipmentLabel(q) : 'Any equipment'}
             </button>
           ))}
         </div>

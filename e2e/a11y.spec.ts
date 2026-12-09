@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 const PAGES = [
   ['Train', './train'],
   ['History', './history'],
+  ['History calendar', './history?view=calendar'],
   ['Progress', './progress'],
   ['Exercise progress', './progress/exercise/seed-bench-press-barbell'],
   ['Body', './body'],
@@ -68,6 +69,12 @@ for (const theme of ['Dark', 'Light'] as const) {
       .click()
     await page.waitForTimeout(400)
     all.push(...(await scan(page, `${theme} Workout`)))
+
+    // The plate calculator sheet.
+    await page.getByLabel(/Weight in kg, set 1, Bench Press/).focus()
+    await page.getByRole('button', { name: 'Plates' }).click()
+    await page.getByRole('dialog').getByText('Each side').waitFor()
+    all.push(...(await scan(page, `${theme} Plates`, '[role=dialog]')))
 
     expect(all, all.join('\n')).toEqual([])
   })

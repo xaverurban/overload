@@ -38,7 +38,11 @@ export async function exerciseSessions(
 /** Rebuilds the PR cache for the given exercises from their full history. */
 export async function recomputePRs(exerciseIds: string[]): Promise<void> {
   for (const exerciseId of new Set(exerciseIds)) {
-    const events = detectPRs(await exerciseSessions(exerciseId))
+    const assisted = (await db.exercises.get(exerciseId))?.loadType === 'assisted'
+    // With assistance, a bigger number is easier: only rep PRs make sense.
+    const events = detectPRs(await exerciseSessions(exerciseId)).filter(
+      (e) => !assisted || e.type === 'reps-at-weight',
+    )
     const rows: PersonalRecord[] = events.map((e) => ({ id: newId(), exerciseId, ...e }))
     await db.transaction('rw', db.personalRecords, async () => {
       await db.personalRecords.where('exerciseId').equals(exerciseId).delete()

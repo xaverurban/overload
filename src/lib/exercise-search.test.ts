@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { searchExercises } from './exercise-search'
+import { editDistance, searchExercises } from './exercise-search'
 
 const items = [
   { name: 'Bench Press (Barbell)', primaryMuscle: 'chest', equipment: 'barbell' },
@@ -58,5 +58,21 @@ describe('searchExercises', () => {
     expect(searchExercises(withIds, 'rdl', aliases).map((i) => i.id)).toEqual(['rdl'])
     expect(searchExercises(withIds, 'military', aliases).map((i) => i.id)).toEqual(['ohp'])
     expect(searchExercises(withIds, 'OHP', aliases).map((i) => i.id)).toEqual(['ohp'])
+  })
+
+  it('tolerates small typos, ranked after exact matches', () => {
+    expect(searchExercises(items, 'benhc').map((i) => i.name)).toEqual([
+      'Bench Press (Barbell)',
+      'Incline Bench Press (Dumbbell)',
+    ])
+    expect(searchExercises(items, 'pulldwon').map((i) => i.name)).toEqual(['Lat Pulldown (Cable)'])
+    // Short words must match exactly.
+    expect(searchExercises(items, 'lag')).toEqual([])
+  })
+
+  it('measures edit distance with swaps', () => {
+    expect(editDistance('bench', 'benhc')).toBe(1)
+    expect(editDistance('squat', 'sqat')).toBe(1)
+    expect(editDistance('row', 'curl', 1)).toBe(2)
   })
 })

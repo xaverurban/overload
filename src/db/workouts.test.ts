@@ -142,3 +142,92 @@ describe('workout lifecycle', () => {
     expect(left[0]!.we.order).toBe(0)
   })
 })
+
+describe('supersets', () => {
+  it('links, joins and dissolves supersets', async () => {
+    const { supersetWithNext, leaveSuperset } = await import('./workouts')
+    const id = await startWorkout()
+    await addExercisesToWorkout(id, [
+      'seed-bench-press-barbell',
+      'seed-pull-up',
+      'seed-lateral-raise-dumbbell',
+    ])
+    const wes = await db.workoutExercises.where('workoutId').equals(id).sortBy('order')
+    const ss = async () =>
+      (await db.workoutExercises.where('workoutId').equals(id).sortBy('order')).map(
+        (w) => w.supersetId ?? null,
+      )
+    expect(await supersetWithNext(wes[0]!.id)).toBe(true)
+    let s = await ss()
+    expect(s[0]).not.toBeNull()
+    expect(s[1]).toBe(s[0])
+    expect(s[2]).toBeNull()
+    // Linking the second with the third joins the same superset.
+    await supersetWithNext(wes[1]!.id)
+    s = await ss()
+    expect(new Set(s).size).toBe(1)
+    expect(await supersetWithNext(wes[2]!.id)).toBe(false)
+    await leaveSuperset(wes[2]!.id)
+    await leaveSuperset(wes[1]!.id)
+    // Only one left: the superset dissolves.
+    expect(await ss()).toEqual([null, null, null])
+  })
+})
+
+describe('warm-up generator', () => {
+  it('puts generated warm-ups before the working sets, replacing unticked ones', async () => {
+    const { setWarmups } = await import('./workouts')
+    const id = await startWorkout()
+    await addExercisesToWorkout(id, ['seed-back-squat-barbell'])
+    const we = (await db.workoutExercises.where('workoutId').equals(id).first())!
+    await setWarmups(we.id, [
+      { weightKg: 20, reps: 10 },
+      { weightKg: 50, reps: 5 },
+    ])
+    await setWarmups(we.id, [
+      { weightKg: 20, reps: 10 },
+      { weightKg: 60, reps: 3 },
+    ])
+    const sets = await db.sets.where('workoutExerciseId').equals(we.id).sortBy('order')
+    expect(sets.map((s) => [s.type, s.weightKg])).toEqual([
+      ['warmup', 20],
+      ['warmup', 60],
+      ['working', null],
+      ['working', null],
+      ['working', null],
+    ])
+    expect(sets.map((s) => s.order)).toEqual([0, 1, 2, 3, 4])
+  })
+})
+
+describe('repeat / copy a workout', () => {
+  it('copies exercises, supersets and set values as pre-filled, unticked sets', async () => {
+    const { startFromWorkout, supersetWithNext } = await import('./workouts')
+    const id = await startWorkout({ name: 'Upper' })
+    await addExercisesToWorkout(id, ['seed-bench-press-barbell', 'seed-pull-up'])
+    const wes = await db.workoutExercises.where('workoutId').equals(id).sortBy('order')
+    await supersetWithNext(wes[0]!.id)
+    const benchSets = await db.sets.where('workoutExerciseId').equals(wes[0]!.id).sortBy('order')
+    await updateSet(benchSets[0]!.id, { weightKg: 70, reps: 6 })
+    await toggleSetComplete(benchSets[0]!.id)
+    const pull = (await db.sets.where('workoutExerciseId').equals(wes[1]!.id).first())!
+    await updateSet(pull.id, { weightKg: 0, reps: 8 })
+    await toggleSetComplete(pull.id)
+    await finishWorkout(id)
+
+    const copy = await startFromWorkout(id)
+    expect(copy).not.toBe(id)
+    const w = (await db.workouts.get(copy))!
+    expect([w.name, w.status]).toEqual(['Upper', 'active'])
+    const cwes = await db.workoutExercises.where('workoutId').equals(copy).sortBy('order')
+    expect(cwes.map((x) => x.exerciseId)).toEqual(['seed-bench-press-barbell', 'seed-pull-up'])
+    expect(cwes[0]!.supersetId).toBeDefined()
+    expect(cwes[1]!.supersetId).toBe(cwes[0]!.supersetId)
+    const csets = await db.sets.where('workoutExerciseId').equals(cwes[0]!.id).toArray()
+    expect(csets.map((x) => [x.weightKg, x.reps, x.completed, x.prefilled])).toEqual([
+      [70, 6, false, true],
+    ])
+    // Only one active workout at a time.
+    expect(await startFromWorkout(id)).toBe(copy)
+  })
+})

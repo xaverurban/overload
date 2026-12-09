@@ -80,7 +80,13 @@ async function createWorkoutExercise(
   workoutId: string,
   exerciseId: string,
   order: number,
-  extra: { targetSets?: number; repRangeMin?: number; repRangeMax?: number; restSec?: number } = {},
+  extra: {
+    targetSets?: number
+    repRangeMin?: number
+    repRangeMax?: number
+    restSec?: number
+    supersetId?: string
+  } = {},
 ): Promise<void> {
   const now = nowIso()
   const we: WorkoutExercise = {
@@ -92,6 +98,7 @@ async function createWorkoutExercise(
     repRangeMin: extra.repRangeMin,
     repRangeMax: extra.repRangeMax,
     restSec: extra.restSec,
+    ...(extra.supersetId ? { supersetId: extra.supersetId } : {}),
     createdAt: now,
     updatedAt: now,
   }
@@ -141,6 +148,70 @@ export async function startWorkout(
         if (!exists) continue
         await createWorkoutExercise(workout.id, te.exerciseId, i, te)
       }
+    }
+    return workout.id
+  })
+}
+
+/**
+ * Starts a new workout copying another one: same exercises, order, supersets, rep ranges and
+ * rest, with every set pre-filled from that session's values (to beat or repeat). Like
+ * startWorkout, returns the active workout's id instead if one is already running.
+ */
+export async function startFromWorkout(sourceId: string): Promise<string> {
+  return db.transaction('rw', [...WORKOUT_TABLES], async () => {
+    const active = await getActiveWorkout()
+    if (active) return active.id
+    const source = await db.workouts.get(sourceId)
+    if (!source) throw new Error('Workout not found')
+    const now = nowIso()
+    const workout: Workout = {
+      id: newId(),
+      name: source.name,
+      templateId: source.templateId,
+      startedAt: now,
+      notes: '',
+      status: 'active',
+      createdAt: now,
+      updatedAt: now,
+    }
+    await db.workouts.add(workout)
+    const wes = await db.workoutExercises.where('workoutId').equals(sourceId).sortBy('order')
+    for (const [order, src] of wes.entries()) {
+      if (!(await db.exercises.get(src.exerciseId))) continue
+      const srcSets = (
+        await db.sets.where('workoutExerciseId').equals(src.id).sortBy('order')
+      ).filter((s) => s.completed)
+      const we: WorkoutExercise = {
+        id: newId(),
+        workoutId: workout.id,
+        exerciseId: src.exerciseId,
+        order,
+        notes: '',
+        repRangeMin: src.repRangeMin,
+        repRangeMax: src.repRangeMax,
+        restSec: src.restSec,
+        ...(src.supersetId ? { supersetId: src.supersetId } : {}),
+        createdAt: now,
+        updatedAt: now,
+      }
+      await db.workoutExercises.add(we)
+      const sets: WorkoutSet[] = srcSets.length
+        ? srcSets.map((x, i) => ({
+            id: newId(),
+            workoutExerciseId: we.id,
+            order: i,
+            type: x.type,
+            weightKg: x.weightKg,
+            reps: x.reps,
+            ...(x.rir != null ? { rir: x.rir } : {}),
+            completed: false,
+            prefilled: true,
+            createdAt: now,
+            updatedAt: now,
+          }))
+        : buildSets(we.id, [], DEFAULT_SET_COUNT)
+      await db.sets.bulkAdd(sets)
     }
     return workout.id
   })
@@ -210,6 +281,51 @@ export async function reorderWorkoutExercises(
   })
 }
 
+/**
+ * Links an exercise with the one after it into a superset (joining an existing superset on
+ * either side). Returns false if there is no next exercise.
+ */
+export async function supersetWithNext(workoutExerciseId: string): Promise<boolean> {
+  return db.transaction('rw', db.workouts, db.workoutExercises, async () => {
+    const we = await db.workoutExercises.get(workoutExerciseId)
+    if (!we) return false
+    const all = await db.workoutExercises.where('workoutId').equals(we.workoutId).sortBy('order')
+    const next = all[all.findIndex((x) => x.id === we.id) + 1]
+    if (!next) return false
+    const id = we.supersetId ?? next.supersetId ?? newId()
+    const now = nowIso()
+    // Everything already grouped with either exercise joins the same superset.
+    const members = all.filter(
+      (x) =>
+        x.id === we.id ||
+        x.id === next.id ||
+        (we.supersetId && x.supersetId === we.supersetId) ||
+        (next.supersetId && x.supersetId === next.supersetId),
+    )
+    await Promise.all(
+      members.map((m) => db.workoutExercises.update(m.id, { supersetId: id, updatedAt: now })),
+    )
+    await touchWorkout(we.workoutId)
+    return true
+  })
+}
+
+/** Takes an exercise out of its superset; a superset left with one exercise is dissolved. */
+export async function leaveSuperset(workoutExerciseId: string): Promise<void> {
+  await db.transaction('rw', db.workouts, db.workoutExercises, async () => {
+    const we = await db.workoutExercises.get(workoutExerciseId)
+    if (!we?.supersetId) return
+    const now = nowIso()
+    await db.workoutExercises.update(we.id, { supersetId: undefined, updatedAt: now })
+    const rest = (
+      await db.workoutExercises.where('workoutId').equals(we.workoutId).toArray()
+    ).filter((x) => x.supersetId === we.supersetId && x.id !== we.id)
+    if (rest.length === 1)
+      await db.workoutExercises.update(rest[0]!.id, { supersetId: undefined, updatedAt: now })
+    await touchWorkout(we.workoutId)
+  })
+}
+
 export async function updateWorkoutExercise(
   id: string,
   patch: Partial<Pick<WorkoutExercise, 'notes' | 'restSec'>>,
@@ -255,6 +371,53 @@ export async function addSet(workoutExerciseId: string, type: SetType = 'working
     await db.sets.add(newSet)
     await touchWorkout(we.workoutId)
   })
+}
+
+/**
+ * Replaces the exercise's unticked warm-up sets with `warmups` (generated from the first
+ * working set), placed before the working sets. Ticked warm-ups are kept.
+ */
+export async function setWarmups(
+  workoutExerciseId: string,
+  warmups: { weightKg: number; reps: number }[],
+): Promise<void> {
+  await db.transaction(
+    'rw',
+    [db.workouts, db.workoutExercises, db.sets, db.deletions],
+    async () => {
+      const we = await db.workoutExercises.get(workoutExerciseId)
+      if (!we) return
+      const sets = await db.sets
+        .where('workoutExerciseId')
+        .equals(workoutExerciseId)
+        .sortBy('order')
+      const stale = sets.filter((s) => s.type === 'warmup' && !s.completed)
+      await db.sets.bulkDelete(stale.map((s) => s.id))
+      await recordDeletions(
+        'sets',
+        stale.map((s) => s.id),
+      )
+      const kept = sets.filter((s) => !stale.includes(s))
+      const doneWarm = kept.filter((s) => s.type === 'warmup')
+      const rest = kept.filter((s) => s.type !== 'warmup')
+      const now = nowIso()
+      const fresh: WorkoutSet[] = warmups.map((w) => ({
+        id: newId(),
+        workoutExerciseId,
+        order: 0,
+        type: 'warmup',
+        weightKg: w.weightKg,
+        reps: w.reps,
+        completed: false,
+        prefilled: true,
+        createdAt: now,
+        updatedAt: now,
+      }))
+      const ordered = [...doneWarm, ...fresh, ...rest]
+      await db.sets.bulkPut(ordered.map((s, order) => ({ ...s, order })))
+      await touchWorkout(we.workoutId)
+    },
+  )
 }
 
 export type SetPatch = Partial<Pick<WorkoutSet, 'weightKg' | 'reps' | 'rir' | 'type'>>

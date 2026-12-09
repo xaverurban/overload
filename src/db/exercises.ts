@@ -10,6 +10,7 @@ export interface NewExerciseInput {
   secondaryMuscles?: string[]
   steps?: string[]
   photo?: string
+  loadType?: Exercise['loadType']
 }
 
 export async function createCustomExercise(input: NewExerciseInput): Promise<Exercise> {
@@ -24,6 +25,7 @@ export async function createCustomExercise(input: NewExerciseInput): Promise<Exe
     defaultRestSec: input.defaultRestSec,
     ...(input.steps?.length ? { steps: input.steps } : {}),
     ...(input.photo ? { photo: input.photo } : {}),
+    ...(input.loadType && input.loadType !== 'weighted' ? { loadType: input.loadType } : {}),
     notes: '',
     createdAt: now,
     updatedAt: now,
@@ -45,6 +47,7 @@ export async function updateExercise(
       | 'secondaryMuscles'
       | 'steps'
       | 'photo'
+      | 'loadType'
     >
   >,
 ): Promise<void> {

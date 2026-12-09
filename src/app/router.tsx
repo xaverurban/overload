@@ -2,10 +2,11 @@ import { createBrowserRouter, Navigate } from 'react-router'
 import { FullLayout, RootLayout, TabLayout } from './layout'
 import NotFound from './not-found'
 import TrainHome from '@/features/train/train-home'
-import HistoryPage from '@/features/history/history-page'
-import ActiveWorkoutPage from '@/features/workout/active-workout-page'
 
-/** Chart-heavy screens load on demand so Recharts stays out of the first bundle. */
+/**
+ * Everything except Train loads on demand (and is precached by the service worker, so it is
+ * still instant and offline). Keeps the first screen's JavaScript small.
+ */
 const lazyPage = (load: () => Promise<{ default: React.ComponentType }>) => async () => ({
   Component: (await load()).default,
 })
@@ -14,13 +15,16 @@ export const router = createBrowserRouter(
   [
     {
       element: <RootLayout />,
+      // Lazy routes resolve before the first paint; render nothing meanwhile.
+      HydrateFallback: () => null,
       children: [
+        { path: 'welcome', lazy: lazyPage(() => import('@/features/onboarding/welcome-page')) },
         {
           element: <TabLayout />,
           children: [
             { index: true, element: <Navigate to="/train" replace /> },
             { path: 'train', element: <TrainHome /> },
-            { path: 'history', element: <HistoryPage /> },
+            { path: 'history', lazy: lazyPage(() => import('@/features/history/history-page')) },
             { path: 'progress', lazy: lazyPage(() => import('@/features/progress/progress-page')) },
             { path: 'body', lazy: lazyPage(() => import('@/features/body/body-page')) },
             { path: '*', element: <NotFound /> },
@@ -30,7 +34,10 @@ export const router = createBrowserRouter(
           element: <FullLayout />,
           children: [
             { path: 'settings', lazy: lazyPage(() => import('@/features/settings/settings-page')) },
-            { path: 'workout', element: <ActiveWorkoutPage /> },
+            {
+              path: 'workout',
+              lazy: lazyPage(() => import('@/features/workout/active-workout-page')),
+            },
             {
               path: 'progress/exercise/:id',
               lazy: lazyPage(() => import('@/features/progress/exercise-progress-page')),

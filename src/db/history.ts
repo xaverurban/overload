@@ -1,6 +1,7 @@
 import { db } from './db'
 import type { PersonalRecord, Workout, WorkoutExercise, WorkoutSet } from './types'
 import { totalReps, volume, workingSetCount } from '@/lib/calc'
+import { loadContext, withEffectiveLoad, type LoadContext } from './load-context'
 import { compareWorkouts, pickComparisonWorkout, type WorkoutComparison } from '@/lib/compare'
 import { newId, nowIso } from '@/lib/ids'
 
@@ -29,14 +30,29 @@ function statsOf(
   workout: Workout,
   exercises: WorkoutDetailsExercise[],
   prs: PersonalRecord[],
+  ctx: LoadContext,
 ): WorkoutStats {
   const sets = exercises.flatMap((e) => e.sets.filter((s) => s.completed))
+  // Bodyweight exercises count bodyweight (± added or assisted weight) towards volume.
+  const bw = ctx.bodyweight(workout.startedAt)
+  const vol = exercises.reduce(
+    (sum, e) =>
+      sum +
+      volume(
+        withEffectiveLoad(
+          e.sets.filter((s) => s.completed),
+          ctx.loadType(e.we.exerciseId),
+          bw,
+        ),
+      ),
+    0,
+  )
   return {
     workout,
     durationSec: durationSec(workout),
     workingSets: workingSetCount(sets),
     reps: totalReps(sets),
-    volume: volume(sets),
+    volume: vol,
     exerciseCount: exercises.length,
     prs,
     exercises,
@@ -48,10 +64,11 @@ export async function listWorkoutStats(): Promise<WorkoutStats[]> {
   const workouts = (await db.workouts.where('status').equals('done').toArray()).sort((a, b) =>
     b.startedAt.localeCompare(a.startedAt),
   )
-  const [wes, sets, prs] = await Promise.all([
+  const [wes, sets, prs, ctx] = await Promise.all([
     db.workoutExercises.toArray(),
     db.sets.toArray(),
     db.personalRecords.toArray(),
+    loadContext(),
   ])
   const setsByWe = new Map<string, WorkoutSet[]>()
   for (const s of sets)
@@ -66,7 +83,7 @@ export async function listWorkoutStats(): Promise<WorkoutStats[]> {
     const exercises = (wesByWorkout.get(w.id) ?? [])
       .sort((a, b) => a.order - b.order)
       .map((we) => ({ we, sets: (setsByWe.get(we.id) ?? []).sort((a, b) => a.order - b.order) }))
-    return statsOf(w, exercises, prsByWorkout.get(w.id) ?? [])
+    return statsOf(w, exercises, prsByWorkout.get(w.id) ?? [], ctx)
   })
 }
 
@@ -83,7 +100,7 @@ export async function workoutStats(workoutId: string): Promise<WorkoutStats | nu
     we,
     sets: sets.filter((s) => s.workoutExerciseId === we.id).sort((a, b) => a.order - b.order),
   }))
-  return statsOf(workout, exercises, prs)
+  return statsOf(workout, exercises, prs, await loadContext())
 }
 
 export interface ComparisonResult {

@@ -9,6 +9,8 @@ export type MetaKey =
   | 'milestones'
   /** ISO time until which the backup reminder stays hidden. */
   | 'backupNudgeSnoozedUntil'
+  /** ISO time the first-run onboarding was finished or skipped. */
+  | 'onboardedAt'
 
 export async function getMeta<T>(key: MetaKey): Promise<T | undefined> {
   const row = await db.meta.get(key)

@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { format, parseISO } from 'date-fns'
 import { ChevronRight, History, Trophy } from 'lucide-react'
@@ -10,15 +10,33 @@ import { listWorkoutStats } from '@/db/history'
 import { formatDurationShort } from '@/lib/dates'
 import { formatVolume } from '@/lib/format'
 import { groupByWeek } from '@/lib/history-groups'
+import { Segmented } from '@/components/ui/segmented'
+import { HistoryCalendar } from './history-calendar'
 
 export default function HistoryPage() {
   const { unit, weekStartsOn } = useSettings()
   const stats = useLiveQuery(listWorkoutStats, [])
+  const [params, setParams] = useSearchParams()
+  const view = params.get('view') === 'calendar' ? 'calendar' : 'list'
 
   return (
     <>
       <PageHeader title="History" />
       <div className="px-4">
+        {stats && stats.length > 0 && (
+          <Segmented<'list' | 'calendar'>
+            aria-label="History view"
+            size="sm"
+            className="mb-4"
+            value={view}
+            onValueChange={(v) => setParams(v === 'calendar' ? { view: v } : {}, { replace: true })}
+            options={[
+              { value: 'list', label: 'List' },
+              { value: 'calendar', label: 'Calendar' },
+            ]}
+          />
+        )}
+        {stats && stats.length > 0 && view === 'calendar' && <HistoryCalendar stats={stats} />}
         {stats && stats.length === 0 && (
           <EmptyState
             icon={History}
@@ -32,6 +50,7 @@ export default function HistoryPage() {
           />
         )}
         {stats &&
+          view === 'list' &&
           groupByWeek(stats, (s) => s.workout.startedAt, new Date(), weekStartsOn).map((g) => (
             <section key={g.key} className="mb-5" aria-label={g.label}>
               <div className="mb-2 flex items-baseline justify-between px-1">

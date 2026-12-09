@@ -19,7 +19,7 @@ import { announceMilestones } from '@/hooks/milestones'
 import { formatDurationShort } from '@/lib/dates'
 import { formatPRValue, signedPct } from '@/lib/format'
 import { MAJOR_PR_TYPES, prLabel } from '@/lib/prs'
-import { mergeTemplate, templateChanged } from '@/lib/template-diff'
+import { mergeTemplate, supersetsChanged, templateChanged } from '@/lib/template-diff'
 import { formatWeight, kgToUnit } from '@/lib/units'
 import { isWorkingSet } from '@/lib/calc'
 import { cn } from '@/lib/cn'
@@ -240,6 +240,7 @@ function workoutShape(stats: WorkoutStats) {
     exerciseId: e.we.exerciseId,
     workingSets: e.sets.filter((s) => s.completed && isWorkingSet(s)).length,
     restSec: e.we.restSec,
+    supersetId: e.we.supersetId,
   }))
 }
 
@@ -251,10 +252,11 @@ function TemplatePrompt({ stats, template }: { stats: WorkoutStats; template: Te
 
   if (stats.workout.templateId) {
     if (!template) return null
-    const changed = templateChanged(
-      template.exercises,
-      shape.map((s) => s.exerciseId),
-    )
+    const changed =
+      templateChanged(
+        template.exercises,
+        shape.map((s) => s.exerciseId),
+      ) || supersetsChanged(template.exercises, shape)
     if (!changed && state === 'open') return null
     return (
       <section className="mt-4 rounded-lg border bg-card p-4">
@@ -266,7 +268,8 @@ function TemplatePrompt({ stats, template }: { stats: WorkoutStats; template: Te
           <>
             <h2 className="font-bold">Update “{template.name}”?</h2>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              You added, removed or reordered exercises. Save these changes to the template?
+              You changed the exercises, their order or supersets. Save these changes to the
+              template?
             </p>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <Button variant="secondary" onClick={() => setState('dismissed')}>

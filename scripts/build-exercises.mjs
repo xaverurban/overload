@@ -87,6 +87,26 @@ if (missing.length) {
   process.exit(1)
 }
 
+/** Exercises where the weight field is added to (or assists) bodyweight. Core moves stay 'weighted'. */
+const BODYWEIGHT_LOAD = new Set([
+  'pull-up',
+  'chin-up',
+  'weighted-pull-up',
+  'chest-dip',
+  'triceps-dip',
+  'bench-dip',
+  'push-up',
+  'decline-push-up',
+  'close-grip-push-up',
+  'handstand-push-up',
+  'inverted-row',
+  'bodyweight-squat',
+  'nordic-hamstring-curl',
+  'glute-ham-raise',
+  'back-extension',
+])
+const ASSISTED_LOAD = new Set(['assisted-pull-up-band'])
+
 const seen = new Set()
 const out = CURATED.map(([name, display]) => {
   const src = byName.get(name)
@@ -101,6 +121,8 @@ const out = CURATED.map(([name, display]) => {
     primaryMuscle,
     secondaryMuscles: src.secondaryMuscles.filter((m) => m !== primaryMuscle),
     equipment,
+    ...(BODYWEIGHT_LOAD.has(slug(display)) ? { loadType: 'bodyweight' } : {}),
+    ...(ASSISTED_LOAD.has(slug(display)) ? { loadType: 'assisted' } : {}),
   }
 }).sort((a, b) => a.name.localeCompare(b.name))
 

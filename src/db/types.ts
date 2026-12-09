@@ -1,5 +1,7 @@
 import type { Unit, KgIncrement } from '@/lib/units'
 import type { WeekStartsOn } from '@/lib/dates'
+import type { LoadType } from '@/lib/load'
+import type { WarmupStep } from '@/lib/warmups'
 
 /**
  * Every row has a string UUID id plus createdAt/updatedAt ISO timestamps, and every delete
@@ -29,6 +31,8 @@ export interface Exercise extends Row {
   steps?: string[]
   /** Custom exercises only: a compressed photo as a data URL. */
   photo?: string
+  /** How the weight field is read; absent means 'weighted'. */
+  loadType?: LoadType
 }
 
 export interface TemplateExercise {
@@ -38,6 +42,8 @@ export interface TemplateExercise {
   repRangeMin?: number
   repRangeMax?: number
   restSec?: number
+  /** Exercises sharing an id form a superset (done back to back, rest after the last). */
+  supersetId?: string
 }
 
 export interface Template extends Row {
@@ -68,6 +74,8 @@ export interface WorkoutExercise extends Row {
   repRangeMin?: number
   repRangeMax?: number
   restSec?: number
+  /** Exercises sharing an id form a superset (done back to back, rest after the last). */
+  supersetId?: string
 }
 
 export type SetType = 'warmup' | 'working' | 'drop' | 'failure'
@@ -118,6 +126,11 @@ export interface Settings {
   theme: Theme
   weekStartsOn: WeekStartsOn
   restTimerSound: boolean
+  /** Plate calculator, in the display unit. Absent = the standard set for that unit. */
+  plateBar?: number
+  plateSet?: number[]
+  /** Warm-up generator steps. Absent = bar × 10, 50% × 5, 70% × 3, 85% × 1. */
+  warmupSteps?: WarmupStep[]
 }
 
 export type PRType = 'weight' | 'reps-at-weight' | 'e1rm' | 'volume'

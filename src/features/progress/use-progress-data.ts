@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/db/db'
 import { listWorkoutStats, type WorkoutStats } from '@/db/history'
+import { loadContext, withEffectiveLoad } from '@/db/load-context'
 import type { Exercise, PersonalRecord } from '@/db/types'
 import type { ProgressWorkout } from '@/lib/progress'
 
@@ -13,10 +14,11 @@ export interface ProgressData {
 
 export function useProgressData(): ProgressData | undefined {
   return useLiveQuery(async () => {
-    const [stats, exercises, prs] = await Promise.all([
+    const [stats, exercises, prs, ctx] = await Promise.all([
       listWorkoutStats(),
       db.exercises.toArray(),
       db.personalRecords.orderBy('achievedAt').reverse().toArray(),
+      loadContext(),
     ])
     return {
       stats,
@@ -25,7 +27,12 @@ export function useProgressData(): ProgressData | undefined {
         startedAt: s.workout.startedAt,
         exercises: s.exercises.map((e) => ({
           exerciseId: e.we.exerciseId,
-          sets: e.sets.filter((x) => x.completed),
+          // Volume charts count bodyweight for bodyweight exercises.
+          sets: withEffectiveLoad(
+            e.sets.filter((x) => x.completed),
+            ctx.loadType(e.we.exerciseId),
+            ctx.bodyweight(s.workout.startedAt),
+          ),
         })),
       })),
       exercises: new Map(exercises.map((e) => [e.id, e])),

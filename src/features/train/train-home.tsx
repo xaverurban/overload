@@ -1,28 +1,24 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Copy, Dumbbell, MoreHorizontal, Pencil, Play, Plus, Trash2 } from 'lucide-react'
+import { Copy, Dumbbell, MoreHorizontal, Pencil, Play, Plus, Repeat, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { PageHeader } from '@/components/shared/page-header'
 import { EmptyState } from '@/components/shared/empty-state'
 import { ProgressRing } from '@/components/shared/progress-ring'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/alert-dialog'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { useSettings } from '@/app/providers/settings'
 import { db } from '@/db/db'
 import { deleteTemplate, duplicateTemplate } from '@/db/templates'
-import { discardWorkout, startWorkout } from '@/db/workouts'
+import { needsOnboarding } from '@/db/onboarding'
+import { discardWorkout, startFromWorkout, startWorkout } from '@/db/workouts'
 import type { Exercise, Template } from '@/db/types'
 import { useActiveWorkout } from '@/hooks/use-active-workout'
 import { unlockAudio } from '@/hooks/feedback'
 import { greeting } from '@/lib/greeting'
+import { cn } from '@/lib/cn'
 import { relativeDay } from '@/lib/dates'
 import { daysSinceLast, weeklyStreak, workoutsThisWeek } from '@/lib/streaks'
 import { daySeed, motivationLine } from '@/lib/motivation'
@@ -44,13 +40,30 @@ export default function TrainHome() {
     async () => new Map((await db.exercises.toArray()).map((e) => [e.id, e])),
     [],
   )
+  const lastWorkout = useLiveQuery(
+    async () =>
+      (await db.workouts.where('status').equals('done').sortBy('startedAt')).at(-1) ?? null,
+    [],
+  )
   const doneStarts = useLiveQuery(
     async () =>
       (await db.workouts.where('status').equals('done').toArray()).map((w) => w.startedAt),
     [],
   )
-  const [pendingStart, setPendingStart] = useState<{ templateId?: string } | null>(null)
+  const [pendingStart, setPendingStart] = useState<{
+    templateId?: string
+    fromWorkoutId?: string
+  } | null>(null)
   const [toDelete, setToDelete] = useState<Template | null>(null)
+
+  // First launch: a short welcome before the first workout.
+  useEffect(() => {
+    let live = true
+    void needsOnboarding().then((n) => live && n && navigate('/welcome', { replace: true }))
+    return () => {
+      live = false
+    }
+  }, [navigate])
 
   const now = new Date()
   const thisWeek = workoutsThisWeek(doneStarts ?? [], now, settings.weekStartsOn)
@@ -75,13 +88,14 @@ export default function TrainHome() {
       daySeed(now),
     )
 
-  const begin = async (templateId?: string) => {
+  const begin = async (templateId?: string, fromWorkoutId?: string) => {
     unlockAudio()
     if (active) {
-      setPendingStart({ templateId })
+      setPendingStart({ templateId, fromWorkoutId })
       return
     }
-    await startWorkout({ templateId })
+    if (fromWorkoutId) await startFromWorkout(fromWorkoutId)
+    else await startWorkout({ templateId })
     navigate('/workout')
   }
 
@@ -164,9 +178,26 @@ export default function TrainHome() {
           </ul>
         </section>
 
-        <Button variant="secondary" size="lg" className="w-full" onClick={() => begin()}>
-          <Play /> Start empty workout
-        </Button>
+        <div className="space-y-2">
+          {lastWorkout && (
+            <Button
+              variant="secondary"
+              size="lg"
+              className="h-auto min-h-14 w-full flex-col gap-0 py-2"
+              onClick={() => begin(undefined, lastWorkout.id)}
+            >
+              <span className="flex items-center gap-2">
+                <Repeat /> Repeat last workout
+              </span>
+              <span className="text-xs font-normal text-muted-foreground">
+                {lastWorkout.name} · {relativeDay(lastWorkout.startedAt)}
+              </span>
+            </Button>
+          )}
+          <Button variant="secondary" size="lg" className="w-full" onClick={() => begin()}>
+            <Play /> Start empty workout
+          </Button>
+        </div>
       </div>
 
       <ConfirmDialog
@@ -178,7 +209,8 @@ export default function TrainHome() {
         destructive
         onConfirm={async () => {
           if (active) await discardWorkout(active.id)
-          await startWorkout({ templateId: pendingStart?.templateId })
+          if (pendingStart?.fromWorkoutId) await startFromWorkout(pendingStart.fromWorkoutId)
+          else await startWorkout({ templateId: pendingStart?.templateId })
           setPendingStart(null)
           navigate('/workout')
         }}
@@ -218,6 +250,7 @@ function TemplateCard({
   onDuplicate: () => void
   onDelete: () => void
 }) {
+  const [menuOpen, setMenuOpen] = useState(false)
   const names = [...template.exercises]
     .sort((a, b) => a.order - b.order)
     .map((e) => exercises?.get(e.exerciseId)?.name)
@@ -259,33 +292,45 @@ function TemplateCard({
           )}
         </span>
       </button>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="absolute top-2.5 right-2"
-            aria-label={`${template.name} options`}
-          >
-            <MoreHorizontal />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent>
-          <DropdownMenuItem onSelect={onStart}>
-            <Play /> Start
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={onEdit}>
-            <Pencil /> Edit
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={onDuplicate}>
-            <Copy /> Duplicate
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem destructive onSelect={onDelete}>
-            <Trash2 /> Delete
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="absolute top-2.5 right-2"
+        aria-label={`${template.name} options`}
+        onClick={() => setMenuOpen(true)}
+      >
+        <MoreHorizontal />
+      </Button>
+      {/* A bottom action sheet: thumb-friendly, and it keeps the dropdown-menu library off
+          the first screen. */}
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetContent title={template.name}>
+          <ul className="px-3 pb-4">
+            {[
+              { label: 'Start', icon: Play, run: onStart },
+              { label: 'Edit', icon: Pencil, run: onEdit },
+              { label: 'Duplicate', icon: Copy, run: onDuplicate },
+              { label: 'Delete', icon: Trash2, run: onDelete, danger: true },
+            ].map((a) => (
+              <li key={a.label}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false)
+                    a.run()
+                  }}
+                  className={cn(
+                    'flex min-h-12 w-full items-center gap-3 rounded-md px-3 text-left text-[15px] font-semibold hover:bg-muted',
+                    a.danger && 'text-danger',
+                  )}
+                >
+                  <a.icon className="size-5" aria-hidden /> {a.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </SheetContent>
+      </Sheet>
     </div>
   )
 }
