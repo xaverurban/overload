@@ -15,7 +15,7 @@ test('back up, delete everything, restore', async ({ page }, testInfo) => {
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Back up now' }).click()
   const file = await download
-  expect(file.suggestedFilename()).toMatch(/^overload-backup-\d{4}-\d{2}-\d{2}\.json$/)
+  expect(file.suggestedFilename()).toMatch(/^urban-workout-backup-\d{4}-\d{2}-\d{2}\.json$/)
   const path = testInfo.outputPath('backup.json')
   await file.saveAs(path)
   await expect(page.getByText('Last backup: today')).toBeVisible()
@@ -51,5 +51,5 @@ test('back up, delete everything, restore', async ({ page }, testInfo) => {
     mimeType: 'application/json',
     buffer: Buffer.from('{"hello": 1}'),
   })
-  await expect(page.getByText("This isn't an Overload backup file.")).toBeVisible()
+  await expect(page.getByText("This isn't an Urban Workout backup file.")).toBeVisible()
 })

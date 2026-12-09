@@ -42,7 +42,7 @@ test('log weight, set a goal, import and export CSV', async ({ page }) => {
   const download = page.waitForEvent('download')
   await page.getByRole('menuitem', { name: 'Export CSV' }).click()
   const file = await download
-  expect(file.suggestedFilename()).toMatch(/^overload-weights-\d{4}-\d{2}-\d{2}\.csv$/)
+  expect(file.suggestedFilename()).toMatch(/^urban-workout-weights-\d{4}-\d{2}-\d{2}\.csv$/)
   const text = await (await file.createReadStream()).toArray()
   const csv = Buffer.concat(text).toString('utf8')
   expect(csv.split('\n')[0]).toBe('date,weight_kg,weight_lb,note')

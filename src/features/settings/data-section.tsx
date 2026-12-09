@@ -48,7 +48,7 @@ export function DataSection() {
     try {
       const backup = await createBackup()
       const outcome = await saveFile(
-        `overload-backup-${localDateKey(new Date())}.json`,
+        `urban-workout-backup-${localDateKey(new Date())}.json`,
         JSON.stringify(backup),
         'application/json',
       )

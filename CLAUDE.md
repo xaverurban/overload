@@ -107,6 +107,29 @@ Key modules:
 - No `any`. ESLint's react-hooks rules are on (including set-state-in-effect: prefer keyed remounts
   or derived state over syncing props into state in an effect).
 
+## Android app (Capacitor 9)
+
+- `android/` is a Capacitor project (app ID `io.github.xaverurban.overload`, never change it;
+  target SDK 37, min 26). User-facing name: "Urban Workout" (`src/lib/brand.ts`); the code
+  and repo stay "overload".
+- Native code lives in `src/native/` and loads with a dynamic import only when
+  `isNativeApp()` is true (it checks `window.Capacitor`, so the website bundle carries no
+  native code). Keep it that way: never import `@capacitor/*` statically from shared code.
+- Native-only behaviour: no service worker (assets are bundled), back button
+  (`native/setup.ts`), haptics (`hooks/feedback.ts`), rest-timer and reminder notifications
+  (driven by Dexie `liveQuery`, so any code that changes the timer or settings reschedules
+  them), app shortcuts, share sheet (`features/workout/share-card.ts`).
+- The Capacitor CLI needs Node 24 (`npx cap sync android`). The container here can't download
+  the Android SDK, so Android builds run in CI (`.github/workflows/ci.yml`, job "Android
+  build compiles").
+- Icons/splash: `node scripts/generate-android-assets.mjs`, then
+  `npx @capacitor/assets generate --android` (re-add the `<monochrome>` layer to
+  `mipmap-anydpi-v26/*.xml` if that tool overwrites it).
+- Releases: push a `v*` tag → `.github/workflows/release.yml` builds a signed AAB from the
+  repository secrets. Signing and Play steps: `docs/play-store/`.
+- Policy pages are static files in `public/privacy|terms|delete-account/` (excluded from the
+  service worker's SPA fallback).
+
 ## Deploying
 
 Static build. `BASE_PATH=/sub/path/ npm run build` for a subfolder host (GitHub Pages uses

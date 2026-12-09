@@ -98,7 +98,7 @@ export function validateBackup(
   knownExerciseIds: ReadonlySet<string> = new Set(),
 ): ValidationResult {
   if (!isObj(input) || input.app !== 'overload')
-    return { ok: false, error: "This isn't an Overload backup file." }
+    return { ok: false, error: "This isn't an Urban Workout backup file." }
   if (input.format !== BACKUP_FORMAT)
     return {
       ok: false,

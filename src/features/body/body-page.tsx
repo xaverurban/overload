@@ -52,7 +52,7 @@ export default function BodyPage() {
 
   const exportCsv = () => {
     if (weights.length === 0) return void toast('No weigh-ins to export yet')
-    downloadText(`overload-weights-${today}.csv`, weightsToCsv(weights), 'text/csv')
+    downloadText(`urban-workout-weights-${today}.csv`, weightsToCsv(weights), 'text/csv')
   }
 
   const menu = (

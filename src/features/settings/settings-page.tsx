@@ -207,6 +207,21 @@ export default function SettingsPage() {
         <DataSection />
 
         <Section title="About">
+          <nav aria-label="Policies" className="flex flex-wrap gap-x-5 gap-y-1 px-4 py-3 text-sm">
+            {[
+              ['Privacy policy', 'privacy'],
+              ['Terms of use', 'terms'],
+              ['Delete your data', 'delete-account'],
+            ].map(([label, path]) => (
+              <a
+                key={path}
+                href={`${import.meta.env.BASE_URL}${path}/index.html`}
+                className="inline-flex min-h-11 items-center font-semibold text-accent-ink underline-offset-4 hover:underline"
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
           <div className="px-4 py-3">
             <p className="text-[15px] font-medium">Health disclaimer</p>
             <p className="mt-1 text-xs text-muted-foreground">{HEALTH_DISCLAIMER}</p>

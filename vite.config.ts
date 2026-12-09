@@ -40,8 +40,8 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Overload',
-        short_name: 'Overload',
+        name: 'Urban Workout',
+        short_name: 'Urban Workout',
         description: 'Fast, offline gym tracker. Log sets, beat last time, watch the trend.',
         theme_color: '#0a0a0b',
         background_color: '#0a0a0b',
@@ -63,6 +63,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: 'index.html',
+        // The policy pages are real HTML files, not app routes.
+        navigateFallbackDenylist: [/\/(privacy|terms|delete-account)(\/|$)/],
         // Take control on the first visit, so the app works offline without a reload.
         clientsClaim: true,
         skipWaiting: true,
