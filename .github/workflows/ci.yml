@@ -31,6 +31,31 @@ jobs:
         env:
           CI: true
 
+  android:
+    name: Android build compiles
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          # The Capacitor 9 CLI needs Node 24.
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+      - name: Debug build
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+      - name: Check target SDK
+        run: |
+          grep -E "targetSdkVersion\s*=\s*(3[6-9]|[4-9][0-9])" android/variables.gradle
+
   # Deploys to GitHub Pages only once Pages is switched on for this repo
   # (Settings → Pages → Source: GitHub Actions). Until then this is skipped.
   pages-enabled:

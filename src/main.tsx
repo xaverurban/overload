@@ -6,6 +6,7 @@ import { SettingsProvider } from '@/app/providers/settings'
 import { ThemeSync } from '@/app/providers/theme'
 import { bootstrap } from '@/app/bootstrap'
 import { router } from '@/app/router'
+import { isNativeApp } from '@/native/platform'
 import './index.css'
 
 const root = createRoot(document.getElementById('root')!)
@@ -14,6 +15,18 @@ const root = createRoot(document.getElementById('root')!)
 // the first render instead of before it: the first screen doesn't need the library, and
 // live queries update the moment seeding finishes.
 void bootstrap().catch((err: unknown) => console.warn('Startup task failed', err))
+
+if (isNativeApp()) {
+  // Android app: assets are bundled, so no service worker; set up native features instead.
+  void import('@/native/setup').then((m) => m.setUpNative(router))
+} else if ('serviceWorker' in navigator) {
+  // Website: the service worker makes it work offline and updates it in the background.
+  addEventListener('load', () => {
+    void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, {
+      scope: import.meta.env.BASE_URL,
+    })
+  })
+}
 
 root.render(
   <StrictMode>

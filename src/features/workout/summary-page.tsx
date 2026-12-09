@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { motion, useReducedMotion } from 'motion/react'
-import { ArrowRight, Check, ListPlus, RefreshCw, Trophy } from 'lucide-react'
+import { ArrowRight, Check, ListPlus, RefreshCw, Share2, Trophy } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -23,6 +23,7 @@ import { mergeTemplate, supersetsChanged, templateChanged } from '@/lib/template
 import { formatWeight, kgToUnit } from '@/lib/units'
 import { isWorkingSet } from '@/lib/calc'
 import { cn } from '@/lib/cn'
+import { APP_NAME } from '@/lib/brand'
 
 export default function SummaryPage() {
   const { id } = useParams()
@@ -72,6 +73,7 @@ function Summary({
   const { unit } = useSettings()
   const reduce = useReducedMotion()
   const prs = sortPRs(stats.prs)
+  const [sharing, setSharing] = useState(false)
   const celebrated = useRef(false)
   useEffect(() => {
     if (prs.length > 0 && !celebrated.current) {
@@ -198,13 +200,32 @@ function Summary({
       </motion.div>
 
       <div className="fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-background via-background to-transparent px-4 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <Link
-          to="/train"
-          replace
-          className={cn(buttonVariants({ size: 'lg' }), 'mx-auto flex w-full max-w-lg')}
-        >
-          Done
-        </Link>
+        <div className="mx-auto grid max-w-lg grid-cols-[auto_1fr] gap-2">
+          <Button
+            size="lg"
+            variant="secondary"
+            aria-label="Share summary as an image"
+            disabled={sharing}
+            onClick={async () => {
+              setSharing(true)
+              try {
+                const { drawShareCard, shareCard } = await import('./share-card')
+                const canvas = await drawShareCard(stats, exMap, prs, unit, APP_NAME)
+                const r = await shareCard(canvas, stats.workout.name)
+                if (r === 'downloaded') toast('Image saved to your downloads')
+              } catch {
+                toast.error('Couldn’t create the image')
+              } finally {
+                setSharing(false)
+              }
+            }}
+          >
+            <Share2 />
+          </Button>
+          <Link to="/train" replace className={cn(buttonVariants({ size: 'lg' }), 'w-full')}>
+            Done
+          </Link>
+        </div>
       </div>
     </div>
   )

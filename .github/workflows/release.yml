@@ -1,0 +1,109 @@
+name: Android release
+
+# Push a tag like v2.0.0 (or v2.0.0-beta.1) to build a signed AAB and attach it to a
+# GitHub Release. Upload that file to Play Console (the first upload must be done by hand).
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to build, e.g. v2.0.0-beta.1'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Version from tag
+        id: version
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          # v2.0.0 → name 2.0.0, code 2000099; v2.0.0-beta.3 → code 2000003.
+          # Pre-releases count up from 1 and the final release is 99, so codes always increase.
+          name="${TAG#v}"
+          if [[ ! "$name" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)(-[a-z]+\.([0-9]+))?$ ]]; then
+            echo "::error::Tag $TAG isn't vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH-label.N"; exit 1
+          fi
+          pre="${BASH_REMATCH[5]:-99}"
+          code=$(( BASH_REMATCH[1] * 1000000 + BASH_REMATCH[2] * 10000 + BASH_REMATCH[3] * 100 + pre ))
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$([[ -n "${BASH_REMATCH[4]}" ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "Version $name (code $code)"
+
+      - name: Check signing secrets
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KP: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          missing=""
+          [ -z "$KS" ] && missing="$missing ANDROID_KEYSTORE_BASE64"
+          [ -z "$KSP" ] && missing="$missing ANDROID_KEYSTORE_PASSWORD"
+          [ -z "$ALIAS" ] && missing="$missing ANDROID_KEY_ALIAS"
+          [ -z "$KP" ] && missing="$missing ANDROID_KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing (see docs/play-store/release-checklist.md)"; exit 1
+          fi
+
+      - run: npm ci
+      - run: npm test
+      - name: Web build for the app
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+      - run: npx cap sync android
+
+      - name: Signed release bundle
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/upload.jks"
+          echo "$KEYSTORE_B64" | base64 -d > "$ANDROID_KEYSTORE_PATH"
+          ./gradlew bundleRelease --no-daemon \
+            -PversionCode=${{ steps.version.outputs.code }} \
+            -PversionName=${{ steps.version.outputs.name }}
+          rm -f "$ANDROID_KEYSTORE_PATH"
+          aab=app/build/outputs/bundle/release/app-release.aab
+          # Fail if the bundle isn't signed (e.g. a secret was wrong).
+          jarsigner -verify "$aab" | grep -q "jar verified"
+          cp "$aab" "$RUNNER_TEMP/urban-workout-${{ steps.version.outputs.name }}.aab"
+
+      - name: Attach to a GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          file="$RUNNER_TEMP/urban-workout-${{ steps.version.outputs.name }}.aab"
+          flags=""
+          [ "${{ steps.version.outputs.prerelease }}" = "true" ] && flags="--prerelease"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$file" --clobber
+          else
+            gh release create "$TAG" "$file" $flags --title "$TAG" \
+              --notes "Signed Android App Bundle (versionCode ${{ steps.version.outputs.code }}). Upload it in Play Console."
+          fi

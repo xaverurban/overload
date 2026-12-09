@@ -36,7 +36,8 @@ export default defineConfig({
     spaFallback(),
     VitePWA({
       registerType: 'autoUpdate',
-      injectRegister: 'script-defer',
+      // Registered from main.tsx, and only on the web: the Android app bundles its assets.
+      injectRegister: false,
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Overload',

@@ -28,3 +28,9 @@ dev-dist
 coverage
 test-results
 playwright-report
+
+# Android signing: never commit keystores or their passwords
+*.jks
+*.keystore
+key.properties
+android/key.properties

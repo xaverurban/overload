@@ -4,3 +4,8 @@ node_modules
 coverage
 src/data/exercises.json
 package-lock.json
+android/app/src/main/assets
+android/app/build
+android/build
+assets
+src/data/exercise-guides.json

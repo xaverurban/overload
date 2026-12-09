@@ -4,13 +4,15 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { cachedGuideImages, downloadGuideImages } from '@/hooks/offline-guides'
 import { Section } from './section'
+import { isNativeApp } from '@/native/platform'
 
 /**
  * Web only: guide photos are cached as you view them. This downloads all of them (about
  * 5 MB) so every guide works offline. Hidden where the Cache API isn't available.
  */
 export function OfflineGuides() {
-  const supported = typeof window !== 'undefined' && 'caches' in window
+  // The Android app bundles the photos, so this is for the website only.
+  const supported = typeof window !== 'undefined' && 'caches' in window && !isNativeApp()
   const [status, setStatus] = useState<{ cached: number; total: number } | null>(null)
   const [busy, setBusy] = useState(false)
 

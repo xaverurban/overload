@@ -131,6 +131,13 @@ export interface Settings {
   plateSet?: number[]
   /** Warm-up generator steps. Absent = bar × 10, 50% × 5, 70% × 3, 85% × 1. */
   warmupSteps?: WarmupStep[]
+  /** Android app only. Off unless the user turns them on. */
+  reminders?: Reminders
+}
+
+export interface Reminders {
+  workout?: { enabled: boolean; /** 0 = Sunday … 6 = Saturday */ days: number[]; time: string }
+  weighIn?: { enabled: boolean; time: string }
 }
 
 export type PRType = 'weight' | 'reps-at-weight' | 'e1rm' | 'volume'

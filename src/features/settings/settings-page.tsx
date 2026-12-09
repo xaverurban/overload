@@ -11,6 +11,8 @@ import { storagePersisted } from '@/app/bootstrap'
 import { DataSection } from './data-section'
 import { HEALTH_DISCLAIMER } from '@/lib/disclaimer'
 import { LiftingTools } from './lifting-tools'
+import { NativeSettings } from './native-settings'
+import { isNativeApp } from '@/native/platform'
 import { OfflineGuides } from './offline-guides'
 import { Row, Section } from './section'
 import type { Theme } from '@/db/types'
@@ -178,6 +180,8 @@ export default function SettingsPage() {
             />
           </Row>
         </Section>
+
+        {isNativeApp() && <NativeSettings s={s} />}
 
         <Section title="Plates and warm-ups">
           <LiftingTools key={s.unit} s={s} />
