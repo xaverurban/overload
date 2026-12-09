@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 const PAGES = [
   ['Train', './train'],
@@ -10,73 +10,65 @@ const PAGES = [
   ['Settings', './settings'],
 ] as const
 
-test('main screens have no detectable accessibility violations (dark and light)', async ({
-  page,
-}) => {
+const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
+
+// Each test scans many screens; CI machines are slower than a laptop.
+test.describe.configure({ timeout: 120_000 })
+
+async function scan(page: Page, label: string, include?: string): Promise<string[]> {
+  const builder = new AxeBuilder({ page }).withTags(TAGS)
+  if (include) builder.include(include)
+  const results = await builder.analyze()
+  return results.violations.map(
+    (v) =>
+      `${label}: ${v.id} (${v.impact}) ${v.nodes
+        .map((n) => n.target.join(' '))
+        .slice(0, 4)
+        .join(' | ')}`,
+  )
+}
+
+async function setUp(page: Page, theme: 'Dark' | 'Light') {
   await page.goto('./settings?demo')
   await page.getByRole('button', { name: 'Load demo data' }).click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Load demo' }).click()
   await expect(page).toHaveURL(/progress/)
+  await page.goto('./settings')
+  await page.getByRole('radio', { name: theme }).click()
+  await expect(page.getByRole('radio', { name: theme })).toBeChecked()
+}
 
-  const all: string[] = []
-  for (const theme of ['Dark', 'Light'] as const) {
-    await page.goto('./settings')
-    await page.getByRole('radio', { name: theme }).click()
-    await expect(page.getByRole('radio', { name: theme })).toBeChecked()
+for (const theme of ['Dark', 'Light'] as const) {
+  test(`${theme} theme: no detectable accessibility violations`, async ({ page }) => {
+    await setUp(page, theme)
+    const all: string[] = []
+
     for (const [name, url] of PAGES) {
       await page.goto(url)
       await page.waitForLoadState('networkidle')
-      await page.waitForTimeout(700) // charts settle
-      const results = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-        .analyze()
-      const summary = results.violations.map(
-        (v) =>
-          `${theme} ${name}: ${v.id} (${v.impact}) ${v.nodes
-            .map((n) => n.target.join(' '))
-            .slice(0, 4)
-            .join(' | ')}`,
-      )
-      all.push(...summary)
+      await page.waitForTimeout(600) // charts settle
+      all.push(...(await scan(page, `${theme} ${name}`)))
     }
-  }
-  // The exercise guide sheet (body map, steps, stats) in both themes.
-  for (const theme of ['Dark', 'Light'] as const) {
-    await page.goto('./settings')
-    await page.getByRole('radio', { name: theme }).click()
+
+    // The exercise guide sheet (body map, steps, stats).
     await page.goto('./progress/exercise/seed-bench-press-barbell')
     await page.getByRole('button', { name: 'How to' }).click()
     await page.getByRole('dialog').getByText('How to do it').waitFor()
-    await page.waitForTimeout(800)
-    const guide = await new AxeBuilder({ page })
-      .include('[role=dialog]')
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      .analyze()
-    all.push(
-      ...guide.violations.map(
-        (v) =>
-          `${theme} Guide: ${v.id} (${v.impact}) ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`,
-      ),
-    )
-  }
+    await page.waitForTimeout(600)
+    all.push(...(await scan(page, `${theme} Guide`, '[role=dialog]')))
+    await page.keyboard.press('Escape')
 
-  // The active workout screen, with a set ticked (badges, rest timer bar).
-  await page.goto('./train')
-  await page.getByRole('button', { name: /^Start Push/ }).click()
-  await expect(page).toHaveURL(/workout/)
-  await page
-    .getByRole('button', { name: /^Complete set 1/ })
-    .first()
-    .click()
-  await page.waitForTimeout(500)
-  const workout = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  all.push(
-    ...workout.violations.map(
-      (v) =>
-        `Light Workout: ${v.id} (${v.impact}) ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`,
-    ),
-  )
-  expect(all, all.join('\n')).toEqual([])
-})
+    // The active workout screen, with a set ticked (badges, rest timer bar).
+    await page.goto('./train')
+    await page.getByRole('button', { name: /^Start Push/ }).click()
+    await expect(page).toHaveURL(/workout/)
+    await page
+      .getByRole('button', { name: /^Complete set 1/ })
+      .first()
+      .click()
+    await page.waitForTimeout(400)
+    all.push(...(await scan(page, `${theme} Workout`)))
+
+    expect(all, all.join('\n')).toEqual([])
+  })
+}
