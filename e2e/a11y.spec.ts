@@ -40,6 +40,26 @@ test('main screens have no detectable accessibility violations (dark and light)'
       all.push(...summary)
     }
   }
+  // The exercise guide sheet (body map, steps, stats) in both themes.
+  for (const theme of ['Dark', 'Light'] as const) {
+    await page.goto('./settings')
+    await page.getByRole('radio', { name: theme }).click()
+    await page.goto('./progress/exercise/seed-bench-press-barbell')
+    await page.getByRole('button', { name: 'How to' }).click()
+    await page.getByRole('dialog').getByText('How to do it').waitFor()
+    await page.waitForTimeout(800)
+    const guide = await new AxeBuilder({ page })
+      .include('[role=dialog]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze()
+    all.push(
+      ...guide.violations.map(
+        (v) =>
+          `${theme} Guide: ${v.id} (${v.impact}) ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`,
+      ),
+    )
+  }
+
   // The active workout screen, with a set ticked (badges, rest timer bar).
   await page.goto('./train')
   await page.getByRole('button', { name: /^Start Push/ }).click()

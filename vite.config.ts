@@ -65,6 +65,18 @@ export default defineConfig({
         // Take control on the first visit, so the app works offline without a reload.
         clientsClaim: true,
         skipWaiting: true,
+        // Exercise photos (~5 MB) aren't precached: each is cached the first time it's shown,
+        // or all at once from Settings → "Download exercise guides".
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => /\/exercises\/[^/]+\.webp$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'exercise-images',
+              expiration: { maxEntries: 600 },
+            },
+          },
+        ],
       },
     }),
   ],

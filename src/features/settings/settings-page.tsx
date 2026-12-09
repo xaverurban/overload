@@ -9,6 +9,7 @@ import { useSettings } from '@/app/providers/settings'
 import { updateSettings } from '@/db/settings'
 import { storagePersisted } from '@/app/bootstrap'
 import { DataSection } from './data-section'
+import { OfflineGuides } from './offline-guides'
 import { Row, Section } from './section'
 import type { Theme } from '@/db/types'
 import {
@@ -187,6 +188,8 @@ export default function SettingsPage() {
             />
           </div>
         </Section>
+
+        <OfflineGuides />
 
         <DataSection />
 

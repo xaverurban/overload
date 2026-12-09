@@ -21,9 +21,14 @@ export interface Exercise extends Row {
   isCustom: boolean
   /** Set only when the user picks a rest time for this exercise; else Settings' default applies. */
   defaultRestSec?: number
+  /** Unused since v2 (pinned notes live in `exerciseNotes`); kept so old rows stay valid. */
   notes: string
   /** Set instead of deleting when history still references the exercise. */
   archivedAt?: string
+  /** Custom exercises only: the user's own how-to steps. */
+  steps?: string[]
+  /** Custom exercises only: a compressed photo as a data URL. */
+  photo?: string
 }
 
 export interface TemplateExercise {
@@ -139,4 +144,10 @@ export interface Deletion {
 export interface Meta {
   key: string
   value: unknown
+}
+
+/** The user's own note and favourite flag for any exercise. `id` is the exercise id. */
+export interface ExerciseNote extends Row {
+  note: string
+  favourite: boolean
 }

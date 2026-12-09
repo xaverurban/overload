@@ -1,4 +1,5 @@
 import { Outlet, ScrollRestoration } from 'react-router'
+import { GuideProvider } from './providers/guide'
 import { TabBar } from './tab-bar'
 import { ResumeBar } from '@/features/train/resume-bar'
 
@@ -21,5 +22,14 @@ export function FullLayout() {
       <Outlet />
       <ScrollRestoration />
     </div>
+  )
+}
+
+/** Wraps every route: hosts app-wide overlays (the exercise guide) inside the router. */
+export function RootLayout() {
+  return (
+    <GuideProvider>
+      <Outlet />
+    </GuideProvider>
   )
 }

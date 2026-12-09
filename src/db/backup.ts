@@ -16,6 +16,7 @@ export async function createBackup(now = new Date()): Promise<Backup> {
     bodyWeights,
     measurements,
     settings,
+    exerciseNotes,
   ] = await Promise.all([
     db.exercises.toArray(),
     db.templates.toArray(),
@@ -25,6 +26,7 @@ export async function createBackup(now = new Date()): Promise<Backup> {
     db.bodyWeights.toArray(),
     db.measurements.toArray(),
     db.settings.toArray(),
+    db.exerciseNotes.toArray(),
   ])
   return {
     app: 'overload',
@@ -41,6 +43,7 @@ export async function createBackup(now = new Date()): Promise<Backup> {
       bodyWeights,
       measurements,
       settings,
+      exerciseNotes,
     },
   }
 }
@@ -72,6 +75,7 @@ export async function restoreBackup(backup: Backup): Promise<void> {
     await db.sets.bulkAdd(t.sets)
     await db.bodyWeights.bulkAdd(t.bodyWeights)
     await db.measurements.bulkAdd(t.measurements)
+    await db.exerciseNotes.bulkAdd(t.exerciseNotes)
     if (t.settings[0]) await db.settings.put(t.settings[0])
     await db.meta.delete('restTimer')
   })

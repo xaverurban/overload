@@ -16,6 +16,7 @@ export const USER_DATA_TABLES = [
   'sets',
   'bodyWeights',
   'measurements',
+  'exerciseNotes',
   'personalRecords',
 ] as const
 

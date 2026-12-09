@@ -7,6 +7,9 @@ export interface NewExerciseInput {
   primaryMuscle: string
   equipment: string
   defaultRestSec?: number
+  secondaryMuscles?: string[]
+  steps?: string[]
+  photo?: string
 }
 
 export async function createCustomExercise(input: NewExerciseInput): Promise<Exercise> {
@@ -15,10 +18,12 @@ export async function createCustomExercise(input: NewExerciseInput): Promise<Exe
     id: newId(),
     name: input.name.trim(),
     primaryMuscle: input.primaryMuscle,
-    secondaryMuscles: [],
+    secondaryMuscles: (input.secondaryMuscles ?? []).filter((m) => m !== input.primaryMuscle),
     equipment: input.equipment,
     isCustom: true,
     defaultRestSec: input.defaultRestSec,
+    ...(input.steps?.length ? { steps: input.steps } : {}),
+    ...(input.photo ? { photo: input.photo } : {}),
     notes: '',
     createdAt: now,
     updatedAt: now,
@@ -30,7 +35,17 @@ export async function createCustomExercise(input: NewExerciseInput): Promise<Exe
 export async function updateExercise(
   id: string,
   patch: Partial<
-    Pick<Exercise, 'name' | 'primaryMuscle' | 'equipment' | 'defaultRestSec' | 'notes'>
+    Pick<
+      Exercise,
+      | 'name'
+      | 'primaryMuscle'
+      | 'equipment'
+      | 'defaultRestSec'
+      | 'notes'
+      | 'secondaryMuscles'
+      | 'steps'
+      | 'photo'
+    >
   >,
 ): Promise<void> {
   await db.exercises.update(id, { ...patch, updatedAt: nowIso() })

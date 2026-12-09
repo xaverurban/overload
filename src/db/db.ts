@@ -3,6 +3,7 @@ import type {
   BodyWeight,
   Deletion,
   Exercise,
+  ExerciseNote,
   Measurement,
   Meta,
   PersonalRecord,
@@ -25,6 +26,7 @@ export class OverloadDB extends Dexie {
   personalRecords!: EntityTable<PersonalRecord, 'id'>
   deletions!: EntityTable<Deletion, 'id'>
   meta!: EntityTable<Meta, 'key'>
+  exerciseNotes!: EntityTable<ExerciseNote, 'id'>
 
   constructor(name = 'overload') {
     super(name)
@@ -46,6 +48,22 @@ export class OverloadDB extends Dexie {
       deletions: 'id, table, deletedAt',
       meta: 'key',
     })
+    // v2: per-exercise notes and favourites (for built-in exercises too).
+    this.version(2)
+      .stores({ exerciseNotes: 'id, updatedAt' })
+      .upgrade(async (tx) => {
+        const now = new Date().toISOString()
+        const rows = (await tx.table<Exercise>('exercises').toArray())
+          .filter((e) => e.notes?.trim())
+          .map((e) => ({
+            id: e.id,
+            note: e.notes,
+            favourite: false,
+            createdAt: now,
+            updatedAt: now,
+          }))
+        await tx.table('exerciseNotes').bulkPut(rows)
+      })
   }
 }
 
@@ -59,6 +77,7 @@ export type TableName =
   | 'sets'
   | 'bodyWeights'
   | 'measurements'
+  | 'exerciseNotes'
 
 /** Records a tombstone so a future sync layer can propagate the delete. */
 export async function recordDeletions(table: TableName, ids: string[]): Promise<void> {

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { format, parseISO } from 'date-fns'
-import { Check, History, Pencil, Plus, Trash2, Trophy } from 'lucide-react'
+import { Check, History, Info, Pencil, Plus, Trash2, Trophy } from 'lucide-react'
+import { useGuide } from '@/app/providers/guide'
 import { toast } from 'sonner'
 import { PageHeader } from '@/components/shared/page-header'
 import { BackButton } from '@/components/shared/back-button'
@@ -67,6 +68,7 @@ export default function WorkoutDetailPage() {
 }
 
 function Detail({ stats, exMap }: { stats: WorkoutStats; exMap: Map<string, Exercise> }) {
+  const { openGuide } = useGuide()
   const { unit } = useSettings()
   const navigate = useNavigate()
   const [editing, setEditing] = useState(false)
@@ -141,7 +143,21 @@ function Detail({ stats, exMap }: { stats: WorkoutStats; exMap: Map<string, Exer
               className="rounded-lg border bg-card p-4"
               aria-label={exerciseName(ex)}
             >
-              <h2 className="font-bold text-accent-ink">{exerciseName(ex)}</h2>
+              <h2 className="font-bold text-accent-ink">
+                {ex ? (
+                  <button
+                    type="button"
+                    onClick={() => openGuide(ex.id)}
+                    className="flex items-center gap-1.5 text-left"
+                  >
+                    {exerciseName(ex)}
+                    <Info className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                    <span className="sr-only">: how to do it</span>
+                  </button>
+                ) : (
+                  exerciseName(ex)
+                )}
+              </h2>
               {we.notes && !editing && (
                 <p className="mt-0.5 text-sm text-muted-foreground">{we.notes}</p>
               )}

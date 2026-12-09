@@ -1,5 +1,16 @@
 import { useState } from 'react'
-import { ArrowUpDown, Flame, MoreHorizontal, NotebookPen, Plus, Timer, Trash2 } from 'lucide-react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import {
+  ArrowUpDown,
+  Flame,
+  Info,
+  MoreHorizontal,
+  NotebookPen,
+  Pin,
+  Plus,
+  Timer,
+  Trash2,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/input'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
@@ -13,6 +24,8 @@ import {
 import { NumberStepper } from '@/components/shared/number-stepper'
 import { addSet, updateWorkoutExercise } from '@/db/workouts'
 import { exerciseName, updateExercise } from '@/db/exercises'
+import { db } from '@/db/db'
+import { useGuide } from '@/app/providers/guide'
 import type { WorkoutSet } from '@/db/types'
 import { useSettings } from '@/app/providers/settings'
 import { formatDuration } from '@/lib/dates'
@@ -62,6 +75,11 @@ export function ExerciseCard({
         : `${we.repRangeMin}–${we.repRangeMax}`
       : undefined
   const done = sets.filter((s) => s.completed).length
+  const { openGuide } = useGuide()
+  const pinned = useLiveQuery(
+    async () => (exercise ? ((await db.exerciseNotes.get(exercise.id))?.note ?? '') : ''),
+    [exercise?.id],
+  )
 
   return (
     <section className="rounded-lg border bg-card" aria-label={name}>
@@ -74,6 +92,16 @@ export function ExerciseCard({
             {sets.length} done
           </p>
         </div>
+        {exercise && (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={`How to do ${name}`}
+            onClick={() => openGuide(exercise.id)}
+          >
+            <Info />
+          </Button>
+        )}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="-mr-2" aria-label={`${name} options`}>
@@ -82,7 +110,7 @@ export function ExerciseCard({
           </DropdownMenuTrigger>
           <DropdownMenuContent>
             <DropdownMenuItem onSelect={() => setShowNotes(true)}>
-              <NotebookPen /> {we.notes ? 'Edit note' : 'Add note'}
+              <NotebookPen /> {we.notes ? 'Edit note for today' : 'Note for today'}
             </DropdownMenuItem>
             <DropdownMenuItem
               onSelect={() => {
@@ -105,6 +133,20 @@ export function ExerciseCard({
           </DropdownMenuContent>
         </DropdownMenu>
       </header>
+
+      {pinned && (
+        <button
+          type="button"
+          onClick={() => exercise && openGuide(exercise.id)}
+          className="mx-4 mt-1.5 flex w-[calc(100%-2rem)] items-start gap-2 rounded-md bg-muted px-3 py-2 text-left text-sm"
+        >
+          <Pin className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="sr-only">Pinned note: </span>
+            {pinned}
+          </span>
+        </button>
+      )}
 
       {hint && <div className="px-4 pt-1">{hint}</div>}
 

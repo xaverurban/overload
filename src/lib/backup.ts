@@ -1,6 +1,7 @@
 import type {
   BodyWeight,
   Exercise,
+  ExerciseNote,
   Measurement,
   Settings,
   Template,
@@ -20,6 +21,8 @@ export interface BackupTables {
   bodyWeights: BodyWeight[]
   measurements: Measurement[]
   settings: Settings[]
+  /** Added in v2; absent from older backups. */
+  exerciseNotes: ExerciseNote[]
 }
 
 export interface Backup {
@@ -41,6 +44,7 @@ export const BACKUP_TABLES = [
   'bodyWeights',
   'measurements',
   'settings',
+  'exerciseNotes',
 ] as const satisfies readonly (keyof BackupTables)[]
 
 export interface BackupSummary {
@@ -81,6 +85,7 @@ const ROW_CHECKS: Record<keyof BackupTables, (r: Obj) => boolean> = {
     str(r, 'date') && /^\d{4}-\d{2}-\d{2}$/.test(String(r.date)) && num(r, 'weightKg'),
   measurements: (r) => str(r, 'type') && str(r, 'date') && num(r, 'valueCm'),
   settings: (r) => r.id === 'settings' && (r.unit === 'kg' || r.unit === 'lb'),
+  exerciseNotes: (r) => typeof r.note === 'string' && typeof r.favourite === 'boolean',
 }
 
 /**

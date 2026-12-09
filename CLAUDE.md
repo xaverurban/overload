@@ -10,7 +10,12 @@ Offline-first gym tracker PWA. No backend, no accounts: all data lives in Indexe
 - `npm test`: Vitest unit tests (`npm run test:watch` while developing)
 - `npm run e2e -- --trace off`: Playwright end-to-end tests (builds + previews on :4173)
 - `npm run lint` / `npm run format` / `npm run typecheck`
-- `npm run seed:exercises [path]`: rebuild `src/data/exercises.json` from free-exercise-db
+- `npm run seed:exercises [path]`: rebuild `src/data/exercises.json`, `exercise-guides.json` and
+  `exercise-aliases.json` from free-exercise-db plus the hand-written content in
+  `scripts/guide-content/*.mjs` (steps, cues, mistakes, aliases). It fails if any exercise lacks
+  content or images. The curated list lives in `scripts/exercise-list.mjs`.
+- `node scripts/build-exercise-images.mjs [path]`: download the start/end photos into
+  `public/exercises/*.webp` (480px wide, under 40 KB each; existing files are kept)
 - `node scripts/generate-icons.mjs`: re-render PWA icons from `scripts/icon.svg`
 
 Before committing, run all of these and make sure each one passes (don't pipe them through
@@ -58,6 +63,14 @@ Key modules:
   `meta.milestones`. Anything that bulk-loads history (demo, restore) calls `markMilestonesSeen`.
 - `lib/motivation.ts` the one-liners on Train (picked by situation, steady per day).
 - `db/demo.ts` loads 16 weeks of demo data (`/settings?demo`, or any dev build).
+- Exercise guides: `app/providers/guide.tsx` hosts one app-wide sheet (`useGuide().openGuide(id)`)
+  so any screen, including the active workout, can open a guide without navigating.
+  Guide content is loaded on demand (`features/exercises/guide/guide-data.ts`), the body map
+  (`body-highlighter`, MIT) is imported on demand, and `lib/muscle-map.ts` maps
+  free-exercise-db muscles to body-map regions. Pinned notes and favourites are in the
+  `exerciseNotes` table (Dexie v2), keyed by exercise id, for built-in exercises too.
+- Web: exercise photos are not precached; the service worker caches each on first view
+  (`exercise-images` cache), and Settings can download all of them.
 
 ## Conventions
 

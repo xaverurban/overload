@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Check, Plus, Search } from 'lucide-react'
+import { Check, Info, Plus, Search } from 'lucide-react'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -10,7 +10,9 @@ import type { Exercise } from '@/db/types'
 import { equipmentLabel, MUSCLE_GROUPS, muscleGroup, type MuscleGroup } from '@/lib/muscles'
 import { searchExercises } from '@/lib/exercise-search'
 import { cn } from '@/lib/cn'
-import { CreateExerciseForm } from './create-exercise-form'
+import aliases from '@/data/exercise-aliases.json'
+import { useGuide } from '@/app/providers/guide'
+import { ExerciseForm } from './exercise-form'
 
 interface ExercisePickerProps {
   open: boolean
@@ -54,34 +56,39 @@ function PickerBody({
 }) {
   const exercises = useLiveQuery(() => db.exercises.filter((e) => !e.archivedAt).toArray(), [])
   const recent = useLiveQuery(() => recentExerciseIds(10), [])
+  const favourites = useLiveQuery(
+    async () => (await db.exerciseNotes.toArray()).filter((n) => n.favourite).map((n) => n.id),
+    [],
+  )
+  const { openGuide } = useGuide()
   const [query, setQuery] = useState('')
   const [group, setGroup] = useState<MuscleGroup | null>(null)
   const [selected, setSelected] = useState<string[]>([])
   const [creating, setCreating] = useState(false)
   const existing = useMemo(() => new Set(existingIds), [existingIds])
 
-  const { recentList, allList } = useMemo(() => {
+  const { favouriteList, recentList, allList } = useMemo(() => {
     const all = exercises ?? []
-    const filtered = searchExercises(all, query).filter(
+    const filtered = searchExercises(all, query, aliases).filter(
       (e) => !group || muscleGroup(e.primaryMuscle) === group,
     )
     const byId = new Map(all.map((e) => [e.id, e]))
     const showRecent = !query && !group
-    const recentList = showRecent
-      ? (recent ?? []).map((id) => byId.get(id)).filter((e): e is Exercise => !!e)
-      : []
-    return { recentList, allList: filtered }
-  }, [exercises, recent, query, group])
+    const pick = (ids: string[] | undefined) =>
+      showRecent ? (ids ?? []).map((id) => byId.get(id)).filter((e): e is Exercise => !!e) : []
+    const favouriteList = pick(favourites).sort((a, b) => a.name.localeCompare(b.name))
+    return { favouriteList, recentList: pick(recent), allList: filtered }
+  }, [exercises, recent, favourites, query, group])
 
   const toggle = (id: string) =>
     setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
 
   if (creating) {
     return (
-      <CreateExerciseForm
+      <ExerciseForm
         initialName={query}
         onCancel={() => setCreating(false)}
-        onCreated={(ex) => {
+        onSaved={(ex) => {
           setCreating(false)
           setQuery('')
           setSelected((s) => [...s, ex.id])
@@ -93,13 +100,13 @@ function PickerBody({
   const row = (e: Exercise) => {
     const isSel = selected.includes(e.id)
     return (
-      <li key={e.id}>
+      <li key={e.id} className="flex items-center gap-1">
         <button
           type="button"
           onClick={() => toggle(e.id)}
           aria-pressed={isSel}
           className={cn(
-            'flex min-h-14 w-full items-center gap-3 rounded-md px-3 py-2 text-left transition-colors',
+            'flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2 text-left transition-colors',
             isSel ? 'bg-accent/15' : 'hover:bg-muted',
           )}
         >
@@ -120,6 +127,14 @@ function PickerBody({
           >
             {isSel && <Check className="size-4" strokeWidth={3} />}
           </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => openGuide(e.id)}
+          aria-label={`How to do ${e.name}`}
+          className="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+        >
+          <Info className="size-5" />
         </button>
       </li>
     )
@@ -163,12 +178,24 @@ function PickerBody({
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
+        {favouriteList.length > 0 && (
+          <>
+            <h3 className="px-3 pt-1 pb-1 text-xs font-bold tracking-wider text-muted-foreground uppercase">
+              Favourites
+            </h3>
+            <ul>{favouriteList.map(row)}</ul>
+          </>
+        )}
         {recentList.length > 0 && (
           <>
             <h3 className="px-3 pt-1 pb-1 text-xs font-bold tracking-wider text-muted-foreground uppercase">
               Recent
             </h3>
             <ul>{recentList.map(row)}</ul>
+          </>
+        )}
+        {(favouriteList.length > 0 || recentList.length > 0) && (
+          <>
             <h3 className="px-3 pt-4 pb-1 text-xs font-bold tracking-wider text-muted-foreground uppercase">
               All exercises
             </h3>

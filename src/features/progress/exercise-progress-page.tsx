@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { format, parseISO } from 'date-fns'
-import { LineChart, Trophy } from 'lucide-react'
+import { Info, LineChart, Trophy } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { useGuide } from '@/app/providers/guide'
 import { PageHeader } from '@/components/shared/page-header'
 import { BackButton } from '@/components/shared/back-button'
 import { EmptyState } from '@/components/shared/empty-state'
@@ -24,6 +26,7 @@ import { StatCard } from './stat-card'
 type Metric = 'e1rm' | 'best' | 'volume'
 
 export default function ExerciseProgressPage() {
+  const { openGuide } = useGuide()
   const { id } = useParams()
   const { unit } = useSettings()
   const [metric, setMetric] = useState<Metric>('e1rm')
@@ -51,6 +54,17 @@ export default function ExerciseProgressPage() {
           : undefined
       }
       leading={<BackButton fallback="/progress" />}
+      trailing={
+        data?.exercise && (
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => data.exercise && openGuide(data.exercise.id)}
+          >
+            <Info /> How to
+          </Button>
+        )
+      }
       showSettings={false}
     />
   )

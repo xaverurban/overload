@@ -32,6 +32,7 @@
   --overlay: rgb(10 10 11 / 0.45);
   /* single-series chart colour; validated ≥3:1 against the card surface in each mode */
   --chart-1: #65a30d;
+  --muscle-base: #d4d4d8;
   color-scheme: light;
 }
 
@@ -57,6 +58,7 @@
   --danger-foreground: #ffffff;
   --overlay: rgb(0 0 0 / 0.6);
   --chart-1: #c6f432;
+  --muscle-base: #3a3a40;
   color-scheme: dark;
 }
 

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Reorder, useDragControls } from 'motion/react'
-import { GripVertical, ListPlus, Plus, Trash2 } from 'lucide-react'
+import { GripVertical, Info, ListPlus, Plus, Trash2 } from 'lucide-react'
+import { useGuide } from '@/app/providers/guide'
 import { toast } from 'sonner'
 import { PageHeader } from '@/components/shared/page-header'
 import { BackButton } from '@/components/shared/back-button'
@@ -244,6 +245,7 @@ function TemplateRow({
   onChange: (patch: Partial<TemplateExercise>) => void
   onRemove: () => void
 }) {
+  const { openGuide } = useGuide()
   const controls = useDragControls()
   const rest = item.restSec ?? exercise?.defaultRestSec ?? defaultRest
   const repInput = (field: 'repRangeMin' | 'repRangeMax', label: string) => (
@@ -275,9 +277,15 @@ function TemplateRow({
         >
           <GripVertical className="size-5" />
         </button>
-        <div className="min-w-0 flex-1 truncate text-[15px] font-semibold">
-          {exerciseName(exercise)}
-        </div>
+        <button
+          type="button"
+          onClick={() => exercise && openGuide(exercise.id)}
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-1.5 text-left text-[15px] font-semibold"
+        >
+          <span className="truncate">{exerciseName(exercise)}</span>
+          <Info className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <span className="sr-only">: how to do it</span>
+        </button>
         <Button
           variant="ghost"
           size="icon"
