@@ -52,6 +52,13 @@ jobs:
       - name: Debug build
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon --stacktrace
+      - name: Keep the test APK
+        uses: actions/upload-artifact@v7
+        with:
+          # A debug build: installable on any Android phone for testing (not for Play).
+          name: urban-workout-test-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
       - name: Check target SDK
         run: |
           grep -E "targetSdkVersion\s*=\s*(3[6-9]|[4-9][0-9])" android/variables.gradle
