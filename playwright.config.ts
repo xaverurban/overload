@@ -23,6 +23,12 @@ export default defineConfig({
   },
   webServer: {
     command: 'npm run build && npx vite preview --port 4173 --strictPort',
+    // A fake Supabase project, so the account UI is present. Tests intercept its requests;
+    // nothing reaches the network.
+    env: {
+      VITE_SUPABASE_URL: 'https://e2e-test.supabase.co',
+      VITE_SUPABASE_ANON_KEY: 'e2e-anon-key',
+    },
     url: 'http://localhost:4173',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

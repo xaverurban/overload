@@ -12,6 +12,7 @@ import { DataSection } from './data-section'
 import { HEALTH_DISCLAIMER } from '@/lib/disclaimer'
 import { LiftingTools } from './lifting-tools'
 import { NativeSettings } from './native-settings'
+import { AccountSection } from './account-section'
 import { isNativeApp } from '@/native/platform'
 import { OfflineGuides } from './offline-guides'
 import { Row, Section } from './section'
@@ -180,6 +181,8 @@ export default function SettingsPage() {
             />
           </Row>
         </Section>
+
+        <AccountSection />
 
         {isNativeApp() && <NativeSettings s={s} />}
 

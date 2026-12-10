@@ -1,4 +1,5 @@
 import { Dexie, type EntityTable } from 'dexie'
+import { syncTracking } from '@/sync/tracking'
 import type {
   BodyWeight,
   Deletion,
@@ -64,6 +65,20 @@ export class OverloadDB extends Dexie {
           }))
         await tx.table('exerciseNotes').bulkPut(rows)
       })
+    // v3: an index on the sync "not yet uploaded" flag (sparse: clean rows don't carry it).
+    this.version(3).stores({
+      exercises: 'id, name, primaryMuscle, isCustom, updatedAt, _dirty',
+      templates: 'id, name, lastUsedAt, updatedAt, _dirty',
+      workouts: 'id, status, startedAt, templateId, updatedAt, _dirty',
+      workoutExercises: 'id, workoutId, exerciseId, updatedAt, _dirty',
+      sets: 'id, workoutExerciseId, updatedAt, _dirty',
+      bodyWeights: 'id, &date, updatedAt, _dirty',
+      measurements: 'id, [type+date], updatedAt, _dirty',
+      settings: 'id, _dirty',
+      exerciseNotes: 'id, updatedAt, _dirty',
+      meta: 'key, _dirty',
+    })
+    this.use(syncTracking)
   }
 }
 

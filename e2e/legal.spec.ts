@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 
 test('policy pages open from Settings and work with the service worker', async ({ page }) => {
   await page.goto('./settings')
-  await page.getByRole('link', { name: 'Privacy policy' }).click()
+  await page.getByRole('link', { name: 'Privacy policy', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Privacy policy', level: 1 })).toBeVisible()
   await expect(
     page.getByRole('link', { name: 'urbanworkouttracker@gmail.com' }).first(),

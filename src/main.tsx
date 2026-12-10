@@ -7,6 +7,8 @@ import { ThemeSync } from '@/app/providers/theme'
 import { bootstrap } from '@/app/bootstrap'
 import { router } from '@/app/router'
 import { isNativeApp } from '@/native/platform'
+import { maybeSignedIn, syncConfigured } from '@/sync/config'
+import { loadSync } from '@/sync/store'
 import './index.css'
 
 const root = createRoot(document.getElementById('root')!)
@@ -15,6 +17,14 @@ const root = createRoot(document.getElementById('root')!)
 // the first render instead of before it: the first screen doesn't need the library, and
 // live queries update the moment seeding finishes.
 void bootstrap().catch((err: unknown) => console.warn('Startup task failed', err))
+
+// Accounts are optional: the sync code (supabase-js) only loads for people who signed in,
+// or who are coming back from a Google sign-in redirect.
+if (
+  syncConfigured() &&
+  (isNativeApp() || maybeSignedIn() || /[?&#](code|error)=/.test(location.href))
+)
+  setTimeout(() => void loadSync(), 0)
 
 if (isNativeApp()) {
   // Android app: assets are bundled, so no service worker; set up native features instead.

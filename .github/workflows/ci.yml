@@ -102,6 +102,11 @@ jobs:
         run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
+          # Public values (Settings → Secrets and variables → Actions → Variables).
+          # Unset = no accounts in this build; everything else works the same.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_GOOGLE_WEB_CLIENT_ID: ${{ vars.VITE_GOOGLE_WEB_CLIENT_ID }}
       # A per-attempt name: re-running a failed deploy uploads a fresh artifact instead of
       # a second one with the same name (which deploy-pages rejects).
       - uses: actions/upload-pages-artifact@v5

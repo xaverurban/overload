@@ -2,6 +2,8 @@ import { Outlet, ScrollRestoration } from 'react-router'
 import { GuideProvider } from './providers/guide'
 import { ExitGuard } from './exit-guard'
 import { isNativeApp } from '@/native/platform'
+import { syncConfigured } from '@/sync/config'
+import { SyncChoiceDialog } from '@/features/settings/sync-choice-dialog'
 import { TabBar } from './tab-bar'
 import { ResumeBar } from '@/features/train/resume-bar'
 
@@ -33,6 +35,7 @@ export function RootLayout() {
     <GuideProvider>
       <Outlet />
       {isNativeApp() && <ExitGuard />}
+      {syncConfigured() && <SyncChoiceDialog />}
     </GuideProvider>
   )
 }

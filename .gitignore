@@ -34,3 +34,8 @@ playwright-report
 *.keystore
 key.properties
 android/key.properties
+
+# Environment files (public values only, but keep them out of git anyway)
+.env
+.env.*
+!.env.example

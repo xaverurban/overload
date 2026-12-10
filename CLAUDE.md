@@ -130,6 +130,36 @@ Key modules:
 - Policy pages are static files in `public/privacy|terms|delete-account/` (excluded from the
   service worker's SPA fallback).
 
+## Accounts and sync (Supabase)
+
+- Optional. Off unless `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set (public values;
+  GitHub repository _variables_). Setup steps: `docs/accounts-setup.md`.
+- Local-first: Dexie stays the source of truth. The server has one table, `sync_rows`
+  (`supabase/migrations/`), holding each synced row as JSON keyed by (user, table, id), with
+  Row Level Security on `auth.uid()` and a trigger that keeps the newer `client_updated_at`
+  (last write wins per row) and stamps `server_updated_at` (the pull cursor).
+  `supabase/migrations.test.ts` runs the migration in PGlite to test RLS and the trigger.
+- Why last-write-wins per row is enough: one person, a few devices, rarely editing the same
+  row on two devices between syncs. The active workout never syncs until finished, so two
+  devices can't fight over a live session.
+- Outbox: the Dexie middleware in `src/sync/tracking.ts` stamps `_dirty: 1` and `_rev` (a
+  per-device increasing ms time, used as `client_updated_at`) on every local write to a synced
+  table, in the same transaction. Deletes go through the existing tombstones (`deletions`).
+  Writes applied from the server run in a transaction marked with `markRemote()` and aren't
+  re-marked. `src/sync/tables.ts` lists what syncs: built-in exercises and the PR cache don't
+  (PRs are recomputed after a pull); only `meta.milestones` syncs from meta.
+- `src/sync/engine.ts` is the logic (push, pull with a 60 s overlap, first-sign-in merge or
+  replace), tested against `FakeTransport`. `manager.ts` runs it (start, resume, back online,
+  every 5 min, 4 s after local changes) and is loaded on demand, so supabase-js never lands in
+  the first-load bundle. Screens read status from the light `store.ts`.
+- Sign-in: Google (native ID token + nonce on Android via `@capgo/capacitor-social-login`;
+  OAuth redirect on the web) or a 6-digit email code. Sessions persist (localStorage /
+  Capacitor Preferences) with auto-refresh. Account deletion calls the `delete-account` Edge
+  Function (service role) in `supabase/functions/`.
+- e2e builds use a fake project URL; `e2e/account.spec.ts` fakes Supabase's endpoints with
+  `page.route` to test sign-in and sync, and checks that without an account nothing contacts
+  the server.
+
 ## Deploying
 
 Static build. `BASE_PATH=/sub/path/ npm run build` for a subfolder host (GitHub Pages uses

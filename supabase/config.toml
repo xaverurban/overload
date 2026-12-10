@@ -1,0 +1,7 @@
+# Minimal Supabase CLI config. Link to the real project with:
+#   supabase link --project-ref <your-project-ref>
+project_id = "urban-workout"
+
+[functions.delete-account]
+# The function checks the caller's session itself.
+verify_jwt = true

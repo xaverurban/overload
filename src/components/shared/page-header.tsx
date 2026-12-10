@@ -1,6 +1,41 @@
 import { Link } from 'react-router'
 import { Settings as SettingsIcon } from 'lucide-react'
 import { cn } from '@/lib/cn'
+import { useSyncState } from '@/sync/store'
+
+/** A small dot on the Settings gear when signed in: green synced, amber offline, red error. */
+function SyncDot() {
+  const { user, status } = useSyncState()
+  if (!user) return null
+  const colour =
+    status === 'error'
+      ? 'bg-down'
+      : status === 'offline'
+        ? 'bg-warn'
+        : status === 'syncing'
+          ? 'bg-muted-foreground'
+          : 'bg-up'
+  const label =
+    status === 'error'
+      ? 'Sync failed'
+      : status === 'offline'
+        ? 'Offline'
+        : status === 'syncing'
+          ? 'Syncing'
+          : 'Synced'
+  return (
+    <>
+      <span
+        className={cn(
+          'absolute top-2 right-2 size-2.5 rounded-full ring-2 ring-background',
+          colour,
+        )}
+        aria-hidden
+      />
+      <span className="sr-only">, {label}</span>
+    </>
+  )
+}
 
 interface PageHeaderProps {
   title: React.ReactNode
@@ -35,9 +70,10 @@ export function PageHeader({
         <Link
           to="/settings"
           aria-label="Settings"
-          className="grid size-11 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="relative grid size-11 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <SettingsIcon className="size-[22px]" />
+          <SyncDot />
         </Link>
       )}
     </header>
