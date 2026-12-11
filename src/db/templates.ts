@@ -1,3 +1,4 @@
+import { planTemplates, type StarterPlan } from '@/lib/starter-plans'
 import { db, recordDeletions } from './db'
 import type { Template, TemplateExercise } from './types'
 import { newId, nowIso } from '@/lib/ids'
@@ -52,6 +53,33 @@ export async function createTemplate(input: TemplateInput): Promise<string> {
     updatedAt: now,
   })
   return id
+}
+
+/**
+ * Adds a starter plan's templates in one go. Creation times are a millisecond apart so the
+ * plan's order is kept (it decides which one is "up next" first).
+ */
+export async function addTemplates(inputs: TemplateInput[]): Promise<string[]> {
+  const base = Date.now()
+  const rows = inputs.map((input, i) => {
+    const at = new Date(base + i).toISOString()
+    return {
+      id: newId(),
+      name: input.name.trim() || 'Untitled',
+      colour: input.colour,
+      emoji: input.emoji,
+      exercises: normalise(input.exercises),
+      createdAt: at,
+      updatedAt: at,
+    }
+  })
+  await db.templates.bulkAdd(rows)
+  return rows.map((r) => r.id)
+}
+
+/** Adds a starter plan's workouts as templates. */
+export async function addStarterPlan(plan: StarterPlan): Promise<string[]> {
+  return addTemplates(planTemplates(plan))
 }
 
 export async function updateTemplate(id: string, input: TemplateInput): Promise<void> {

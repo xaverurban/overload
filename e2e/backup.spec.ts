@@ -27,7 +27,7 @@ test('back up, delete everything, restore', async ({ page }, testInfo) => {
   await expect(really.getByRole('button', { name: 'Delete everything' })).toBeDisabled()
   await really.getByRole('textbox', { name: 'Type DELETE to confirm' }).fill('delete')
   await really.getByRole('button', { name: 'Delete everything' }).click()
-  await expect(page.getByRole('heading', { name: 'Build your first template' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Pick a plan or build your own' })).toBeVisible()
   await page.goto('./history')
   await expect(page.getByRole('heading', { name: 'No sessions yet' })).toBeVisible()
 

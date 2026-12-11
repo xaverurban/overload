@@ -1,7 +1,17 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Copy, Dumbbell, MoreHorizontal, Pencil, Play, Plus, Repeat, Trash2 } from 'lucide-react'
+import {
+  Copy,
+  Dumbbell,
+  LayoutList,
+  MoreHorizontal,
+  Pencil,
+  Play,
+  Plus,
+  Repeat,
+  Trash2,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { PageHeader } from '@/components/shared/page-header'
 import { EmptyState } from '@/components/shared/empty-state'
@@ -21,7 +31,11 @@ import { greeting } from '@/lib/greeting'
 import { relativeDay } from '@/lib/dates'
 import { daysSinceLast, weeklyStreak, workoutsThisWeek } from '@/lib/streaks'
 import { daySeed, motivationLine } from '@/lib/motivation'
+import { upNextTemplate } from '@/lib/up-next'
 import { BackupNudge } from './backup-nudge'
+
+// Only loaded when opened, to keep the first screen light.
+const StarterPlanSheet = lazy(() => import('@/features/templates/starter-plans'))
 
 export default function TrainHome() {
   const settings = useSettings()
@@ -54,6 +68,7 @@ export default function TrainHome() {
     fromWorkoutId?: string
   } | null>(null)
   const [toDelete, setToDelete] = useState<Template | null>(null)
+  const [plansOpen, setPlansOpen] = useState(false)
 
   // First launch: a short welcome before the first workout.
   useEffect(() => {
@@ -87,6 +102,8 @@ export default function TrainHome() {
       daySeed(now),
     )
 
+  const upNext = active ? null : upNextTemplate(templates ?? [], now)
+
   const begin = async (templateId?: string, fromWorkoutId?: string) => {
     unlockAudio()
     if (active) {
@@ -106,6 +123,13 @@ export default function TrainHome() {
         <p className="-mt-2 -mb-3 min-h-[2lh] text-[15px] leading-snug font-medium text-muted-foreground">
           {line}
         </p>
+        {upNext && (
+          <UpNextCard
+            template={upNext}
+            exerciseNames={upNextNames(upNext, exercises)}
+            onStart={() => begin(upNext.id)}
+          />
+        )}
         <section
           aria-label="This week"
           className="flex items-center gap-4 rounded-lg border bg-card p-4"
@@ -132,29 +156,37 @@ export default function TrainHome() {
           </div>
         </section>
 
-        {doneStarts && <BackupNudge workouts={doneStarts.length} />}
-
         <section>
           <div className="mb-2 flex min-h-9 items-center justify-between">
             <h2 className="text-lg font-bold">Templates</h2>
             {templates && templates.length > 0 && (
-              <Link
-                to="/templates/new"
-                className={buttonVariants({ variant: 'ghost', size: 'sm' })}
-              >
-                <Plus /> New
-              </Link>
+              <div className="flex gap-1">
+                <Button variant="ghost" size="sm" onClick={() => setPlansOpen(true)}>
+                  <LayoutList /> Plans
+                </Button>
+                <Link
+                  to="/templates/new"
+                  className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+                >
+                  <Plus /> New
+                </Link>
+              </div>
             )}
           </div>
           {templates && templates.length === 0 && (
             <EmptyState
               icon={Dumbbell}
-              title="Build your first template"
+              title="Pick a plan or build your own"
               body="Templates hold the exercises you repeat. One tap and the whole workout is loaded."
               action={
-                <Link to="/templates/new" className={buttonVariants()}>
-                  <Plus /> Create your first template
-                </Link>
+                <div className="flex w-full flex-col gap-2">
+                  <Button onClick={() => setPlansOpen(true)}>
+                    <LayoutList /> Choose a starter plan
+                  </Button>
+                  <Link to="/templates/new" className={buttonVariants({ variant: 'secondary' })}>
+                    <Plus /> Create your first template
+                  </Link>
+                </div>
               }
             />
           )}
@@ -197,7 +229,15 @@ export default function TrainHome() {
             <Play /> Start empty workout
           </Button>
         </div>
+
+        {doneStarts && <BackupNudge workouts={doneStarts.length} />}
       </div>
+
+      {plansOpen && (
+        <Suspense fallback={null}>
+          <StarterPlanSheet open={plansOpen} onOpenChange={setPlansOpen} />
+        </Suspense>
+      )}
 
       <ConfirmDialog
         open={!!pendingStart}
@@ -285,7 +325,7 @@ function TemplateCard({
             {template.lastUsedAt ? `last done ${relativeDay(template.lastUsedAt)}` : 'not done yet'}
           </span>
           {names.length > 0 && (
-            <span className="mt-1.5 line-clamp-1 block text-xs text-muted-foreground">
+            <span className="mt-1.5 line-clamp-1 text-xs text-muted-foreground">
               {names.join(' · ')}
             </span>
           )}
@@ -374,4 +414,62 @@ function TemplateCard({
 function repRange(min?: number, max?: number): string {
   if (min && max) return min === max ? `${min}` : `${min}–${max}`
   return String(max ?? min ?? 'reps')
+}
+
+function upNextNames(template: Template, exercises: Map<string, Exercise> | undefined): string {
+  return [...template.exercises]
+    .sort((a, b) => a.order - b.order)
+    .map((e) => exercises?.get(e.exerciseId)?.name)
+    .filter(Boolean)
+    .join(' · ')
+}
+
+/** The suggested session for today, with one big Start button. */
+function UpNextCard({
+  template,
+  exerciseNames,
+  onStart,
+}: {
+  template: Template
+  exerciseNames: string
+  onStart: () => void
+}) {
+  const count = template.exercises.length
+  return (
+    <section
+      aria-label="Up next"
+      className="relative overflow-hidden rounded-lg border bg-card p-4 pl-5"
+    >
+      <span
+        className="absolute inset-y-0 left-0 w-1.5"
+        style={{ backgroundColor: template.colour }}
+        aria-hidden
+      />
+      <p className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+        Up next
+      </p>
+      <div className="mt-1 flex items-center gap-3">
+        <span
+          className="grid size-11 shrink-0 place-items-center rounded-md text-xl"
+          style={{ backgroundColor: `${template.colour}22` }}
+          aria-hidden
+        >
+          {template.emoji ?? '💪'}
+        </span>
+        <div className="min-w-0">
+          <h2 className="truncate text-xl leading-tight font-extrabold">{template.name}</h2>
+          <p className="text-sm text-muted-foreground">
+            {count} exercise{count === 1 ? '' : 's'} ·{' '}
+            {template.lastUsedAt ? `last done ${relativeDay(template.lastUsedAt)}` : 'not done yet'}
+          </p>
+        </div>
+      </div>
+      {exerciseNames && (
+        <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">{exerciseNames}</p>
+      )}
+      <Button size="lg" className="mt-3 w-full" onClick={onStart}>
+        <Play /> Start workout
+      </Button>
+    </section>
+  )
 }

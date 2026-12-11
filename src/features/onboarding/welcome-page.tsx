@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Dumbbell, HeartPulse, ListPlus, Play } from 'lucide-react'
+import { HeartPulse, ListPlus, Play } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -12,16 +12,36 @@ import { updateSettings } from '@/db/settings'
 import { startWorkout } from '@/db/workouts'
 import { localDateKey } from '@/lib/dates'
 import { HEALTH_DISCLAIMER } from '@/lib/disclaimer'
-import { feetInchesToCm, parseDecimal, unitToKg, type Unit } from '@/lib/units'
+import { parseDecimal, unitToKg, type Unit } from '@/lib/units'
+import { recommendPlan, type TrainingGoal, type TrainingPlace } from '@/lib/starter-plans'
+import { StarterPlanList } from '@/features/templates/starter-plans'
+import { addStarterPlan } from '@/db/templates'
 import { cn } from '@/lib/cn'
 
-const STEPS = 3
+type Step = 'units' | 'training' | 'weight' | 'plan'
 
-/** First run: units and height, optional weight goal, then a first template or workout. */
+const GOALS: { value: TrainingGoal; label: string; hint: string }[] = [
+  { value: 'muscle', label: 'Build muscle', hint: 'Look and feel stronger' },
+  { value: 'strength', label: 'Get stronger', hint: 'Lift heavier on the big lifts' },
+  { value: 'fat-loss', label: 'Lose fat', hint: 'Keep muscle while the scale drops' },
+  { value: 'general', label: 'Stay fit', hint: 'Healthy, consistent training' },
+]
+
+/**
+ * First run: units, then goal / days / place, a weigh-in for a fat-loss goal, and a starter
+ * plan picked to match (or build your own, or just start). Skippable at every step.
+ */
 export default function WelcomePage() {
   const navigate = useNavigate()
   const settings = useSettings()
-  const [step, setStep] = useState(0)
+  const [step, setStep] = useState<Step>('units')
+  const [goal, setGoal] = useState<TrainingGoal>('muscle')
+  const [days, setDays] = useState(3)
+  const [place, setPlace] = useState<TrainingPlace>('gym')
+  const steps: Step[] =
+    goal === 'fat-loss' ? ['units', 'training', 'weight', 'plan'] : ['units', 'training', 'plan']
+  const index = steps.indexOf(step)
+  const next = () => setStep(steps[index + 1] ?? 'plan')
 
   const finish = async (to: string) => {
     await markOnboarded()
@@ -31,11 +51,11 @@ export default function WelcomePage() {
   return (
     <div className="flex min-h-dvh flex-col px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       <div className="flex items-center justify-between">
-        <ol className="flex gap-1.5" aria-label={`Step ${step + 1} of ${STEPS}`}>
-          {Array.from({ length: STEPS }, (_, i) => (
+        <ol className="flex gap-1.5" aria-label={`Step ${index + 1} of ${steps.length}`}>
+          {steps.map((s, i) => (
             <li
-              key={i}
-              className={cn('h-1.5 w-8 rounded-full', i <= step ? 'bg-accent' : 'bg-muted')}
+              key={s}
+              className={cn('h-1.5 w-8 rounded-full', i <= index ? 'bg-accent' : 'bg-muted')}
             />
           ))}
         </ol>
@@ -43,25 +63,52 @@ export default function WelcomePage() {
           Skip
         </Button>
       </div>
-      {step === 0 && <UnitsStep unit={settings.unit} onNext={() => setStep(1)} />}
-      {step === 1 && <WeightStep unit={settings.unit} onNext={() => setStep(2)} />}
-      {step === 2 && (
+      {step === 'units' && <UnitsStep unit={settings.unit} onNext={next} />}
+      {step === 'training' && (
+        <TrainingStep
+          goal={goal}
+          days={days}
+          place={place}
+          onGoal={setGoal}
+          onDays={setDays}
+          onPlace={setPlace}
+          onNext={async () => {
+            await updateSettings({ weeklyWorkoutGoal: days })
+            next()
+          }}
+        />
+      )}
+      {step === 'weight' && <WeightStep unit={settings.unit} onNext={next} />}
+      {step === 'plan' && (
         <div className="flex flex-1 flex-col">
-          <div className="mt-10 flex-1">
-            <Dumbbell className="size-10 text-accent-ink" aria-hidden />
-            <h1 className="mt-4 text-3xl font-extrabold tracking-tight">Ready to train</h1>
+          <div className="mt-8">
+            <h1 className="text-3xl font-extrabold tracking-tight">Pick a plan</h1>
             <p className="mt-2 text-muted-foreground">
-              Templates hold the exercises you repeat, so a whole session loads with one tap. Or
-              just start and add exercises as you go.
+              A plan adds its workouts as templates, so each session loads with one tap. Change
+              anything later.
             </p>
           </div>
-          <div className="space-y-2">
-            <Button size="lg" className="w-full" onClick={() => void finish('/templates/new')}>
-              <ListPlus /> Create my first template
-            </Button>
+          <div className="mt-5 flex-1">
+            <StarterPlanList
+              recommendedId={recommendPlan(days, goal, place).id}
+              onPick={async (p) => {
+                await addStarterPlan(p)
+                await finish('/train')
+              }}
+            />
+          </div>
+          <div className="mt-4 space-y-2">
             <Button
               size="lg"
               variant="secondary"
+              className="w-full"
+              onClick={() => void finish('/templates/new')}
+            >
+              <ListPlus /> Build my own template
+            </Button>
+            <Button
+              size="lg"
+              variant="ghost"
               className="w-full"
               onClick={async () => {
                 await markOnboarded()
@@ -69,7 +116,7 @@ export default function WelcomePage() {
                 navigate('/workout', { replace: true })
               }}
             >
-              <Play /> Start a workout now
+              <Play /> Just start a workout
             </Button>
           </div>
         </div>
@@ -78,29 +125,85 @@ export default function WelcomePage() {
   )
 }
 
-function UnitsStep({ unit, onNext }: { unit: Unit; onNext: () => void }) {
-  const [cm, setCm] = useState('')
-  const [ft, setFt] = useState('')
-  const [inch, setInch] = useState('')
-  const save = async () => {
-    const heightCm =
-      unit === 'kg'
-        ? parseDecimal(cm)
-        : ft
-          ? feetInchesToCm(Number(ft), parseDecimal(inch) ?? 0)
-          : null
-    if (heightCm && heightCm > 100 && heightCm < 250)
-      await updateSettings({ heightCm: Math.round(heightCm) })
-    onNext()
-  }
+function TrainingStep({
+  goal,
+  days,
+  place,
+  onGoal,
+  onDays,
+  onPlace,
+  onNext,
+}: {
+  goal: TrainingGoal
+  days: number
+  place: TrainingPlace
+  onGoal: (g: TrainingGoal) => void
+  onDays: (d: number) => void
+  onPlace: (p: TrainingPlace) => void
+  onNext: () => void
+}) {
   return (
-    <form
-      className="flex flex-1 flex-col"
-      onSubmit={(e) => {
-        e.preventDefault()
-        void save()
-      }}
-    >
+    <div className="flex flex-1 flex-col">
+      <div className="mt-10 flex-1 space-y-6">
+        <div>
+          <h1 className="text-3xl font-extrabold tracking-tight">Your training</h1>
+          <p className="mt-2 text-muted-foreground">Three quick taps to suggest a plan.</p>
+        </div>
+        <div className="space-y-1.5">
+          <span id="ob-goal-label" className="text-sm font-semibold">
+            Main goal
+          </span>
+          <div role="radiogroup" aria-labelledby="ob-goal-label" className="grid grid-cols-2 gap-2">
+            {GOALS.map((g) => (
+              <button
+                key={g.value}
+                type="button"
+                role="radio"
+                aria-checked={goal === g.value}
+                onClick={() => onGoal(g.value)}
+                className={cn(
+                  'min-h-16 rounded-lg border bg-card px-3 py-2.5 text-left transition-colors',
+                  goal === g.value ? 'border-accent bg-accent/10' : 'hover:bg-muted',
+                )}
+              >
+                <span className="block font-bold">{g.label}</span>
+                <span className="block text-xs text-muted-foreground">{g.hint}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="space-y-1.5">
+          <span className="text-sm font-semibold">Workouts a week</span>
+          <Segmented<string>
+            aria-label="Workouts a week"
+            value={String(days)}
+            onValueChange={(v) => onDays(Number(v))}
+            options={[2, 3, 4, 5, 6].map((d) => ({ value: String(d), label: String(d) }))}
+          />
+        </div>
+        <div className="space-y-1.5">
+          <span className="text-sm font-semibold">Where you train</span>
+          <Segmented<TrainingPlace>
+            aria-label="Where you train"
+            value={place}
+            onValueChange={onPlace}
+            options={[
+              { value: 'gym', label: 'Gym' },
+              { value: 'home', label: 'Home, dumbbells' },
+            ]}
+          />
+        </div>
+      </div>
+      <Button size="lg" className="w-full" onClick={onNext}>
+        Continue
+      </Button>
+    </div>
+  )
+}
+
+function UnitsStep({ unit, onNext }: { unit: Unit; onNext: () => void }) {
+  return (
+    <div className="flex flex-1 flex-col">
       <div className="mt-10 flex-1 space-y-6">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight">Welcome</h1>
@@ -122,52 +225,15 @@ function UnitsStep({ unit, onNext }: { unit: Unit; onNext: () => void }) {
             ]}
           />
         </div>
-        <div className="space-y-1.5">
-          <span className="text-sm font-semibold">Height (optional, for BMI)</span>
-          {unit === 'kg' ? (
-            <div className="flex items-center gap-2">
-              <Input
-                aria-label="Height in cm"
-                inputMode="decimal"
-                className="w-28"
-                value={cm}
-                onChange={(e) => setCm(e.target.value)}
-                placeholder="178"
-              />
-              <span className="text-muted-foreground">cm</span>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2">
-              <Input
-                aria-label="Height, feet"
-                inputMode="numeric"
-                className="w-20"
-                value={ft}
-                onChange={(e) => setFt(e.target.value)}
-                placeholder="5"
-              />
-              <span className="text-muted-foreground">ft</span>
-              <Input
-                aria-label="Height, inches"
-                inputMode="decimal"
-                className="w-20"
-                value={inch}
-                onChange={(e) => setInch(e.target.value)}
-                placeholder="10"
-              />
-              <span className="text-muted-foreground">in</span>
-            </div>
-          )}
-        </div>
         <div className="flex gap-3 rounded-lg border bg-card p-4 text-sm">
           <HeartPulse className="mt-0.5 size-5 shrink-0 text-accent-ink" aria-hidden />
           <p>{HEALTH_DISCLAIMER}</p>
         </div>
       </div>
-      <Button type="submit" size="lg" className="w-full">
+      <Button size="lg" className="w-full" onClick={onNext}>
         Continue
       </Button>
-    </form>
+    </div>
   )
 }
 
