@@ -4,7 +4,7 @@ import { nowIso } from '@/lib/ids'
 
 async function upsert(
   exerciseId: string,
-  patch: Partial<Pick<ExerciseNote, 'note' | 'favourite'>>,
+  patch: Partial<Pick<ExerciseNote, 'note' | 'favourite' | 'weightStep'>>,
 ) {
   await db.transaction('rw', db.exerciseNotes, async () => {
     const now = nowIso()
@@ -34,4 +34,12 @@ export async function toggleFavourite(exerciseId: string): Promise<boolean> {
 
 export async function favouriteIds(): Promise<Set<string>> {
   return new Set((await db.exerciseNotes.toArray()).filter((n) => n.favourite).map((n) => n.id))
+}
+
+/** Sets (or clears, with undefined) the weight step used by this exercise's steppers and hints. */
+export function setWeightStep(
+  exerciseId: string,
+  weightStep: ExerciseNote['weightStep'],
+): Promise<void> {
+  return upsert(exerciseId, { weightStep })
 }

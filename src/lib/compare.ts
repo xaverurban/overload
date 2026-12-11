@@ -1,5 +1,5 @@
 import { formatWeight, type Unit } from './units'
-import { topWeight, totalReps, volume, type CalcSet } from './calc'
+import { isWorkingSet, topWeight, totalReps, volume, workingSetCount, type CalcSet } from './calc'
 
 export type Trend = 'up' | 'same' | 'down'
 
@@ -52,6 +52,18 @@ export interface WorkoutComparison {
   /** Exercises whose top working weight went up. */
   weightIncreases: { exerciseId: string; fromKg: number; toKg: number }[]
   sharedExercises: number
+  /**
+   * True when at least one exercise had fewer working sets than last time: those exercises are
+   * compared set for set (last time's extra sets are left out), so cutting a session short isn't
+   * shown as a drop.
+   */
+  setForSet: boolean
+}
+
+/** Last time's sets with the working sets trimmed to the first `n` (warm-ups are kept). */
+function firstWorkingSets(sets: CalcSet[], n: number): CalcSet[] {
+  let left = n
+  return sets.filter((s) => !isWorkingSet(s) || left-- > 0)
 }
 
 /** Compares a finished workout with a previous one over the exercises both contain. */
@@ -70,10 +82,14 @@ export function compareWorkouts(
   let reps = 0
   const increases: WorkoutComparison['weightIncreases'] = []
   let shared = 0
+  let setForSet = false
   for (const [id, sets] of curBy) {
-    const prev = prevBy.get(id)
-    if (!prev) continue
+    const allPrev = prevBy.get(id)
+    if (!allPrev) continue
     shared++
+    const done = workingSetCount(sets)
+    const prev = done < workingSetCount(allPrev) ? firstWorkingSets(allPrev, done) : allPrev
+    if (prev !== allPrev) setForSet = true
     vNow += volume(sets)
     vPrev += volume(prev)
     reps += totalReps(sets) - totalReps(prev)
@@ -88,6 +104,7 @@ export function compareWorkouts(
     repsGained: reps,
     weightIncreases: increases,
     sharedExercises: shared,
+    setForSet,
   }
 }
 

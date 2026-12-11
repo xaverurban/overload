@@ -201,12 +201,13 @@ function ActiveWorkout({ workoutId }: { workoutId: string }) {
                 )
               }
               badgeFor={badgeFor(item)}
-              hint={
+              hint={(step) =>
                 item.we.repRangeMax ? (
                   <ProgressionChip
                     previous={previous?.get(item.we.exerciseId) ?? []}
                     repRangeMax={item.we.repRangeMax}
                     sets={item.sets}
+                    step={step}
                   />
                 ) : null
               }

@@ -39,6 +39,29 @@ export function stepperIncrement(kgIncrement: KgIncrement, unit: Unit): number {
   return kgIncrement === 2.5 ? 5 : kgIncrement === 1.25 ? 2.5 : 1
 }
 
+/** Step choices offered per exercise, in each unit. */
+export const STEP_CHOICES: Record<Unit, number[]> = {
+  kg: [0.5, 1, 1.25, 2, 2.5, 5],
+  lb: [1, 2.5, 5, 10],
+}
+
+/**
+ * Weight step for one exercise, in the display unit: the user's own choice when it was made in
+ * this unit, else dumbbells and kettlebells use the usual rack spacing (2 kg / 5 lb and
+ * 4 kg / 5 lb) and everything else the general increment from Settings.
+ */
+export function exerciseStep(
+  equipment: string | undefined,
+  kgIncrement: KgIncrement,
+  unit: Unit,
+  custom?: { value: number; unit: Unit },
+): number {
+  if (custom && custom.unit === unit && custom.value > 0) return custom.value
+  if (equipment === 'dumbbell') return unit === 'kg' ? 2 : 5
+  if (equipment === 'kettlebell') return unit === 'kg' ? 4 : 5
+  return stepperIncrement(kgIncrement, unit)
+}
+
 /** Steps a value (in display unit) up or down, snapping to the step grid and never below 0. */
 export function stepValue(value: number, step: number, direction: 1 | -1): number {
   const snapped = Math.round(value / step) * step

@@ -3,7 +3,7 @@ import { updateSet } from '@/db/workouts'
 import type { WorkoutSet } from '@/db/types'
 import { useSettings } from '@/app/providers/settings'
 import { progressionHint } from '@/lib/progression'
-import { formatWeight, stepperIncrement, unitToKg } from '@/lib/units'
+import { formatWeight, unitToKg } from '@/lib/units'
 
 /**
  * "Hit 12 on all sets last time — try 62.5 kg?" Tapping it loads the suggested weight into
@@ -13,13 +13,16 @@ export function ProgressionChip({
   previous,
   repRangeMax,
   sets,
+  step,
 }: {
   previous: WorkoutSet[]
   repRangeMax: number | undefined
   sets: WorkoutSet[]
+  /** The exercise's weight step, in the display unit. */
+  step: number
 }) {
-  const { unit, kgIncrement } = useSettings()
-  const stepKg = unitToKg(stepperIncrement(kgIncrement, unit), unit)
+  const { unit } = useSettings()
+  const stepKg = unitToKg(step, unit)
   const hint = progressionHint(previous, repRangeMax, stepKg)
   if (!hint) return null
   const targets = sets.filter((s) => s.type !== 'warmup' && !s.completed)

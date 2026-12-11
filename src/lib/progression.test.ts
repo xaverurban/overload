@@ -16,6 +16,11 @@ describe('progressionHint', () => {
       },
     )
   })
+  it('suggests the next weight on the step grid', () => {
+    expect(progressionHint([w(22, 12), w(22, 12)], 12, 2)?.suggestKg).toBe(24)
+    expect(progressionHint([w(22, 12), w(22, 12)], 12, 2.5)?.suggestKg).toBe(22.5)
+  })
+
   it('stays quiet if any set fell short', () => {
     expect(progressionHint([w(60, 12), w(60, 11)], 12, 2.5)).toBeNull()
   })

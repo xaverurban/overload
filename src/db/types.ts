@@ -170,4 +170,6 @@ export interface Meta {
 export interface ExerciseNote extends Row {
   note: string
   favourite: boolean
+  /** The user's weight step for this exercise, in the unit it was chosen in. */
+  weightStep?: { value: number; unit: Unit }
 }

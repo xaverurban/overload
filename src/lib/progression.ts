@@ -9,7 +9,8 @@ export interface ProgressionHint {
 
 /**
  * Double progression: if every working set last time reached the top of the rep range,
- * suggest adding one weight step. `stepKg` is the stepper increment converted to kg.
+ * suggest the next weight on the exercise's step grid (`stepKg` is the step converted to kg),
+ * so a 22 kg dumbbell on a 2 kg grid goes to 24, never 24.5.
  */
 export function progressionHint(
   lastSessionSets: CalcSet[],
@@ -22,5 +23,6 @@ export function progressionHint(
   if (!work.every((s) => (s.reps ?? 0) >= repRangeMax)) return null
   const top = topWeight(work)
   if (top <= 0) return null
-  return { reps: repRangeMax, suggestKg: top + stepKg }
+  const next = (Math.floor(top / stepKg + 1e-6) + 1) * stepKg
+  return { reps: repRangeMax, suggestKg: next }
 }

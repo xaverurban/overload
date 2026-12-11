@@ -19,7 +19,7 @@ import { announceMilestones } from '@/hooks/milestones'
 import { formatDurationShort } from '@/lib/dates'
 import { formatPRValue, signedPct } from '@/lib/format'
 import { MAJOR_PR_TYPES, prLabel } from '@/lib/prs'
-import { mergeTemplate, supersetsChanged, templateChanged } from '@/lib/template-diff'
+import { mergeTemplate, templateUpdate } from '@/lib/template-diff'
 import { formatWeight, kgToUnit } from '@/lib/units'
 import { isWorkingSet } from '@/lib/calc'
 import { cn } from '@/lib/cn'
@@ -162,6 +162,7 @@ function Summary({
           <p className="mb-3 text-xs text-muted-foreground">
             {cmp.previous.name} · {cmp.comparison.sharedExercises} shared exercise
             {cmp.comparison.sharedExercises === 1 ? '' : 's'}
+            {cmp.comparison.setForSet && ' · set for set where you did fewer sets'}
           </p>
           <div className="grid grid-cols-2 gap-3">
             <Delta
@@ -196,7 +197,7 @@ function Summary({
       )}
 
       <motion.div {...enter(4)}>
-        <TemplatePrompt stats={stats} template={template} />
+        <TemplatePrompt stats={stats} template={template} exMap={exMap} />
       </motion.div>
 
       <div className="fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-background via-background to-transparent px-4 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))]">
@@ -265,7 +266,15 @@ function workoutShape(stats: WorkoutStats) {
   }))
 }
 
-function TemplatePrompt({ stats, template }: { stats: WorkoutStats; template: Template | null }) {
+function TemplatePrompt({
+  stats,
+  template,
+  exMap,
+}: {
+  stats: WorkoutStats
+  template: Template | null
+  exMap: Map<string, Exercise>
+}) {
   const [state, setState] = useState<'open' | 'done' | 'dismissed'>('open')
   const [name, setName] = useState(stats.workout.name)
   const shape = workoutShape(stats)
@@ -273,12 +282,13 @@ function TemplatePrompt({ stats, template }: { stats: WorkoutStats; template: Te
 
   if (stats.workout.templateId) {
     if (!template) return null
-    const changed =
-      templateChanged(
-        template.exercises,
-        shape.map((s) => s.exerciseId),
-      ) || supersetsChanged(template.exercises, shape)
-    if (!changed && state === 'open') return null
+    const update = templateUpdate(template.exercises, shape)
+    if (!update.changed && state === 'open') return null
+    const changes = [
+      ...update.added.map((id) => `Add ${exerciseName(exMap.get(id))}`),
+      ...(update.reordered ? ['Use today’s exercise order'] : []),
+      ...(update.supersets ? ['Use today’s supersets'] : []),
+    ]
     return (
       <section className="mt-4 rounded-lg border bg-card p-4">
         {state === 'done' ? (
@@ -288,9 +298,13 @@ function TemplatePrompt({ stats, template }: { stats: WorkoutStats; template: Te
         ) : (
           <>
             <h2 className="font-bold">Update “{template.name}”?</h2>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              You changed the exercises, their order or supersets. Save these changes to the
-              template?
+            <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-sm">
+              {changes.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              Exercises you skipped today stay in the template.
             </p>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <Button variant="secondary" onClick={() => setState('dismissed')}>
@@ -302,7 +316,7 @@ function TemplatePrompt({ stats, template }: { stats: WorkoutStats; template: Te
                     name: template.name,
                     colour: template.colour,
                     emoji: template.emoji,
-                    exercises: mergeTemplate(template.exercises, shape),
+                    exercises: update.exercises,
                   })
                   setState('done')
                 }}

@@ -9,6 +9,7 @@ import {
   NotebookPen,
   Pin,
   Plus,
+  Scale,
   Timer,
   Trash2,
   Unlink,
@@ -44,7 +45,9 @@ import { formatDuration } from '@/lib/dates'
 import { matchPrevious, setLabels } from '@/lib/sets'
 import { resolveRestSec } from '@/lib/rest'
 import { muscleLabel } from '@/lib/muscles'
-import { kgToUnit, stepperIncrement, unitToKg } from '@/lib/units'
+import { kgToUnit, STEP_CHOICES, unitToKg } from '@/lib/units'
+import { setWeightStep } from '@/db/exercise-notes'
+import { useExerciseStep } from './use-exercise-step'
 import { SET_GRID, SetRow } from './set-row'
 import type { WorkoutItem } from './use-workout-view'
 
@@ -56,8 +59,8 @@ interface ExerciseCardProps {
   onRemove: () => void
   /** Badge shown on a ticked set (comparison with last time, or PR). */
   badgeFor?: (set: WorkoutSet, index: number, previous: WorkoutSet | null) => React.ReactNode
-  /** Optional chip under the header (progression hint). */
-  hint?: React.ReactNode
+  /** Optional chip under the header (progression hint); gets the weight step in display unit. */
+  hint?: (step: number) => React.ReactNode
   /** Set when this exercise is part of a superset. */
   superset?: { label: string; color: string }
   /** Whether there is an exercise after this one to superset with. */
@@ -85,7 +88,8 @@ export function ExerciseCard({
   const [restDraft, setRestDraft] = useState(rest)
   const labels = setLabels(sets)
   const prevMatched = matchPrevious(sets, previous)
-  const weightStep = stepperIncrement(settings.kgIncrement, settings.unit)
+  const weightStep = useExerciseStep(exercise)
+  const [stepOpen, setStepOpen] = useState(false)
   const repPlaceholder =
     we.repRangeMin && we.repRangeMax
       ? we.repRangeMin === we.repRangeMax
@@ -112,7 +116,7 @@ export function ExerciseCard({
       settings.warmupSteps ?? DEFAULT_WARMUP,
       {
         barKg: bar,
-        stepKg: stepperIncrement(settings.kgIncrement, unit),
+        stepKg: weightStep,
       },
     ).map((w) => ({ weightKg: unitToKg(w.weightKg, unit), reps: w.reps }))
     if (list.length === 0) {
@@ -178,6 +182,11 @@ export function ExerciseCard({
             >
               <Timer /> Rest time
             </DropdownMenuItem>
+            {exercise && exercise.loadType !== 'bodyweight' && (
+              <DropdownMenuItem onSelect={() => setStepOpen(true)}>
+                <Scale /> Weight step · {weightStep} {settings.unit}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onSelect={() => void generateWarmups()}>
               <Flame /> Generate warm-ups
             </DropdownMenuItem>
@@ -219,7 +228,7 @@ export function ExerciseCard({
         </button>
       )}
 
-      {hint && <div className="px-4 pt-1">{hint}</div>}
+      {hint?.(weightStep) && <div className="px-4 pt-1">{hint(weightStep)}</div>}
 
       {showNotes && (
         <div className="px-4 pt-2">
@@ -275,6 +284,33 @@ export function ExerciseCard({
           <Plus /> Add set
         </Button>
       </div>
+
+      {exercise && (
+        <Dialog open={stepOpen} onOpenChange={setStepOpen}>
+          <DialogContent>
+            <DialogTitle>Weight step</DialogTitle>
+            <DialogDescription>
+              How much {name} goes up at a time: used by the − and + buttons and by the “try a
+              heavier weight” hint.
+            </DialogDescription>
+            <div className="grid grid-cols-3 gap-2">
+              {STEP_CHOICES[settings.unit].map((v) => (
+                <Button
+                  key={v}
+                  variant={v === weightStep ? 'primary' : 'secondary'}
+                  aria-pressed={v === weightStep}
+                  onClick={async () => {
+                    await setWeightStep(exercise.id, { value: v, unit: settings.unit })
+                    setStepOpen(false)
+                  }}
+                >
+                  {v} {settings.unit}
+                </Button>
+              ))}
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
 
       <Dialog open={restOpen} onOpenChange={setRestOpen}>
         <DialogContent>

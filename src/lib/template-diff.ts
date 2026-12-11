@@ -64,3 +64,69 @@ export function mergeTemplate(
     }
   })
 }
+
+export interface TemplateUpdate {
+  /** Exercises done today that the template doesn't have, in workout order. */
+  added: string[]
+  /** The exercises both have are in a different order. */
+  reordered: boolean
+  /** Superset grouping differs (compared over the merged list). */
+  supersets: boolean
+  changed: boolean
+  /** The template as it would be saved. */
+  exercises: TemplateExercise[]
+}
+
+/**
+ * What saving today's workout back to its template would change. Template exercises that
+ * weren't done today (skipped, or the session was cut short) are never removed: they keep
+ * their place after the exercise they followed in the template. Removing an exercise for good
+ * is done in the template editor.
+ */
+export function templateUpdate(
+  template: TemplateExercise[],
+  workout: WorkoutExerciseShape[],
+): TemplateUpdate {
+  const ordered = [...template].sort((a, b) => a.order - b.order)
+  const inTemplate = new Set(ordered.map((t) => t.exerciseId))
+  const doneIds = new Set(workout.map((w) => w.exerciseId))
+  const added = workout.map((w) => w.exerciseId).filter((id) => !inTemplate.has(id))
+
+  const keptOrderTemplate = ordered.map((t) => t.exerciseId).filter((id) => doneIds.has(id))
+  const keptOrderWorkout = workout.map((w) => w.exerciseId).filter((id) => inTemplate.has(id))
+  const reordered = keptOrderTemplate.some((id, i) => id !== keptOrderWorkout[i])
+
+  // Workout order, then each skipped template exercise slotted in after its template neighbour.
+  const shape: WorkoutExerciseShape[] = [...workout]
+  // A skipped exercise rejoins its superset under the id today's partner carries.
+  const supersetIdFor = (t: TemplateExercise): string | undefined => {
+    if (!t.supersetId) return undefined
+    const partner = ordered.find(
+      (o) =>
+        o.supersetId === t.supersetId && o.exerciseId !== t.exerciseId && doneIds.has(o.exerciseId),
+    )
+    if (!partner) return t.supersetId
+    return workout.find((w) => w.exerciseId === partner.exerciseId)?.supersetId
+  }
+  ordered.forEach((t, i) => {
+    if (doneIds.has(t.exerciseId)) return
+    const supersetId = supersetIdFor(t)
+    const before = ordered[i - 1]?.exerciseId
+    const at = before === undefined ? 0 : shape.findIndex((s) => s.exerciseId === before) + 1
+    shape.splice(at, 0, {
+      exerciseId: t.exerciseId,
+      workingSets: t.targetSets,
+      restSec: t.restSec,
+      ...(supersetId ? { supersetId } : {}),
+    })
+  })
+  const exercises = mergeTemplate(ordered, shape)
+  const supersets = supersetsChanged(ordered, exercises)
+  return {
+    added,
+    reordered,
+    supersets,
+    changed: added.length > 0 || reordered || supersets,
+    exercises,
+  }
+}

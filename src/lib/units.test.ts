@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  exerciseStep,
   cmToFeetInches,
   feetInchesToCm,
   formatWeight,
@@ -65,5 +66,19 @@ describe('height', () => {
     expect(cmToFeetInches(180)).toEqual({ feet: 5, inches: 11 })
     expect(feetInchesToCm(6, 0)).toBeCloseTo(182.88)
     expect(cmToFeetInches(182.6)).toEqual({ feet: 6, inches: 0 })
+  })
+})
+
+describe('exerciseStep', () => {
+  it('uses rack spacing for dumbbells and kettlebells', () => {
+    expect(exerciseStep('dumbbell', 2.5, 'kg')).toBe(2)
+    expect(exerciseStep('dumbbell', 2.5, 'lb')).toBe(5)
+    expect(exerciseStep('kettlebell', 2.5, 'kg')).toBe(4)
+    expect(exerciseStep('barbell', 1.25, 'kg')).toBe(1.25)
+  })
+
+  it('prefers the user’s choice made in the same unit', () => {
+    expect(exerciseStep('dumbbell', 2.5, 'kg', { value: 2.5, unit: 'kg' })).toBe(2.5)
+    expect(exerciseStep('dumbbell', 2.5, 'lb', { value: 2.5, unit: 'kg' })).toBe(5)
   })
 })

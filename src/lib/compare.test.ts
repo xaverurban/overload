@@ -54,6 +54,25 @@ describe('compareWorkouts', () => {
     expect(res.weightIncreases).toEqual([{ exerciseId: 'a', fromKg: 60, toKg: 62.5 }])
   })
 
+  it('compares set for set when fewer sets were done than last time', () => {
+    const res = compareWorkouts(
+      [{ exerciseId: 'a', sets: [{ type: 'warmup', weightKg: 20, reps: 8 }, w(65, 9)] }],
+      [{ exerciseId: 'a', sets: [w(65, 9), w(65, 9), w(65, 8)] }],
+    )
+    expect(res.setForSet).toBe(true)
+    expect(res.volumeChangePct).toBe(0)
+    expect(res.repsGained).toBe(0)
+  })
+
+  it('counts extra sets in full', () => {
+    const res = compareWorkouts(
+      [{ exerciseId: 'a', sets: [w(60, 10), w(60, 10), w(60, 10)] }],
+      [{ exerciseId: 'a', sets: [w(60, 10), w(60, 10)] }],
+    )
+    expect(res.setForSet).toBe(false)
+    expect(res.volumeChangePct).toBeCloseTo(50)
+  })
+
   it('has no baseline with nothing shared', () => {
     expect(compareWorkouts([{ exerciseId: 'a', sets: [w(1, 1)] }], []).volumeChangePct).toBeNull()
   })
