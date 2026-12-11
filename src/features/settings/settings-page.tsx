@@ -9,6 +9,7 @@ import { useSettings } from '@/app/providers/settings'
 import { updateSettings } from '@/db/settings'
 import { storagePersisted } from '@/app/bootstrap'
 import { DataSection } from './data-section'
+import { MoveSection } from './move-section'
 import { HEALTH_DISCLAIMER } from '@/lib/disclaimer'
 import { LiftingTools } from './lifting-tools'
 import { NativeSettings } from './native-settings'
@@ -207,6 +208,7 @@ export default function SettingsPage() {
 
         <OfflineGuides />
 
+        <MoveSection />
         <DataSection />
 
         <Section title="About">

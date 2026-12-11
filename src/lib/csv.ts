@@ -197,7 +197,7 @@ export function mapCsv(rows: string[][], m: CsvMapping): MappedCsv {
   return { entries, skipped, duplicates }
 }
 
-function csvField(v: string): string {
+export function csvField(v: string): string {
   return /[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
 }
 
@@ -212,5 +212,46 @@ export function weightsToCsv(rows: { date: string; weightKg: number; note?: stri
         .join(','),
     )
   }
+  return lines.join('\n') + '\n'
+}
+
+export interface WorkoutCsvRow {
+  startedAt: string
+  workout: string
+  exercise: string
+  setIndex: number
+  type: string
+  weightKg: number | null
+  reps: number | null
+  rir?: number | null
+  durationSec?: number | null
+  distanceM?: number | null
+  notes: string
+}
+
+const round2 = (v: number | null | undefined) =>
+  v === null || v === undefined ? '' : String(Math.round(v * 100) / 100)
+
+/** Every logged set, one row each: opens in any spreadsheet. */
+export function workoutsToCsv(rows: WorkoutCsvRow[]): string {
+  const lines = [
+    'date,workout,exercise,set,set_type,weight_kg,reps,rir,duration_seconds,distance_m,notes',
+  ]
+  for (const r of rows)
+    lines.push(
+      [
+        r.startedAt,
+        csvField(r.workout),
+        csvField(r.exercise),
+        String(r.setIndex),
+        r.type,
+        round2(r.weightKg),
+        r.reps === null ? '' : String(r.reps),
+        r.rir == null ? '' : String(r.rir),
+        r.durationSec == null ? '' : String(r.durationSec),
+        round2(r.distanceM),
+        csvField(r.notes),
+      ].join(','),
+    )
   return lines.join('\n') + '\n'
 }
