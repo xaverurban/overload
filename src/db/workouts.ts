@@ -3,6 +3,7 @@ import type { SetType, Workout, WorkoutExercise, WorkoutSet } from './types'
 import { newId, nowIso } from '@/lib/ids'
 import { prefillFor, type SetValues } from '@/lib/sets'
 import { recomputePRs } from './prs'
+import { getActiveWorkout } from './active-workout'
 
 const DEFAULT_SET_COUNT = 3
 
@@ -18,9 +19,7 @@ function setValues(p: SetValues) {
 const hasValues = (p: SetValues) =>
   p.weightKg !== null || p.reps !== null || p.durationSec != null || p.distanceM != null
 
-export async function getActiveWorkout(): Promise<Workout | undefined> {
-  return db.workouts.where('status').equals('active').first()
-}
+export { getActiveWorkout } from './active-workout'
 
 export interface PreviousPerformance {
   workout: Workout

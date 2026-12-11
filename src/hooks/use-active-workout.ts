@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { getActiveWorkout } from '@/db/workouts'
+import { getActiveWorkout } from '@/db/active-workout'
 import type { Workout } from '@/db/types'
 
 /** The active workout, null if none, undefined while loading. */

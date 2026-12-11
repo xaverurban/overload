@@ -213,3 +213,45 @@ export function weekToDateVolume(
   }
   return { current, previous }
 }
+
+export interface ExerciseTrend {
+  /** One value per session in range, oldest first (e1RM in kg, else reps, time or distance). */
+  points: number[]
+  /** % change from the first to the last session in range; null with fewer than 2. */
+  changePct: number | null
+}
+
+/** Per-session best for one exercise: e1RM when it has weight × reps, else the main measure. */
+function sessionScore(sets: CalcSet[]): number | null {
+  const work = sets.filter(isWorkingSet)
+  if (work.length === 0) return null
+  const e = bestE1rm(work)
+  if (e !== null && e > 0) return e
+  const best = Math.max(0, ...work.map((s) => s.distanceM ?? 0))
+  if (best > 0) return best
+  const time = Math.max(0, ...work.map((s) => s.durationSec ?? 0))
+  if (time > 0) return time
+  const reps = Math.max(0, ...work.map((s) => s.reps ?? 0))
+  return reps > 0 ? reps : null
+}
+
+/** A small trend per exercise over the given workouts (oldest first), for the Progress list. */
+export function exerciseTrends(workouts: ProgressWorkout[]): Map<string, ExerciseTrend> {
+  const byExercise = new Map<string, number[]>()
+  for (const w of [...workouts].sort((a, b) => a.startedAt.localeCompare(b.startedAt))) {
+    for (const e of w.exercises) {
+      const v = sessionScore(e.sets)
+      if (v === null) continue
+      byExercise.set(e.exerciseId, [...(byExercise.get(e.exerciseId) ?? []), v])
+    }
+  }
+  return new Map(
+    [...byExercise].map(([id, points]) => [
+      id,
+      {
+        points: points.slice(-12),
+        changePct: points.length >= 2 ? pctChange(points.at(-1)!, points[0]!) : null,
+      },
+    ]),
+  )
+}

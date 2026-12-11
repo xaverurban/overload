@@ -8,7 +8,7 @@ import { AppShortcuts } from '@capawesome/capacitor-app-shortcuts'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { liveQuery } from 'dexie'
 import { db } from '@/db/db'
-import { getRestTimer } from '@/db/rest-timer'
+import { adjustRestTimer, clearRestTimer, getRestTimer } from '@/db/rest-timer'
 import { getSettings } from '@/db/settings'
 import { getActiveWorkout, startWorkout } from '@/db/workouts'
 import { REMINDER_IDS, reminderSpecs } from '@/lib/reminders'
@@ -98,7 +98,23 @@ async function setUpNotifications(router: AppRouter) {
     description: 'Workout and weigh-in reminders you turn on in Settings',
     importance: 3,
   })
+  // Buttons on the "Resting" notice. Android opens the app for them; the change is instant.
+  await LocalNotifications.registerActionTypes({
+    types: [
+      {
+        id: 'REST',
+        actions: [
+          { id: 'rest-minus', title: '−15 s' },
+          { id: 'rest-plus', title: '+15 s' },
+          { id: 'rest-skip', title: 'Skip' },
+        ],
+      },
+    ],
+  })
   void LocalNotifications.addListener('localNotificationActionPerformed', (e) => {
+    if (e.actionId === 'rest-minus') void adjustRestTimer(-15)
+    else if (e.actionId === 'rest-plus') void adjustRestTimer(15)
+    else if (e.actionId === 'rest-skip') void clearRestTimer()
     const route = (e.notification.extra as { route?: string } | undefined)?.route
     if (route) router.navigate(route)
   })
@@ -133,8 +149,9 @@ async function setUpNotifications(router: AppRouter) {
         {
           id: RESTING,
           channelId: 'resting',
-          title: 'Resting',
-          body: `Next set at ${formatClock(ends)}`,
+          title: `Resting · ends ${formatClock(ends)}`,
+          body: timer.nextLabel ? `Next: ${timer.nextLabel}` : 'Then your next set.',
+          actionTypeId: 'REST',
           ongoing: true,
           autoCancel: false,
           smallIcon: 'ic_stat_notify',

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  exerciseTrends,
   consistencyCalendar,
   exerciseSeries,
   pctChange,
@@ -102,5 +103,31 @@ describe('weekToDateVolume', () => {
       wk('d', new Date(2026, 10, 24, 18)), // two weeks ago: excluded
     ]
     expect(weekToDateVolume(workouts, now, 1)).toEqual({ current: 600, previous: 600 })
+  })
+})
+
+describe('exerciseTrends', () => {
+  it('tracks e1RM per session, and falls back to reps or time', () => {
+    const w = (
+      day: number,
+      exerciseId: string,
+      weightKg: number,
+      reps: number | null,
+      durationSec?: number,
+    ) => ({
+      id: `w${day}`,
+      startedAt: `2026-01-${String(day).padStart(2, '0')}T10:00:00Z`,
+      exercises: [
+        { exerciseId, sets: [{ type: 'working' as const, weightKg, reps, durationSec }] },
+      ],
+    })
+    const t = exerciseTrends([
+      w(1, 'bench', 100, 1),
+      w(8, 'bench', 110, 1),
+      w(2, 'plank', 0, null, 40),
+      w(9, 'plank', 0, null, 60),
+    ])
+    expect(t.get('bench')?.changePct).toBeCloseTo(10)
+    expect(t.get('plank')?.points).toEqual([40, 60])
   })
 })

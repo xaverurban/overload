@@ -1,12 +1,18 @@
 import { Link, useSearchParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { format, parseISO } from 'date-fns'
-import { ChevronRight, History, Trophy } from 'lucide-react'
+import { useState } from 'react'
+import { ChevronRight, History, Search, Trophy } from 'lucide-react'
 import { PageHeader } from '@/components/shared/page-header'
 import { EmptyState } from '@/components/shared/empty-state'
 import { buttonVariants } from '@/components/ui/button'
 import { useSettings } from '@/app/providers/settings'
-import { listWorkoutStats } from '@/db/history'
+import { listWorkoutStats, type WorkoutStats } from '@/db/history'
+import { db } from '@/db/db'
+import { Input } from '@/components/ui/input'
+import { bestSet } from '@/lib/calc'
+import { formatSetShort } from '@/lib/sets'
+import { formatWeight } from '@/lib/units'
 import { formatDurationShort } from '@/lib/dates'
 import { formatVolume } from '@/lib/format'
 import { groupByWeek } from '@/lib/history-groups'
@@ -16,8 +22,32 @@ import { HistoryCalendar } from './history-calendar'
 export default function HistoryPage() {
   const { unit, weekStartsOn } = useSettings()
   const stats = useLiveQuery(listWorkoutStats, [])
+  const names = useLiveQuery(
+    async () => new Map((await db.exercises.toArray()).map((e) => [e.id, e.name])),
+    [],
+  )
   const [params, setParams] = useSearchParams()
   const view = params.get('view') === 'calendar' ? 'calendar' : 'list'
+  const [query, setQuery] = useState('')
+  const q = query.trim().toLowerCase()
+  const exerciseNames = (st: WorkoutStats) =>
+    st.exercises.map((e) => names?.get(e.we.exerciseId) ?? 'Exercise')
+  /** For a search by exercise: that exercise's best set in the workout. */
+  const matchFor = (st: WorkoutStats) => {
+    if (!q) return null
+    const hit = st.exercises.find((e) =>
+      (names?.get(e.we.exerciseId) ?? '').toLowerCase().includes(q),
+    )
+    if (!hit) return null
+    const best = bestSet(hit.sets.filter((x) => x.completed))
+    // Timed sets add the unit themselves ("24 kg · 40 m").
+    const fmt = (kg: number) =>
+      best?.reps == null ? formatWeight(kg, unit) : `${formatWeight(kg, unit)} ${unit}`
+    return `${names?.get(hit.we.exerciseId)} · best ${formatSetShort(best, fmt, unit)}`
+  }
+  const shown = stats?.filter(
+    (st) => !q || st.workout.name.toLowerCase().includes(q) || matchFor(st) !== null,
+  )
 
   return (
     <>
@@ -36,6 +66,27 @@ export default function HistoryPage() {
             ]}
           />
         )}
+        {stats && stats.length > 0 && view === 'list' && (
+          <div className="relative mb-4">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              type="search"
+              aria-label="Search workouts and exercises"
+              placeholder="Search, e.g. squat"
+              className="pl-9"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+        )}
+        {q && shown?.length === 0 && (
+          <p className="py-8 text-center text-sm text-muted-foreground">
+            No workouts with “{query.trim()}”.
+          </p>
+        )}
         {stats && stats.length > 0 && view === 'calendar' && <HistoryCalendar stats={stats} />}
         {stats && stats.length === 0 && (
           <EmptyState
@@ -49,9 +100,9 @@ export default function HistoryPage() {
             }
           />
         )}
-        {stats &&
+        {shown &&
           view === 'list' &&
-          groupByWeek(stats, (s) => s.workout.startedAt, new Date(), weekStartsOn).map((g) => (
+          groupByWeek(shown, (s) => s.workout.startedAt, new Date(), weekStartsOn).map((g) => (
             <section key={g.key} className="mb-5" aria-label={g.label}>
               <div className="mb-2 flex items-baseline justify-between px-1">
                 <h2 className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
@@ -82,6 +133,9 @@ export default function HistoryPage() {
                         <div className="text-sm text-muted-foreground">
                           {format(parseISO(s.workout.startedAt), 'EEE d MMM')} ·{' '}
                           {formatDurationShort(s.durationSec)} · {formatVolume(s.volume, unit)}
+                        </div>
+                        <div className="mt-0.5 truncate text-xs text-muted-foreground">
+                          {matchFor(s) ?? exerciseNames(s).join(' · ')}
                         </div>
                       </div>
                       <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />

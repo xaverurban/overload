@@ -1,7 +1,11 @@
 import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { format, parseISO } from 'date-fns'
-import { ChevronRight, LineChart, Trophy } from 'lucide-react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { ChevronRight, LineChart, Star, Trophy } from 'lucide-react'
+import { db } from '@/db/db'
+import { cn } from '@/lib/cn'
+import type { ExerciseTrend } from '@/lib/progress'
 import { PageHeader } from '@/components/shared/page-header'
 import { EmptyState } from '@/components/shared/empty-state'
 import { buttonVariants } from '@/components/ui/button'
@@ -20,6 +24,7 @@ import {
   pctChange,
   rangeStart,
   RANGES,
+  exerciseTrends,
   setsPerMuscleGroup,
   weeklyBuckets,
   weekToDateVolume,
@@ -34,6 +39,11 @@ export default function ProgressPage() {
   const settings = useSettings()
   const { unit, weekStartsOn, weeklyWorkoutGoal: goal } = settings
   const data = useProgressData()
+  const favourites = useLiveQuery(
+    async () =>
+      new Set((await db.exerciseNotes.toArray()).filter((n) => n.favourite).map((n) => n.id)),
+    [],
+  )
   const [params, setParams] = useSearchParams()
   const range = (RANGES as readonly string[]).includes(params.get('range') ?? '')
     ? (params.get('range') as Range)
@@ -60,6 +70,7 @@ export default function ProgressPage() {
       for (const e of new Set(w.exercises.map((x) => x.exerciseId)))
         counts.set(e, (counts.get(e) ?? 0) + 1)
     const topExercises = [...counts.entries()].sort((a, b) => b[1] - a[1])
+    const trends = exerciseTrends(scoped)
     return {
       thisWeek: workoutsThisWeek(starts, now, weekStartsOn),
       streak: weeklyStreak(starts, goal, now, weekStartsOn),
@@ -70,6 +81,7 @@ export default function ProgressPage() {
       muscles,
       prs,
       topExercises,
+      trends,
     }
   }, [data, range, unit, weekStartsOn, goal])
 
@@ -94,6 +106,11 @@ export default function ProgressPage() {
     )
 
   const vol = (v: number) => `${Math.round(v).toLocaleString('en-US')} ${unit}`
+  // Favourites first (starred in the guide), then by sessions.
+  const listed = [...view.topExercises].sort(
+    (a, b) => Number(favourites?.has(b[0]) ?? 0) - Number(favourites?.has(a[0]) ?? 0),
+  )
+  const untrained = view.muscles.filter((m) => m.totalSets === 0).map((m) => m.group)
 
   return (
     <>
@@ -133,6 +150,46 @@ export default function ProgressPage() {
             options={RANGES.map((r) => ({ value: r, label: r }))}
           />
         </div>
+
+        <ChartCard
+          title="Exercises"
+          subtitle={`Trend over ${range === 'All' ? 'all time' : `the last ${range}`}. Tap one for its history.`}
+        >
+          <ul className="-mx-2">
+            {listed.slice(0, 8).map(([id, n]) => (
+              <ExerciseRow
+                key={id}
+                id={id}
+                name={exerciseName(data.exercises.get(id))}
+                sessions={n}
+                pinned={favourites?.has(id) ?? false}
+                trend={view.trends.get(id)}
+              />
+            ))}
+          </ul>
+          {listed.length > 8 && (
+            <details className="-mx-2">
+              <summary className="cursor-pointer px-2 py-2 text-sm font-semibold text-accent-ink">
+                All {listed.length} exercises
+              </summary>
+              <ul>
+                {listed.slice(8).map(([id, n]) => (
+                  <ExerciseRow
+                    key={id}
+                    id={id}
+                    name={exerciseName(data.exercises.get(id))}
+                    sessions={n}
+                    pinned={false}
+                    trend={view.trends.get(id)}
+                  />
+                ))}
+              </ul>
+            </details>
+          )}
+          <p className="mt-2 px-0.5 text-xs text-muted-foreground">
+            Star an exercise in its guide to pin it here.
+          </p>
+        </ChartCard>
 
         <ChartCard
           title="Weekly volume"
@@ -182,48 +239,11 @@ export default function ProgressPage() {
             rows={view.muscles.map((m) => ({ label: m.group, value: m.setsPerWeek }))}
             format={(v) => String(v)}
           />
-        </ChartCard>
-
-        <ChartCard title="Exercises" subtitle="Tap one for its 1RM trend, bests and history">
-          <ul className="-mx-2">
-            {view.topExercises.slice(0, 8).map(([id, n]) => (
-              <li key={id}>
-                <Link
-                  to={`/progress/exercise/${id}`}
-                  className="flex min-h-12 items-center gap-2 rounded-md px-2 hover:bg-muted"
-                >
-                  <span className="min-w-0 flex-1 truncate font-medium">
-                    {exerciseName(data.exercises.get(id))}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    {n} session{n === 1 ? '' : 's'}
-                  </span>
-                  <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
-                </Link>
-              </li>
-            ))}
-          </ul>
-          {view.topExercises.length > 8 && (
-            <details className="-mx-2">
-              <summary className="cursor-pointer px-2 py-2 text-sm font-semibold text-accent-ink">
-                All {view.topExercises.length} exercises
-              </summary>
-              <ul>
-                {view.topExercises.slice(8).map(([id, n]) => (
-                  <li key={id}>
-                    <Link
-                      to={`/progress/exercise/${id}`}
-                      className="flex min-h-11 items-center gap-2 rounded-md px-2 hover:bg-muted"
-                    >
-                      <span className="min-w-0 flex-1 truncate">
-                        {exerciseName(data.exercises.get(id))}
-                      </span>
-                      <span className="text-xs text-muted-foreground">{n}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </details>
+          {untrained.length > 0 && untrained.length < view.muscles.length && (
+            <p className="mt-3 rounded-md bg-muted px-3 py-2 text-sm">
+              Not trained {range === 'All' ? 'yet' : `in the last ${range}`}:{' '}
+              <strong>{untrained.join(', ')}</strong>
+            </p>
           )}
         </ChartCard>
 
@@ -281,4 +301,76 @@ function chunkWeeks(days: { date: string; count: number; col: number }[]) {
     w.count += d.count
   }
   return out.reverse()
+}
+
+function ExerciseRow({
+  id,
+  name,
+  sessions,
+  pinned,
+  trend,
+}: {
+  id: string
+  name: string
+  sessions: number
+  pinned: boolean
+  trend: ExerciseTrend | undefined
+}) {
+  const pct = trend?.changePct ?? null
+  return (
+    <li>
+      <Link
+        to={`/progress/exercise/${id}`}
+        className="flex min-h-12 items-center gap-2 rounded-md px-2 hover:bg-muted"
+      >
+        {pinned && <Star className="size-3.5 shrink-0 fill-gold text-gold" aria-label="Pinned" />}
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-medium">{name}</span>
+          <span className="block text-xs text-muted-foreground">
+            {sessions} session{sessions === 1 ? '' : 's'}
+          </span>
+        </span>
+        {trend && trend.points.length >= 2 && <MiniTrend points={trend.points} />}
+        <span
+          className={cn(
+            'w-14 shrink-0 text-right text-xs font-semibold',
+            pct === null
+              ? 'text-muted-foreground'
+              : pct > 0.05
+                ? 'text-up'
+                : pct < -0.05
+                  ? 'text-down'
+                  : 'text-muted-foreground',
+          )}
+        >
+          {pct === null ? '—' : signedPct(pct)}
+        </span>
+        <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+      </Link>
+    </li>
+  )
+}
+
+/** A tiny line of the per-session best, no axes: the shape is the point. */
+function MiniTrend({ points }: { points: number[] }) {
+  const w = 56
+  const h = 20
+  const min = Math.min(...points)
+  const max = Math.max(...points)
+  const span = max - min || 1
+  const d = points
+    .map((p, i) => `${(i / (points.length - 1)) * w},${h - 2 - ((p - min) / span) * (h - 4)}`)
+    .join(' ')
+  return (
+    <svg width={w} height={h} className="shrink-0" aria-hidden>
+      <polyline
+        points={d}
+        fill="none"
+        stroke="var(--color-chart-1)"
+        strokeWidth={2}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
 }

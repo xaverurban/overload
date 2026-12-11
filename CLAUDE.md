@@ -76,6 +76,17 @@ Key modules:
   or assistance; volume uses the nearest weigh-in (`db/load-context.ts`). Assisted exercises
   only get rep PRs. Plate calculator (`lib/plates.ts`) and warm-up generator
   (`lib/warmups.ts`) read their setup from Settings, in the display unit.
+- Track types (`lib/track.ts`): an exercise's `trackType` (reps | time | distance | cardio)
+  picks the set inputs (`trackFields`); sets store `durationSec` / `distanceM` with `reps`
+  null, so volume, e1RM and progression skip them. PRs add `duration` and `distance`.
+- Weight steps: `lib/units.ts#exerciseStep` (dumbbells 2 kg / 5 lb, kettlebells 4 kg; the
+  user's own per-exercise step lives in `exerciseNotes.weightStep`, so it syncs).
+- Summary: `lib/template-diff.ts#templateUpdate` never drops exercises skipped today;
+  `compareWorkouts` compares set for set when fewer sets were done (`setForSet`).
+- Starter plans (`lib/starter-plans.ts`, original generic splits) and "Up next"
+  (`lib/up-next.ts`: least recently done template used in the last 3 weeks).
+- Import from Strong / Hevy CSV: `lib/workout-import.ts` (pure parser + name matching) and
+  `db/import-workouts.ts` (plan, then one transaction; duplicates by start time and name).
 - Onboarding (`/welcome`) shows once on a fresh install (`db/onboarding.ts`); e2e tests start
   as a returning user via `storageState` in `playwright.config.ts`.
 - First-load budget: Train is the only eagerly loaded route. Keep `motion` and Radix

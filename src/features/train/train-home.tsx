@@ -23,7 +23,6 @@ import { useSettings } from '@/app/providers/settings'
 import { db } from '@/db/db'
 import { deleteTemplate, duplicateTemplate } from '@/db/templates'
 import { needsOnboarding } from '@/db/onboarding'
-import { discardWorkout, startFromWorkout, startWorkout } from '@/db/workouts'
 import type { Exercise, Template } from '@/db/types'
 import { useActiveWorkout } from '@/hooks/use-active-workout'
 import { unlockAudio } from '@/hooks/feedback'
@@ -110,6 +109,8 @@ export default function TrainHome() {
       setPendingStart({ templateId, fromWorkoutId })
       return
     }
+    // Loaded on tap, so the workout code stays off the first screen.
+    const { startFromWorkout, startWorkout } = await import('@/db/workouts')
     if (fromWorkoutId) await startFromWorkout(fromWorkoutId)
     else await startWorkout({ templateId })
     navigate('/workout')
@@ -247,6 +248,7 @@ export default function TrainHome() {
         confirmLabel="Discard & start"
         destructive
         onConfirm={async () => {
+          const { discardWorkout, startFromWorkout, startWorkout } = await import('@/db/workouts')
           if (active) await discardWorkout(active.id)
           if (pendingStart?.fromWorkoutId) await startFromWorkout(pendingStart.fromWorkoutId)
           else await startWorkout({ templateId: pendingStart?.templateId })

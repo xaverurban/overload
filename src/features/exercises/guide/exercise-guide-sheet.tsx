@@ -34,7 +34,11 @@ export default function ExerciseGuideSheet({
   onOpenChange: (open: boolean) => void
 }) {
   const exercise = useLiveQuery(() => db.exercises.get(exerciseId), [exerciseId])
-  const note = useLiveQuery(() => db.exerciseNotes.get(exerciseId), [exerciseId])
+  // null = no note row; undefined = still loading.
+  const note = useLiveQuery(
+    async () => (await db.exerciseNotes.get(exerciseId)) ?? null,
+    [exerciseId],
+  )
   const [guide, setGuide] = useState<ExerciseGuide | null | undefined>(undefined)
   const [editing, setEditing] = useState(false)
 
@@ -90,7 +94,7 @@ export default function ExerciseGuideSheet({
         )
       }
     >
-      {exercise === undefined || guide === undefined ? null : !exercise ? (
+      {exercise === undefined || guide === undefined || note === undefined ? null : !exercise ? (
         <p className="px-5 py-10 text-center text-muted-foreground">This exercise was deleted.</p>
       ) : editing ? (
         <ExerciseForm
@@ -136,6 +140,8 @@ function GuideBody({
   onClose: () => void
 }) {
   const name = exerciseName(exercise)
+  // Decided once per opening, so the box doesn't jump while you type your first note.
+  const [noteFirst] = useState(note.length > 0)
   const steps = exercise.isCustom ? (exercise.steps ?? []) : (guide?.steps ?? [])
   const images = exercise.isCustom
     ? exercise.photo
@@ -151,15 +157,8 @@ function GuideBody({
         </div>
       )}
 
-      <NoteEditor key={exercise.id} exerciseId={exercise.id} initial={note} />
-
-      <Section title="Muscles worked">
-        <BodyMap
-          primaryMuscles={[exercise.primaryMuscle]}
-          secondaryMuscles={exercise.secondaryMuscles}
-          shoulderFocus={guide?.shoulderFocus}
-        />
-      </Section>
+      {/* Your own note leads once you've written one; otherwise the how-to comes first. */}
+      {noteFirst && <NoteEditor key={exercise.id} exerciseId={exercise.id} initial={note} />}
 
       <Section title="How to do it">
         {steps.length > 0 ? (
@@ -211,7 +210,21 @@ function GuideBody({
         )}
       </Section>
 
+      <Section title="Muscles worked">
+        <BodyMap
+          primaryMuscles={[exercise.primaryMuscle]}
+          secondaryMuscles={exercise.secondaryMuscles}
+          shoulderFocus={guide?.shoulderFocus}
+        />
+      </Section>
+
       <Stats exerciseId={exercise.id} onClose={onClose} />
+
+      {!noteFirst && (
+        <div className="border-t pt-5">
+          <NoteEditor key={exercise.id} exerciseId={exercise.id} initial={note} />
+        </div>
+      )}
 
       {!exercise.isCustom && (
         <p className="px-5 pt-2 text-xs text-muted-foreground">
