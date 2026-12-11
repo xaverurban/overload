@@ -16,6 +16,7 @@ import type { Exercise } from '@/db/types'
 import { equipmentLabel } from '@/lib/muscles'
 import { exerciseSeries, type ExerciseSessionPoint } from '@/lib/progress'
 import { bestRecentE1rm, repMaxTable } from '@/lib/rep-max'
+import { formatDistance, formatSeconds } from '@/lib/track'
 import { formatWeight, type Unit } from '@/lib/units'
 import { cn } from '@/lib/cn'
 import { BodyMap } from './body-map'
@@ -359,7 +360,12 @@ function Stats({ exerciseId, onClose }: { exerciseId: string; onClose: () => voi
       exerciseSessions(exerciseId),
       db.exercises.get(exerciseId),
     ])
-    return { sessions, series: exerciseSeries(sessions), loadType: ex?.loadType }
+    return {
+      sessions,
+      series: exerciseSeries(sessions),
+      loadType: ex?.loadType,
+      trackType: ex?.trackType,
+    }
   }, [exerciseId])
   if (!data) return null
   const { series, sessions } = data
@@ -380,15 +386,31 @@ function Stats({ exerciseId, onClose }: { exerciseId: string; onClose: () => voi
   )
   const best1rm = Math.max(0, ...series.map((p) => p.e1rm ?? 0))
   const last = series.at(-1)!
-  const tiles = [
-    {
-      label: 'Best set',
-      value: top.bestWeightKg ? `${w(top.bestWeightKg)} × ${top.bestReps}` : `${top.bestReps} reps`,
-    },
-    { label: 'Est. 1RM', value: best1rm ? w(best1rm) : '—' },
-    { label: 'Last done', value: format(parseISO(last.date), 'd MMM yyyy') },
-    { label: 'Sessions', value: String(series.length) },
-  ]
+  const timed = data.trackType && data.trackType !== 'reps'
+  const farthest = Math.max(0, ...series.map((p) => p.bestDistanceM))
+  const longest = Math.max(0, ...series.map((p) => p.bestDurationSec))
+  const tiles = timed
+    ? [
+        farthest > 0
+          ? {
+              label: 'Farthest',
+              value: formatDistance(farthest, unit, data.trackType === 'cardio'),
+            }
+          : { label: 'Longest', value: longest ? formatSeconds(longest) : '—' },
+        { label: 'Sessions', value: String(series.length) },
+        { label: 'Last done', value: format(parseISO(last.date), 'd MMM yyyy') },
+      ]
+    : [
+        {
+          label: 'Best set',
+          value: top.bestWeightKg
+            ? `${w(top.bestWeightKg)} × ${top.bestReps}`
+            : `${top.bestReps} reps`,
+        },
+        { label: 'Est. 1RM', value: best1rm ? w(best1rm) : '—' },
+        { label: 'Last done', value: format(parseISO(last.date), 'd MMM yyyy') },
+        { label: 'Sessions', value: String(series.length) },
+      ]
   return (
     <Section title="Your stats">
       <dl className="grid grid-cols-2 gap-2">
@@ -399,8 +421,8 @@ function Stats({ exerciseId, onClose }: { exerciseId: string; onClose: () => voi
           </div>
         ))}
       </dl>
-      <Sparkline points={series} unit={unit} />
-      {(!data.loadType || data.loadType === 'weighted') && (
+      {!timed && <Sparkline points={series} unit={unit} />}
+      {!timed && (!data.loadType || data.loadType === 'weighted') && (
         <RepMaxes sessions={sessions} unit={unit} />
       )}
       <Link

@@ -6,8 +6,9 @@ import type { Exercise } from './types'
  * Bump when src/data/exercises.json changes. New entries are added on next launch; for
  * existing rows only fields the user can't edit and that are still unset are filled in.
  * v2: `loadType` for bodyweight and assisted exercises.
+ * v3: `trackType` for timed and distance exercises (plank, farmer's walk).
  */
-export const SEED_VERSION = 2
+export const SEED_VERSION = 3
 
 interface SeedExercise {
   id: string
@@ -16,6 +17,7 @@ interface SeedExercise {
   secondaryMuscles: string[]
   equipment: string
   loadType?: Exercise['loadType']
+  trackType?: Exercise['trackType']
 }
 
 /**
@@ -34,11 +36,15 @@ export async function ensureSeed(): Promise<void> {
       .filter((s) => !existing.has(s.id))
       .map((s) => ({ ...s, isCustom: false, notes: '', createdAt: now, updatedAt: now }))
     await db.exercises.bulkAdd(rows)
-    // Backfill load types on built-in rows that predate them.
+    // Backfill load and track types on built-in rows that predate them.
     for (const s of seed) {
-      if (!s.loadType || !existing.has(s.id)) continue
+      if ((!s.loadType && !s.trackType) || !existing.has(s.id)) continue
       const row = await db.exercises.get(s.id)
-      if (row && !row.loadType) await db.exercises.update(s.id, { loadType: s.loadType })
+      if (!row) continue
+      const patch: Partial<Exercise> = {}
+      if (s.loadType && !row.loadType) patch.loadType = s.loadType
+      if (s.trackType && !row.trackType) patch.trackType = s.trackType
+      if (Object.keys(patch).length) await db.exercises.update(s.id, patch)
     }
     await setMeta('seedVersion', SEED_VERSION)
   })

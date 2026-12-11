@@ -93,3 +93,12 @@ describe('pickComparisonWorkout', () => {
     expect(pickComparisonWorkout({ exerciseIds: ['q'] }, cands)).toBeNull()
   })
 })
+
+describe('compareSet for timed sets', () => {
+  it('compares time and distance', () => {
+    const t = (durationSec: number) => ({ weightKg: null, reps: null, durationSec })
+    expect(compareSet(t(50), t(45), 'kg')?.label).toBe('+5 s')
+    const d = (distanceM: number) => ({ weightKg: 24, reps: null, distanceM })
+    expect(compareSet(d(40), d(30), 'kg')?.label).toBe('+10 m')
+  })
+})

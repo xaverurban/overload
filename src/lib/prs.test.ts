@@ -87,3 +87,38 @@ describe('livePR', () => {
     expect(livePR(set(100, 5, 'warmup'), history, [])).toBeNull()
   })
 })
+
+describe('timed and distance PRs', () => {
+  const held = (sec: number): PRSet => ({
+    id: `t${n++}`,
+    type: 'working',
+    weightKg: null,
+    reps: null,
+    durationSec: sec,
+  })
+  const carried = (m: number): PRSet => ({
+    id: `d${n++}`,
+    type: 'working',
+    weightKg: 24,
+    reps: null,
+    distanceM: m,
+  })
+
+  it('awards the longest hold and the farthest carry, not on the first session', () => {
+    const events = detectPRs([
+      session(1, [held(45), held(40)]),
+      session(2, [held(50)]),
+      session(3, [held(50)]),
+    ])
+    expect(events.map((e) => [e.type, e.value])).toEqual([['duration', 50]])
+    const carries = detectPRs([session(1, [carried(30)]), session(2, [carried(40)])])
+    expect(carries.map((e) => [e.type, e.value])).toEqual([['distance', 40]])
+  })
+
+  it('flags a live time PR', () => {
+    const b = bestsFromSessions([{ sets: [held(45)] }])
+    expect(livePR(held(50), b, [])).toBe('duration')
+    expect(livePR(held(45), b, [])).toBeNull()
+    expect(livePR(held(55), b, [held(60)])).toBeNull()
+  })
+})

@@ -1,3 +1,4 @@
+import { formatSetShort } from '@/lib/sets'
 import { format, parseISO } from 'date-fns'
 import type { WorkoutStats } from '@/db/history'
 import type { Exercise, PersonalRecord } from '@/db/types'
@@ -86,11 +87,14 @@ export async function drawShareCard(
   const maxRows = prs.length ? 6 : 9
   for (const e of list.slice(0, maxRows)) {
     const top = bestSet(e.sets.filter((s) => s.completed))
-    const right = top?.weightKg
-      ? `${formatWeight(top.weightKg, unit, 1)} ${unit} × ${top.reps ?? 0}`
-      : top?.reps
-        ? `${top.reps} reps`
-        : ''
+    const right =
+      top && top.reps == null
+        ? formatSetShort(top, (kg) => formatWeight(kg, unit, 1), unit).replace('—', '')
+        : top?.weightKg
+          ? `${formatWeight(top.weightKg, unit, 1)} ${unit} × ${top.reps ?? 0}`
+          : top?.reps
+            ? `${top.reps} reps`
+            : ''
     ctx.font = `600 38px ${FONT}`
     ctx.fillStyle = C.text
     const rw = ctx.measureText(right).width

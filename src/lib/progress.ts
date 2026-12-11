@@ -154,6 +154,9 @@ export interface ExerciseSessionPoint {
   e1rm: number | null
   bestWeightKg: number
   bestReps: number
+  /** Timed and distance exercises: the session's longest time and farthest distance. */
+  bestDurationSec: number
+  bestDistanceM: number
   volume: number
   sets: number
 }
@@ -173,6 +176,8 @@ export function exerciseSeries(
         e1rm: bestE1rm(work),
         bestWeightKg: top?.weightKg ?? 0,
         bestReps: top?.reps ?? 0,
+        bestDurationSec: Math.max(0, ...work.map((x) => x.durationSec ?? 0)),
+        bestDistanceM: Math.max(0, ...work.map((x) => x.distanceM ?? 0)),
         volume: work.reduce((sum, x) => sum + setVolume(x), 0),
         sets: work.length,
       }

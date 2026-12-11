@@ -47,7 +47,8 @@ import type { WorkoutSet } from '@/db/types'
 import { useSettings } from '@/app/providers/settings'
 import { formatDuration } from '@/lib/dates'
 import { formatSetShort, matchPrevious, setLabels } from '@/lib/sets'
-import { isWorkingSet } from '@/lib/calc'
+import { hasWeight, targetLabel, trackFields } from '@/lib/track'
+import { bestSet } from '@/lib/calc'
 import { resolveRestSec } from '@/lib/rest'
 import { muscleLabel } from '@/lib/muscles'
 import { formatWeight, kgToUnit, STEP_CHOICES, unitToKg } from '@/lib/units'
@@ -104,6 +105,10 @@ export function ExerciseCard({
         ? String(we.repRangeMin)
         : `${we.repRangeMin}–${we.repRangeMax}`
       : undefined
+  const track = exercise?.trackType ?? 'reps'
+  const showRir = settings.showRir && track === 'reps'
+  const columns = trackFields(track, settings.unit)
+  const target = targetLabel(track, we.repRangeMin, we.repRangeMax)
   const done = sets.filter((s) => s.completed).length
   const allDone = sets.length > 0 && done === sets.length
   // Finished exercises fold to one line so the screen shows what's left; tap to reopen.
@@ -143,7 +148,7 @@ export function ExerciseCard({
   )
 
   if (allDone && !expanded) {
-    const best = bestSet(sets)
+    const best = bestSet(sets.filter((s) => s.completed))
     return (
       <section
         className="rounded-lg border bg-card"
@@ -163,7 +168,8 @@ export function ExerciseCard({
             <span className="block truncate font-bold">{name}</span>
             <span className="block text-xs text-muted-foreground">
               {sets.length} set{sets.length === 1 ? '' : 's'}
-              {best && ` · best ${formatSetShort(best, (kg) => formatWeight(kg, settings.unit))}`}
+              {best &&
+                ` · best ${formatSetShort(best, (kg) => formatWeight(kg, settings.unit), settings.unit)}`}
             </span>
           </span>
           <ChevronDown className="size-5 shrink-0 text-muted-foreground" aria-hidden />
@@ -192,8 +198,7 @@ export function ExerciseCard({
           )}
           <p className="text-xs text-muted-foreground">
             {exercise ? muscleLabel(exercise.primaryMuscle) : ''}
-            {repPlaceholder && ` · ${repPlaceholder} reps`} · Rest {formatDuration(rest)} · {done}/
-            {sets.length} done
+            {target && ` · ${target}`} · Rest {formatDuration(rest)} · {done}/{sets.length} done
           </p>
         </div>
         {exercise && (
@@ -224,14 +229,16 @@ export function ExerciseCard({
             >
               <Timer /> Rest time
             </DropdownMenuItem>
-            {exercise && exercise.loadType !== 'bodyweight' && (
+            {exercise && exercise.loadType !== 'bodyweight' && hasWeight(track) && (
               <DropdownMenuItem onSelect={() => setStepOpen(true)}>
                 <Scale /> Weight step · {weightStep} {settings.unit}
               </DropdownMenuItem>
             )}
-            <DropdownMenuItem onSelect={() => void generateWarmups()}>
-              <Flame /> Generate warm-ups
-            </DropdownMenuItem>
+            {track === 'reps' && (
+              <DropdownMenuItem onSelect={() => void generateWarmups()}>
+                <Flame /> Generate warm-ups
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onSelect={() => void addSet(we.id, 'warmup')}>
               <Plus /> Add one warm-up set
             </DropdownMenuItem>
@@ -300,14 +307,22 @@ export function ExerciseCard({
 
       <div className="px-2 pt-2 pb-2">
         <div
-          className={`${SET_GRID(settings.showRir)} px-1 pb-1 text-[11px] font-bold tracking-wide text-muted-foreground uppercase`}
+          className={`${SET_GRID(showRir)} px-1 pb-1 text-[11px] font-bold tracking-wide text-muted-foreground uppercase`}
           aria-hidden
         >
           <span className="text-center">Set</span>
           <span className="px-1">Previous</span>
-          <span className="text-center">{loadColumnLabel(exercise?.loadType, settings.unit)}</span>
-          <span className="text-center">Reps</span>
-          {settings.showRir && <span className="text-center">RIR</span>}
+          {hasWeight(track) && (
+            <span className="text-center">
+              {loadColumnLabel(exercise?.loadType, settings.unit)}
+            </span>
+          )}
+          {columns.map((c) => (
+            <span key={c.key} className="text-center">
+              {c.header}
+            </span>
+          ))}
+          {showRir && <span className="text-center">RIR</span>}
           <span className="text-center">✓</span>
         </div>
         <div className="space-y-1">
@@ -319,7 +334,8 @@ export function ExerciseCard({
               previous={prevMatched[i] ?? null}
               unit={settings.unit}
               weightStep={weightStep}
-              showRir={settings.showRir}
+              showRir={showRir}
+              track={track}
               repPlaceholder={repPlaceholder}
               exerciseName={name}
               equipment={exercise?.equipment}
@@ -391,16 +407,4 @@ export function ExerciseCard({
       </Dialog>
     </section>
   )
-}
-
-/** Heaviest working set (most reps on ties), for the folded summary. */
-function bestSet(sets: WorkoutSet[]): WorkoutSet | null {
-  let best: WorkoutSet | null = null
-  for (const s of sets) {
-    if (!s.completed || !isWorkingSet(s)) continue
-    const w = s.weightKg ?? 0
-    const bw = best?.weightKg ?? 0
-    if (!best || w > bw || (w === bw && (s.reps ?? 0) > (best.reps ?? 0))) best = s
-  }
-  return best
 }

@@ -104,8 +104,12 @@ const BODYWEIGHT_LOAD = new Set([
   'nordic-hamstring-curl',
   'glute-ham-raise',
   'back-extension',
+  'plank',
+  'side-plank',
 ])
 const ASSISTED_LOAD = new Set(['assisted-pull-up-band'])
+// Logged by time or distance instead of reps.
+const TRACK = { plank: 'time', 'side-plank': 'time', 'farmers-walk': 'distance' }
 
 const seen = new Set()
 const out = CURATED.map(([name, display]) => {
@@ -123,6 +127,7 @@ const out = CURATED.map(([name, display]) => {
     equipment,
     ...(BODYWEIGHT_LOAD.has(slug(display)) ? { loadType: 'bodyweight' } : {}),
     ...(ASSISTED_LOAD.has(slug(display)) ? { loadType: 'assisted' } : {}),
+    ...(TRACK[slug(display)] ? { trackType: TRACK[slug(display)] } : {}),
   }
 }).sort((a, b) => a.name.localeCompare(b.name))
 

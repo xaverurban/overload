@@ -139,7 +139,9 @@ function ActiveWorkout({ workoutId }: { workoutId: string }) {
   const nextLabel = (i: WorkoutItem, s: WorkoutSet) => {
     const label = setLabels(i.sets)[i.sets.indexOf(s)] ?? ''
     const values =
-      s.reps !== null ? ` · ${formatSetShort(s, (kg) => formatWeight(kg, settings.unit))}` : ''
+      s.reps !== null || s.durationSec != null || s.distanceM != null
+        ? ` · ${formatSetShort(s, (kg) => formatWeight(kg, settings.unit), settings.unit)}`
+        : ''
     return `${exerciseName(i.exercise)} · ${s.type === 'warmup' ? 'warm-up' : `set ${label}`}${values}`
   }
   const upNext = restTimer

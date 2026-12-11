@@ -16,6 +16,8 @@ import { db } from '@/db/db'
 import { exerciseSessions } from '@/db/prs'
 import { exerciseName } from '@/db/exercises'
 import { formatPRValue } from '@/lib/format'
+import { cn } from '@/lib/cn'
+import { formatSeconds } from '@/lib/track'
 import { MAJOR_PR_TYPES, prLabel } from '@/lib/prs'
 import { exerciseSeries } from '@/lib/progress'
 import { formatSetShort, setLabels } from '@/lib/sets'
@@ -99,6 +101,20 @@ export default function ExerciseProgressPage() {
     volume: { name: 'volume', fmt: (v) => `${v.toLocaleString('en-US')} ${unit}` },
   }
 
+  // Timed and distance exercises chart their own measure instead of weight.
+  const track = data.exercise?.trackType ?? 'reps'
+  const byDistance = track === 'distance' || track === 'cardio'
+  const distUnit = track === 'cardio' ? (unit === 'kg' ? 'km' : 'mi') : unit === 'kg' ? 'm' : 'yd'
+  const perMetre = { m: 1, yd: 0.9144, km: 1000, mi: 1609.344 }[distUnit]
+  const timedPoints = series.map((p) => ({
+    date: p.date,
+    value: byDistance
+      ? Math.round((p.bestDistanceM / perMetre) * 100) / 100
+      : Math.round(p.bestDurationSec),
+  }))
+  const timedFmt = (v: number) => (byDistance ? `${v} ${distUnit}` : formatSeconds(v))
+  const timedBest = Math.max(0, ...timedPoints.map((p) => p.value))
+
   const maxE1rm = Math.max(0, ...series.map((p) => p.e1rm ?? 0))
   const maxWeight = Math.max(0, ...series.map((p) => p.bestWeightKg))
   const prEvents = [...data.prs].sort((a, b) => b.achievedAt.localeCompare(a.achievedAt))
@@ -107,66 +123,104 @@ export default function ExerciseProgressPage() {
     <>
       {header}
       <div className="space-y-3 px-4 pb-10">
-        <div className="grid grid-cols-3 gap-2">
+        {track !== 'reps' && (
+          <>
+            <div className="grid grid-cols-2 gap-2">
+              <StatCard
+                label={byDistance ? 'Farthest' : 'Longest'}
+                value={timedBest ? timedFmt(timedBest) : '—'}
+              />
+              <StatCard label="Sessions" value={series.length} />
+            </div>
+            <ChartCard
+              title={byDistance ? 'Farthest each session' : 'Longest each session'}
+              subtitle="Best working set"
+              table={{
+                columns: ['Date', byDistance ? `Distance (${distUnit})` : 'Time'],
+                rows: [...timedPoints]
+                  .reverse()
+                  .map((p) => [format(parseISO(p.date), 'd MMM yyyy'), timedFmt(p.value)]),
+              }}
+            >
+              {timedPoints.length < 2 ? (
+                <p className="py-8 text-center text-sm text-muted-foreground">
+                  One session so far. The trend appears after the next one.
+                </p>
+              ) : (
+                <TrendLine
+                  data={timedPoints}
+                  xKey="date"
+                  yKey="value"
+                  seriesName={byDistance ? 'distance' : 'time'}
+                  format={timedFmt}
+                  xFormat={(v) => format(parseISO(String(v)), 'd MMM')}
+                />
+              )}
+            </ChartCard>
+          </>
+        )}
+        <div className={cn('grid grid-cols-3 gap-2', track !== 'reps' && 'hidden')}>
           <StatCard label={`Best e1RM (${unit})`} value={maxE1rm ? w(maxE1rm) : '—'} />
           <StatCard label={`Heaviest (${unit})`} value={maxWeight ? w(maxWeight) : '—'} />
           <StatCard label="Sessions" value={series.length} />
         </div>
 
-        <ChartCard
-          title={
-            activeMetric === 'e1rm'
-              ? 'Estimated 1RM'
-              : activeMetric === 'best'
-                ? 'Top set'
-                : 'Volume per session'
-          }
-          subtitle={
-            activeMetric === 'e1rm'
-              ? 'Epley, from sets of 12 reps or fewer'
-              : activeMetric === 'best'
-                ? 'Heaviest working set each session'
-                : `Working sets, ${unit} × reps`
-          }
-          table={{
-            columns: ['Date', `e1RM (${unit})`, 'Top set', `Volume (${unit})`],
-            rows: [...points]
-              .reverse()
-              .map((p) => [
-                format(parseISO(p.date), 'd MMM yyyy'),
-                p.e1rm ?? '—',
-                `${p.best} × ${p.bestReps}`,
-                p.volume.toLocaleString('en-US'),
-              ]),
-          }}
-        >
-          <Segmented<Metric>
-            aria-label="Metric"
-            size="sm"
-            className="mb-3"
-            value={activeMetric}
-            onValueChange={setMetric}
-            options={[
-              ...(hasE1rm ? [{ value: 'e1rm' as const, label: 'e1RM' }] : []),
-              { value: 'best', label: 'Top set' },
-              { value: 'volume', label: 'Volume' },
-            ]}
-          />
-          {points.length < 2 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">
-              One session so far. The trend appears after the next one.
-            </p>
-          ) : (
-            <TrendLine
-              data={points}
-              xKey="date"
-              yKey={activeMetric}
-              seriesName={metricMeta[activeMetric].name}
-              format={metricMeta[activeMetric].fmt}
-              xFormat={(v) => format(parseISO(String(v)), 'd MMM')}
+        {track === 'reps' && (
+          <ChartCard
+            title={
+              activeMetric === 'e1rm'
+                ? 'Estimated 1RM'
+                : activeMetric === 'best'
+                  ? 'Top set'
+                  : 'Volume per session'
+            }
+            subtitle={
+              activeMetric === 'e1rm'
+                ? 'Epley, from sets of 12 reps or fewer'
+                : activeMetric === 'best'
+                  ? 'Heaviest working set each session'
+                  : `Working sets, ${unit} × reps`
+            }
+            table={{
+              columns: ['Date', `e1RM (${unit})`, 'Top set', `Volume (${unit})`],
+              rows: [...points]
+                .reverse()
+                .map((p) => [
+                  format(parseISO(p.date), 'd MMM yyyy'),
+                  p.e1rm ?? '—',
+                  `${p.best} × ${p.bestReps}`,
+                  p.volume.toLocaleString('en-US'),
+                ]),
+            }}
+          >
+            <Segmented<Metric>
+              aria-label="Metric"
+              size="sm"
+              className="mb-3"
+              value={activeMetric}
+              onValueChange={setMetric}
+              options={[
+                ...(hasE1rm ? [{ value: 'e1rm' as const, label: 'e1RM' }] : []),
+                { value: 'best', label: 'Top set' },
+                { value: 'volume', label: 'Volume' },
+              ]}
             />
-          )}
-        </ChartCard>
+            {points.length < 2 ? (
+              <p className="py-8 text-center text-sm text-muted-foreground">
+                One session so far. The trend appears after the next one.
+              </p>
+            ) : (
+              <TrendLine
+                data={points}
+                xKey="date"
+                yKey={activeMetric}
+                seriesName={metricMeta[activeMetric].name}
+                format={metricMeta[activeMetric].fmt}
+                xFormat={(v) => format(parseISO(String(v)), 'd MMM')}
+              />
+            )}
+          </ChartCard>
+        )}
 
         <ChartCard title="Personal records">
           {prEvents.length === 0 ? (
@@ -217,7 +271,7 @@ export default function ExerciseProgressPage() {
                     {s.sets
                       .map(
                         (x, i) =>
-                          `${labels[i] === 'W' ? 'W ' : ''}${formatSetShort(x, (kg) => formatWeight(kg, unit))}`,
+                          `${labels[i] === 'W' ? 'W ' : ''}${formatSetShort(x, (kg) => formatWeight(kg, unit), unit)}`,
                       )
                       .join(' · ')}
                   </p>

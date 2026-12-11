@@ -1,12 +1,31 @@
 import type { SetType } from '@/db/types'
+import { formatDistance, formatSeconds, type TrackType } from './track'
+import type { Unit } from './units'
 
 /** Minimal shape the pure helpers need, so they work on DB rows and plain test objects. */
 export interface SetLike {
   type: SetType
   weightKg: number | null
   reps: number | null
+  durationSec?: number | null
+  distanceM?: number | null
   completed?: boolean
 }
+
+/** The values a set carries over to the next session. */
+export interface SetValues {
+  weightKg: number | null
+  reps: number | null
+  durationSec?: number | null
+  distanceM?: number | null
+}
+
+const valuesOf = (s: SetLike): SetValues => ({
+  weightKg: s.weightKg,
+  reps: s.reps,
+  ...(s.durationSec != null ? { durationSec: s.durationSec } : {}),
+  ...(s.distanceM != null ? { distanceM: s.distanceM } : {}),
+})
 
 export const SET_TYPE_LABEL: Record<SetType, string> = {
   warmup: 'Warm-up',
@@ -63,28 +82,47 @@ export function prefillFor(
   laneIndex: number,
   previous: SetLike[],
   current: SetLike[],
-): { weightKg: number | null; reps: number | null; fromPrevious: boolean } {
+): SetValues & { fromPrevious: boolean } {
   const lane = previous.filter((s) =>
     type === 'warmup' ? s.type === 'warmup' : s.type !== 'warmup',
   )
   const prev = lane[laneIndex]
-  if (prev) return { weightKg: prev.weightKg, reps: prev.reps, fromPrevious: true }
+  if (prev) return { ...valuesOf(prev), fromPrevious: true }
   const above = [...current].reverse().find((s) => (type === 'warmup') === (s.type === 'warmup'))
-  if (above) return { weightKg: above.weightKg, reps: above.reps, fromPrevious: false }
+  if (above) return { ...valuesOf(above), fromPrevious: false }
   return { weightKg: null, reps: null, fromPrevious: false }
 }
 
-/** A set can be ticked once it has reps; weight may be empty (bodyweight) and counts as 0. */
-export function canComplete(s: Pick<SetLike, 'reps'>): boolean {
-  return s.reps !== null && s.reps > 0
+/**
+ * A set can be ticked once it has its main value: reps, a time, or a distance (cardio needs
+ * one of distance and time). Weight may be empty (bodyweight) and counts as 0.
+ */
+export function canComplete(
+  s: Pick<SetLike, 'reps' | 'durationSec' | 'distanceM'>,
+  track: TrackType = 'reps',
+): boolean {
+  const pos = (v: number | null | undefined) => v != null && v > 0
+  if (track === 'time') return pos(s.durationSec)
+  if (track === 'distance') return pos(s.distanceM)
+  if (track === 'cardio') return pos(s.distanceM) || pos(s.durationSec)
+  return pos(s.reps)
 }
 
 /** "60 × 10", "BW × 12", or "—". */
 export function formatSetShort(
-  s: Pick<SetLike, 'weightKg' | 'reps'> | null,
+  s: Pick<SetLike, 'weightKg' | 'reps' | 'durationSec' | 'distanceM'> | null,
   formatWeight: (kg: number) => string,
+  unit: Unit = 'kg',
 ): string {
-  if (!s || s.reps === null) return '—'
+  if (!s) return '—'
+  if (s.reps === null || s.reps === undefined) {
+    // Timed, distance and cardio sets: "40 s", "24 kg · 30 m", "5 km · 25:00".
+    const parts: string[] = []
+    if (s.weightKg) parts.push(`${formatWeight(s.weightKg)} ${unit}`)
+    if (s.distanceM) parts.push(formatDistance(s.distanceM, unit, s.durationSec != null))
+    if (s.durationSec) parts.push(formatSeconds(s.durationSec))
+    return parts.length > (s.weightKg ? 1 : 0) ? parts.join(' · ') : '—'
+  }
   const w = s.weightKg === null || s.weightKg === 0 ? 'BW' : formatWeight(s.weightKg)
   return `${w} × ${s.reps}`
 }

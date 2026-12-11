@@ -11,6 +11,7 @@ export interface NewExerciseInput {
   steps?: string[]
   photo?: string
   loadType?: Exercise['loadType']
+  trackType?: Exercise['trackType']
 }
 
 export async function createCustomExercise(input: NewExerciseInput): Promise<Exercise> {
@@ -26,6 +27,7 @@ export async function createCustomExercise(input: NewExerciseInput): Promise<Exe
     ...(input.steps?.length ? { steps: input.steps } : {}),
     ...(input.photo ? { photo: input.photo } : {}),
     ...(input.loadType && input.loadType !== 'weighted' ? { loadType: input.loadType } : {}),
+    ...(input.trackType && input.trackType !== 'reps' ? { trackType: input.trackType } : {}),
     notes: '',
     createdAt: now,
     updatedAt: now,
@@ -48,6 +50,7 @@ export async function updateExercise(
       | 'steps'
       | 'photo'
       | 'loadType'
+      | 'trackType'
     >
   >,
 ): Promise<void> {

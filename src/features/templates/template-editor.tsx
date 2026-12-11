@@ -248,9 +248,12 @@ function TemplateRow({
   const { openGuide } = useGuide()
   const controls = useDragControls()
   const rest = item.restSec ?? exercise?.defaultRestSec ?? defaultRest
+  const track = exercise?.trackType ?? 'reps'
+  // Time exercises take a target in seconds; distance and cardio have no target.
+  const targetUnit = track === 'time' ? 'seconds' : 'reps'
   const repInput = (field: 'repRangeMin' | 'repRangeMax', label: string) => (
     <Input
-      aria-label={`${label} reps for ${exerciseName(exercise)}`}
+      aria-label={`${label} ${targetUnit} for ${exerciseName(exercise)}`}
       inputMode="numeric"
       className="h-10 w-12 px-1 text-center"
       value={item[field] ?? ''}
@@ -305,12 +308,18 @@ function TemplateRow({
           onChange={(targetSets) => onChange({ targetSets })}
           className="justify-self-end"
         />
-        <span className="text-muted-foreground">Rep range</span>
-        <div className="flex items-center gap-1.5 justify-self-end">
-          {repInput('repRangeMin', 'Minimum')}
-          <span className="text-muted-foreground">–</span>
-          {repInput('repRangeMax', 'Maximum')}
-        </div>
+        {(track === 'reps' || track === 'time') && (
+          <>
+            <span className="text-muted-foreground">
+              {track === 'time' ? 'Time (seconds)' : 'Rep range'}
+            </span>
+            <div className="flex items-center gap-1.5 justify-self-end">
+              {repInput('repRangeMin', 'Minimum')}
+              <span className="text-muted-foreground">–</span>
+              {repInput('repRangeMax', 'Maximum')}
+            </div>
+          </>
+        )}
         <span className="text-muted-foreground">Rest</span>
         <NumberStepper
           label="rest"

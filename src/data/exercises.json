@@ -500,7 +500,8 @@
       "quadriceps",
       "traps"
     ],
-    "equipment": "dumbbell"
+    "equipment": "dumbbell",
+    "trackType": "distance"
   },
   {
     "id": "seed-front-raise-cable",
@@ -940,7 +941,9 @@
     "name": "Plank",
     "primaryMuscle": "abdominals",
     "secondaryMuscles": [],
-    "equipment": "bodyweight"
+    "equipment": "bodyweight",
+    "loadType": "bodyweight",
+    "trackType": "time"
   },
   {
     "id": "seed-power-clean-barbell",
@@ -1267,7 +1270,9 @@
     "secondaryMuscles": [
       "shoulders"
     ],
-    "equipment": "bodyweight"
+    "equipment": "bodyweight",
+    "loadType": "bodyweight",
+    "trackType": "time"
   },
   {
     "id": "seed-single-arm-cable-row",

@@ -9,6 +9,7 @@ import type { Exercise } from '@/db/types'
 import { compressPhoto } from '@/hooks/photo'
 import { EQUIPMENT, equipmentLabel, MUSCLES, muscleLabel } from '@/lib/muscles'
 import { cn } from '@/lib/cn'
+import { TRACK_TYPES, type TrackType } from '@/lib/track'
 import type { LoadType } from '@/lib/load'
 
 const selectClass =
@@ -35,6 +36,7 @@ export function ExerciseForm({
   const [secondary, setSecondary] = useState<string[]>(existing?.secondaryMuscles ?? [])
   const [equipment, setEquipment] = useState<string>(existing?.equipment ?? 'barbell')
   const [loadType, setLoadType] = useState<LoadType>(existing?.loadType ?? 'weighted')
+  const [track, setTrack] = useState<TrackType>(existing?.trackType ?? 'reps')
   const [stepsText, setStepsText] = useState((existing?.steps ?? []).join('\n'))
   const [photo, setPhoto] = useState<string | undefined>(existing?.photo)
   const [busy, setBusy] = useState(false)
@@ -61,6 +63,7 @@ export function ExerciseForm({
           steps,
           photo,
           loadType,
+          trackType: track,
         }
         if (existing) {
           await updateExercise(existing.id, fields)
@@ -115,6 +118,21 @@ export function ExerciseForm({
           </div>
         </div>
         <div className="space-y-1.5">
+          <Label htmlFor="ex-track">Each set records</Label>
+          <select
+            id="ex-track"
+            className={selectClass}
+            value={track}
+            onChange={(e) => setTrack(e.target.value as TrackType)}
+          >
+            {TRACK_TYPES.map((t) => (
+              <option key={t.value} value={t.value}>
+                {t.label} ({t.hint.toLowerCase()})
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className={cn('space-y-1.5', track === 'cardio' && 'hidden')}>
           <Label htmlFor="ex-load">The weight you enter is</Label>
           <select
             id="ex-load"

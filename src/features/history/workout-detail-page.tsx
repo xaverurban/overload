@@ -38,6 +38,7 @@ import { formatDurationShort } from '@/lib/dates'
 import { formatPRValue, formatVolume } from '@/lib/format'
 import { prLabel } from '@/lib/prs'
 import { SET_TYPE_LABEL, setLabels, formatSetShort } from '@/lib/sets'
+import { hasWeight, trackFields, type TrackType } from '@/lib/track'
 import { e1rm } from '@/lib/calc'
 import { formatWeight, kgToUnit, unitToKg } from '@/lib/units'
 import { nowIso } from '@/lib/ids'
@@ -172,7 +173,13 @@ function Detail({ stats, exMap }: { stats: WorkoutStats; exMap: Map<string, Exer
               {editing ? (
                 <div className="mt-2 space-y-1.5">
                   {sets.map((s, i) => (
-                    <EditSetRow key={s.id} set={s} label={labels[i]!} name={exerciseName(ex)} />
+                    <EditSetRow
+                      key={s.id}
+                      set={s}
+                      label={labels[i]!}
+                      name={exerciseName(ex)}
+                      track={ex?.trackType}
+                    />
                   ))}
                   <Button
                     variant="ghost"
@@ -197,7 +204,14 @@ function Detail({ stats, exMap }: { stats: WorkoutStats; exMap: Map<string, Exer
                           {labels[i]}
                         </span>
                         <span className="font-semibold">
-                          {formatSetShort(s, (kg) => `${formatWeight(kg, unit)} ${unit}`)}
+                          {formatSetShort(
+                            s,
+                            (kg) =>
+                              s.reps == null
+                                ? formatWeight(kg, unit)
+                                : `${formatWeight(kg, unit)} ${unit}`,
+                            unit,
+                          )}
                         </span>
                         {s.rir != null && (
                           <span className="text-xs text-muted-foreground">RIR {s.rir}</span>
@@ -332,8 +346,19 @@ function WorkoutMetaEditor({ workout }: { workout: Workout }) {
   )
 }
 
-function EditSetRow({ set, label, name }: { set: WorkoutSet; label: string; name: string }) {
+function EditSetRow({
+  set,
+  label,
+  name,
+  track,
+}: {
+  set: WorkoutSet
+  label: string
+  name: string
+  track?: TrackType
+}) {
   const { unit } = useSettings()
+  const fields = trackFields(track, unit)
   return (
     <div className="grid grid-cols-[2.25rem_1fr_1fr_2.75rem] items-center gap-2">
       <DropdownMenu>
@@ -365,30 +390,40 @@ function EditSetRow({ set, label, name }: { set: WorkoutSet; label: string; name
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <div className="flex items-center gap-1.5">
-        <NumberField
-          field="kg"
-          decimal
-          value={set.weightKg === null ? null : kgToUnit(set.weightKg, unit)}
-          display={(v) => String(Math.round(v * 100) / 100)}
-          placeholder={unit}
-          label={`Weight in ${unit}, set ${label}, ${name}`}
-          onCommit={(v) =>
-            void updateSet(set.id, { weightKg: v === null ? null : unitToKg(v, unit) })
-          }
-        />
-        <span className="text-xs text-muted-foreground">{unit}</span>
-      </div>
-      <div className="flex items-center gap-1.5">
-        <NumberField
-          field="reps"
-          value={set.reps}
-          placeholder="reps"
-          label={`Reps, set ${label}, ${name}`}
-          onCommit={(v) => void updateSet(set.id, { reps: v === null ? null : Math.round(v) })}
-        />
-        <span className="text-xs text-muted-foreground">reps</span>
-      </div>
+      {hasWeight(track) && (
+        <div className="flex items-center gap-1.5">
+          <NumberField
+            field="kg"
+            decimal
+            value={set.weightKg === null ? null : kgToUnit(set.weightKg, unit)}
+            display={(v) => String(Math.round(v * 100) / 100)}
+            placeholder={unit}
+            label={`Weight in ${unit}, set ${label}, ${name}`}
+            onCommit={(v) =>
+              void updateSet(set.id, { weightKg: v === null ? null : unitToKg(v, unit) })
+            }
+          />
+          <span className="text-xs text-muted-foreground">{unit}</span>
+        </div>
+      )}
+      {fields.map((f) => {
+        const v = set[f.key]
+        return (
+          <div key={f.key} className="flex items-center gap-1.5">
+            <NumberField
+              field={f.key}
+              decimal={f.decimal}
+              value={v == null ? null : f.fromStored(v)}
+              placeholder={f.header.toLowerCase()}
+              label={`${f.spoken[0]!.toUpperCase()}${f.spoken.slice(1)}, set ${label}, ${name}`}
+              onCommit={(x) =>
+                void updateSet(set.id, { [f.key]: x === null ? null : f.toStored(x) })
+              }
+            />
+            <span className="text-xs text-muted-foreground">{f.header.toLowerCase()}</span>
+          </div>
+        )
+      })}
       <Button
         variant="ghost"
         size="icon"

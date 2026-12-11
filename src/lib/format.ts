@@ -1,5 +1,6 @@
 import type { PRType } from '@/db/types'
 import { formatWeight, kgToUnit, type Unit } from './units'
+import { formatDistance, formatSeconds } from './track'
 
 /** Big-number volume: "12,450 kg", "1.2 t" style is avoided; plain grouped digits read best. */
 export function formatVolume(kg: number, unit: Unit): string {
@@ -18,6 +19,10 @@ export function formatPRValue(
       return `${pr.value} reps @ ${formatWeight(pr.weightKg ?? 0, unit)} ${unit}`
     case 'volume':
       return formatVolume(pr.value, unit)
+    case 'duration':
+      return formatSeconds(pr.value)
+    case 'distance':
+      return formatDistance(pr.value, unit)
   }
 }
 

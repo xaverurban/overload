@@ -1,6 +1,7 @@
 import type { Unit, KgIncrement } from '@/lib/units'
 import type { WeekStartsOn } from '@/lib/dates'
 import type { LoadType } from '@/lib/load'
+import type { TrackType } from '@/lib/track'
 import type { WarmupStep } from '@/lib/warmups'
 
 /**
@@ -33,6 +34,8 @@ export interface Exercise extends Row {
   photo?: string
   /** How the weight field is read; absent means 'weighted'. */
   loadType?: LoadType
+  /** What a set records besides weight; absent means 'reps'. */
+  trackType?: TrackType
 }
 
 export interface TemplateExercise {
@@ -87,6 +90,10 @@ export interface WorkoutSet extends Row {
   weightKg: number | null
   reps: number | null
   rir?: number | null
+  /** Timed sets (planks) and cardio. */
+  durationSec?: number | null
+  /** Carries and cardio, in metres. */
+  distanceM?: number | null
   completed: boolean
   completedAt?: string
   /** True while values were copied from last time and not yet touched or confirmed. */
@@ -140,7 +147,7 @@ export interface Reminders {
   weighIn?: { enabled: boolean; time: string }
 }
 
-export type PRType = 'weight' | 'reps-at-weight' | 'e1rm' | 'volume'
+export type PRType = 'weight' | 'reps-at-weight' | 'e1rm' | 'volume' | 'duration' | 'distance'
 
 /** Derived cache, always rebuildable from sets. */
 export interface PersonalRecord {

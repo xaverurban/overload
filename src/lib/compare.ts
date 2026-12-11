@@ -1,4 +1,5 @@
 import { formatWeight, type Unit } from './units'
+import { formatDistance, formatSeconds } from './track'
 import { isWorkingSet, topWeight, totalReps, volume, workingSetCount, type CalcSet } from './calc'
 
 export type Trend = 'up' | 'same' | 'down'
@@ -15,17 +16,30 @@ const EPS = 1e-6
  * then rep change ("+1 rep"), else "= same". Null when there is nothing to compare with.
  */
 export function compareSet(
-  current: Pick<CalcSet, 'weightKg' | 'reps'>,
-  previous: Pick<CalcSet, 'weightKg' | 'reps'> | null,
+  current: Pick<CalcSet, 'weightKg' | 'reps' | 'durationSec' | 'distanceM'>,
+  previous: Pick<CalcSet, 'weightKg' | 'reps' | 'durationSec' | 'distanceM'> | null,
   unit: Unit,
 ): SetComparison | null {
-  if (!previous || previous.reps === null || current.reps === null) return null
+  if (!previous) return null
+  const trend = (d: number): Trend => (d > 0 ? 'up' : d < 0 ? 'down' : 'same')
+  const sign = (d: number) => (d > 0 ? '+' : '−')
+  // Distance and time sets: compare the distance, else the time.
+  if (current.reps == null && previous.reps == null) {
+    const dd = (current.distanceM ?? 0) - (previous.distanceM ?? 0)
+    if (current.distanceM && previous.distanceM && Math.abs(dd) > EPS)
+      return { trend: trend(dd), label: `${sign(dd)}${formatDistance(Math.abs(dd), unit)}` }
+    const dt = (current.durationSec ?? 0) - (previous.durationSec ?? 0)
+    if (current.durationSec && previous.durationSec && dt !== 0)
+      return { trend: trend(dt), label: `${sign(dt)}${formatSeconds(Math.abs(dt))}` }
+    if (current.distanceM || current.durationSec) return { trend: 'same', label: '= same' }
+    return null
+  }
+  if (previous.reps === null || current.reps === null) return null
   const dw = (current.weightKg ?? 0) - (previous.weightKg ?? 0)
   if (Math.abs(dw) > EPS) {
-    const sign = dw > 0 ? '+' : '−'
     return {
       trend: dw > 0 ? 'up' : 'down',
-      label: `${sign}${formatWeight(Math.abs(dw), unit)} ${unit}`,
+      label: `${sign(dw)}${formatWeight(Math.abs(dw), unit)} ${unit}`,
     }
   }
   const dr = current.reps - previous.reps
@@ -33,7 +47,7 @@ export function compareSet(
   const n = Math.abs(dr)
   return {
     trend: dr > 0 ? 'up' : 'down',
-    label: `${dr > 0 ? '+' : '−'}${n} rep${n === 1 ? '' : 's'}`,
+    label: `${sign(dr)}${n} rep${n === 1 ? '' : 's'}`,
   }
 }
 

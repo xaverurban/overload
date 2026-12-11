@@ -20,12 +20,14 @@ import type { SetType, WorkoutSet } from '@/db/types'
 import { cn } from '@/lib/cn'
 import { PLATE_EQUIPMENT } from '@/lib/plates'
 import { PlateSheet } from './plate-sheet'
-import { SET_TYPE_LABEL, formatSetShort } from '@/lib/sets'
+import { SET_TYPE_LABEL, canComplete, formatSetShort } from '@/lib/sets'
+import { hasWeight, trackFields, type FieldDef, type TrackType } from '@/lib/track'
 import { formatWeight, kgToUnit, parseDecimal, stepValue, unitToKg, type Unit } from '@/lib/units'
 import { deleteWithUndo } from '@/hooks/undo'
 import { snapshotSet } from '@/db/undo'
 
-type Field = 'kg' | 'reps' | 'rir'
+/** The focused input: weight, RIR, or the first/second track field (reps, seconds, …). */
+type Field = 'kg' | 'rir' | 't0' | 't1'
 
 export interface SetRowProps {
   set: WorkoutSet
@@ -42,6 +44,8 @@ export interface SetRowProps {
   badge?: React.ReactNode
   /** The exercise's equipment; barbell-type equipment gets a plate calculator. */
   equipment?: string
+  /** What the set records besides weight (reps by default). */
+  track?: TrackType
 }
 
 export const SET_GRID = (showRir: boolean) =>
@@ -77,6 +81,7 @@ export function SetRow({
   onToggle,
   badge,
   equipment,
+  track = 'reps',
 }: SetRowProps) {
   const reduce = useReducedMotion()
   const [focused, setFocused] = useState<Field | null>(null)
@@ -96,11 +101,23 @@ export function SetRow({
     const current = set.weightKg === null ? 0 : kgToUnit(set.weightKg, unit)
     save({ weightKg: unitToKg(stepValue(current, weightStep, dir), unit) })
   }
-  const stepReps = (dir: 1 | -1) => save({ reps: Math.max(0, (set.reps ?? 0) + dir) })
   const stepRir = (dir: 1 | -1) => save({ rir: Math.min(5, Math.max(0, (set.rir ?? 2) + dir)) })
+  const defs = trackFields(track, unit)
+  const showWeight = hasWeight(track)
+  const shownValue = (d: FieldDef, s: Partial<WorkoutSet> | null) => {
+    const v = s?.[d.key]
+    return v == null ? null : d.fromStored(v)
+  }
+  const stepField = (d: FieldDef, dir: 1 | -1) =>
+    save({ [d.key]: d.toStored(stepValue(shownValue(d, set) ?? 0, d.step, dir)) })
+  const focusedDef = focused === 't0' ? defs[0] : focused === 't1' ? defs[1] : undefined
+  const stepFocused = (dir: 1 | -1) =>
+    focused === 'kg' ? stepWeight(dir) : focusedDef ? stepField(focusedDef, dir) : stepRir(dir)
+  const focusedName = focused === 'kg' ? 'weight' : focused === 'rir' ? 'RIR' : focusedDef?.spoken
+  const focusedStep = focused === 'kg' ? weightStep : (focusedDef?.step ?? 1)
 
   const tick = () => {
-    if (!set.completed && (set.reps === null || set.reps <= 0)) {
+    if (!set.completed && !canComplete(set, track)) {
       setShake((n) => n + 1)
       repsRef.current?.focus()
       return
@@ -200,15 +217,21 @@ export function SetRow({
               disabled={!previous || set.completed}
               aria-label={
                 previous
-                  ? `Previous: ${formatSetShort(previous, fmt)}. Tap to copy`
+                  ? `Previous: ${formatSetShort(previous, fmt, unit)}. Tap to copy`
                   : 'No previous set'
               }
               onClick={() =>
                 previous &&
-                save({ weightKg: previous.weightKg, reps: previous.reps, rir: previous.rir })
+                save({
+                  weightKg: previous.weightKg,
+                  reps: previous.reps,
+                  rir: previous.rir,
+                  durationSec: previous.durationSec,
+                  distanceM: previous.distanceM,
+                })
               }
             >
-              {formatSetShort(previous, fmt)}
+              {formatSetShort(previous, fmt, unit)}
             </button>
             <AnimatePresence>
               {set.completed && badge && (
@@ -225,33 +248,56 @@ export function SetRow({
             </AnimatePresence>
           </div>
 
-          <NumberField
-            field="kg"
-            value={set.weightKg === null ? null : kgToUnit(set.weightKg, unit)}
-            display={(v) => String(Math.round(v * 100) / 100)}
-            decimal
-            muted={muted}
-            completed={set.completed}
-            placeholder={previous?.weightKg != null ? fmt(previous.weightKg) : unit}
-            label={`Weight in ${unit}, set ${label}, ${exerciseName}`}
-            onCommit={(v) => save({ weightKg: v === null ? null : unitToKg(v, unit) })}
-          />
-          <motion.div
-            key={shake}
-            animate={shake && !reduce ? { x: [0, -6, 6, -4, 4, 0] } : undefined}
-            transition={{ duration: 0.3 }}
-          >
+          {showWeight && (
             <NumberField
-              ref={repsRef}
-              field="reps"
-              value={set.reps}
+              field="kg"
+              value={set.weightKg === null ? null : kgToUnit(set.weightKg, unit)}
+              display={(v) => String(Math.round(v * 100) / 100)}
+              decimal
               muted={muted}
               completed={set.completed}
-              placeholder={repPlaceholder ?? previous?.reps?.toString() ?? 'reps'}
-              label={`Reps, set ${label}, ${exerciseName}`}
-              onCommit={(v) => save({ reps: v === null ? null : Math.round(v) })}
+              placeholder={
+                previous?.weightKg != null ? fmt(previous.weightKg) : track === 'reps' ? unit : '–'
+              }
+              label={`Weight in ${unit}, set ${label}, ${exerciseName}`}
+              onCommit={(v) => save({ weightKg: v === null ? null : unitToKg(v, unit) })}
             />
-          </motion.div>
+          )}
+          {defs.map((d, i) => {
+            const prev = shownValue(d, previous)
+            const field = (
+              <NumberField
+                key={d.key}
+                ref={i === 0 ? repsRef : undefined}
+                field={i === 0 ? 't0' : 't1'}
+                value={shownValue(d, set)}
+                decimal={d.decimal}
+                muted={muted}
+                completed={set.completed}
+                placeholder={
+                  i === 0 && repPlaceholder && (track === 'reps' || track === 'time')
+                    ? repPlaceholder
+                    : prev !== null
+                      ? String(prev)
+                      : d.header.toLowerCase()
+                }
+                label={`${d.spoken[0]!.toUpperCase()}${d.spoken.slice(1)}, set ${label}, ${exerciseName}`}
+                onCommit={(v) => save({ [d.key]: v === null ? null : d.toStored(v) })}
+              />
+            )
+            // The shake (nothing to tick yet) goes on the main value.
+            return i === 0 ? (
+              <motion.div
+                key={d.key}
+                animate={shake && !reduce ? { x: [0, -6, 6, -4, 4, 0] } : undefined}
+                transition={{ duration: 0.3 }}
+              >
+                {field}
+              </motion.div>
+            ) : (
+              field
+            )
+          })}
           {showRir && (
             <NumberField
               field="rir"
@@ -301,23 +347,13 @@ export function SetRow({
               <Disc3 className="size-4" /> Plates
             </button>
           )}
-          <StepButton
-            label={`Decrease ${focused === 'kg' ? 'weight' : focused}`}
-            onStep={() =>
-              focused === 'kg' ? stepWeight(-1) : focused === 'reps' ? stepReps(-1) : stepRir(-1)
-            }
-          >
+          <StepButton label={`Decrease ${focusedName}`} onStep={() => stepFocused(-1)}>
             <Minus className="size-4" />
-            {focused === 'kg' ? weightStep : 1}
+            {focusedStep}
           </StepButton>
-          <StepButton
-            label={`Increase ${focused === 'kg' ? 'weight' : focused}`}
-            onStep={() =>
-              focused === 'kg' ? stepWeight(1) : focused === 'reps' ? stepReps(1) : stepRir(1)
-            }
-          >
+          <StepButton label={`Increase ${focusedName}`} onStep={() => stepFocused(1)}>
             <Plus className="size-4" />
-            {focused === 'kg' ? weightStep : 1}
+            {focusedStep}
           </StepButton>
         </div>
       )}
@@ -357,7 +393,8 @@ function StepButton({
 }
 
 interface NumberFieldProps {
-  field: Field
+  /** Tags the input so the row knows which −/+ bar to show. */
+  field: string
   value: number | null
   display?: (v: number) => string
   decimal?: boolean

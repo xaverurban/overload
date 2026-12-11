@@ -1,10 +1,22 @@
 import { db, recordDeletions } from './db'
 import type { SetType, Workout, WorkoutExercise, WorkoutSet } from './types'
 import { newId, nowIso } from '@/lib/ids'
-import { prefillFor } from '@/lib/sets'
+import { prefillFor, type SetValues } from '@/lib/sets'
 import { recomputePRs } from './prs'
 
 const DEFAULT_SET_COUNT = 3
+
+/** The carried-over values of a pre-fill, without its bookkeeping. */
+function setValues(p: SetValues) {
+  return {
+    weightKg: p.weightKg,
+    reps: p.reps,
+    ...(p.durationSec != null ? { durationSec: p.durationSec } : {}),
+    ...(p.distanceM != null ? { distanceM: p.distanceM } : {}),
+  }
+}
+const hasValues = (p: SetValues) =>
+  p.weightKg !== null || p.reps !== null || p.durationSec != null || p.distanceM != null
 
 export async function getActiveWorkout(): Promise<Workout | undefined> {
   return db.workouts.where('status').equals('active').first()
@@ -65,10 +77,9 @@ function buildSets(
       workoutExerciseId,
       order,
       type,
-      weightKg: p.weightKg,
-      reps: p.reps,
+      ...setValues(p),
       completed: false,
-      prefilled: p.weightKg !== null || p.reps !== null,
+      prefilled: hasValues(p),
       createdAt: now,
       updatedAt: now,
     })
@@ -379,10 +390,9 @@ export async function addSet(workoutExerciseId: string, type: SetType = 'working
       workoutExerciseId,
       order: sets.length,
       type,
-      weightKg: p.weightKg,
-      reps: p.reps,
+      ...setValues(p),
       completed: false,
-      prefilled: p.weightKg !== null || p.reps !== null,
+      prefilled: hasValues(p),
       createdAt: now,
       updatedAt: now,
     }
@@ -448,11 +458,15 @@ export async function setWarmups(
   )
 }
 
-export type SetPatch = Partial<Pick<WorkoutSet, 'weightKg' | 'reps' | 'rir' | 'type'>>
+export type SetPatch = Partial<
+  Pick<WorkoutSet, 'weightKg' | 'reps' | 'rir' | 'type' | 'durationSec' | 'distanceM'>
+>
 
 /** Editing a value marks the set as the user's own (no longer a muted pre-fill). */
 export async function updateSet(setId: string, patch: SetPatch): Promise<void> {
-  const touchesValues = 'weightKg' in patch || 'reps' in patch || 'rir' in patch
+  const touchesValues = (['weightKg', 'reps', 'rir', 'durationSec', 'distanceM'] as const).some(
+    (k) => k in patch,
+  )
   await db.sets.update(setId, {
     ...patch,
     ...(touchesValues ? { prefilled: false } : {}),
