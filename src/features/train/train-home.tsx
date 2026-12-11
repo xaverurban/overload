@@ -18,7 +18,6 @@ import type { Exercise, Template } from '@/db/types'
 import { useActiveWorkout } from '@/hooks/use-active-workout'
 import { unlockAudio } from '@/hooks/feedback'
 import { greeting } from '@/lib/greeting'
-import { cn } from '@/lib/cn'
 import { relativeDay } from '@/lib/dates'
 import { daysSinceLast, weeklyStreak, workoutsThisWeek } from '@/lib/streaks'
 import { daySeed, motivationLine } from '@/lib/motivation'
@@ -301,36 +300,78 @@ function TemplateCard({
       >
         <MoreHorizontal />
       </Button>
-      {/* A bottom action sheet: thumb-friendly, and it keeps the dropdown-menu library off
-          the first screen. */}
+      {/* Details and actions in a bottom sheet: thumb-friendly, and it keeps the
+          dropdown-menu library off the first screen. */}
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
         <SheetContent title={template.name}>
-          <ul className="px-3 pb-4">
-            {[
-              { label: 'Start', icon: Play, run: onStart },
-              { label: 'Edit', icon: Pencil, run: onEdit },
-              { label: 'Duplicate', icon: Copy, run: onDuplicate },
-              { label: 'Delete', icon: Trash2, run: onDelete, danger: true },
-            ].map((a) => (
-              <li key={a.label}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false)
-                    a.run()
-                  }}
-                  className={cn(
-                    'flex min-h-12 w-full items-center gap-3 rounded-md px-3 text-left text-[15px] font-semibold hover:bg-muted',
-                    a.danger && 'text-danger',
-                  )}
-                >
-                  <a.icon className="size-5" aria-hidden /> {a.label}
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div className="px-5 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <p className="text-sm text-muted-foreground">
+              {template.lastUsedAt
+                ? `Last done ${relativeDay(template.lastUsedAt)}`
+                : 'Not done yet'}
+            </p>
+            <ol className="mt-3 divide-y rounded-lg border bg-card">
+              {[...template.exercises]
+                .sort((a, b) => a.order - b.order)
+                .map((e) => (
+                  <li key={e.exerciseId} className="flex items-baseline gap-3 px-3 py-2.5 text-sm">
+                    <span className="min-w-0 flex-1 truncate font-semibold">
+                      {exercises?.get(e.exerciseId)?.name ?? 'Exercise'}
+                    </span>
+                    <span className="shrink-0 text-muted-foreground">
+                      {e.targetSets} × {repRange(e.repRangeMin, e.repRangeMax)}
+                    </span>
+                  </li>
+                ))}
+            </ol>
+            <Button
+              size="lg"
+              className="mt-4 w-full"
+              onClick={() => {
+                setMenuOpen(false)
+                onStart()
+              }}
+            >
+              <Play /> Start
+            </Button>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setMenuOpen(false)
+                  onEdit()
+                }}
+              >
+                <Pencil /> Edit
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setMenuOpen(false)
+                  onDuplicate()
+                }}
+              >
+                <Copy /> Duplicate
+              </Button>
+            </div>
+            <Button
+              variant="danger-ghost"
+              className="mt-3 w-full"
+              onClick={() => {
+                setMenuOpen(false)
+                onDelete()
+              }}
+            >
+              <Trash2 /> Delete template
+            </Button>
+          </div>
         </SheetContent>
       </Sheet>
     </div>
   )
+}
+
+function repRange(min?: number, max?: number): string {
+  if (min && max) return min === max ? `${min}` : `${min}–${max}`
+  return String(max ?? min ?? 'reps')
 }

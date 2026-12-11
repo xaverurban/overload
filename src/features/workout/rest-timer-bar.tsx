@@ -9,7 +9,7 @@ import { formatDuration } from '@/lib/dates'
 import { remainingSec, restProgress } from '@/lib/rest'
 
 /** Slim bar pinned to the bottom of the active workout while resting. */
-export function RestTimerBar() {
+export function RestTimerBar({ next }: { next?: string }) {
   const settings = useSettings()
   const timer = useLiveQuery(getRestTimer, [])
   const now = useNow(250, !!timer)
@@ -62,7 +62,7 @@ export function RestTimerBar() {
               style={{ width: `${(1 - progress) * 100}%` }}
               aria-hidden
             />
-            <div className="relative flex items-center gap-2 px-2 py-2">
+            <div className="relative flex items-center gap-1 px-2 py-2">
               <button
                 type="button"
                 onClick={() => void adjustRestTimer(-15)}
@@ -71,7 +71,7 @@ export function RestTimerBar() {
               >
                 −15
               </button>
-              <div className="flex-1 text-center">
+              <div className="min-w-0 flex-1 text-center">
                 <div className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
                   Rest
                 </div>
@@ -95,6 +95,11 @@ export function RestTimerBar() {
                 Skip
               </button>
             </div>
+            {next && (
+              <div className="relative -mt-1 truncate px-3 pb-2 text-center text-xs text-muted-foreground">
+                Next: {next}
+              </div>
+            )}
           </motion.div>
         )}
         {!timer && doneAt && (

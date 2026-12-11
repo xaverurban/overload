@@ -14,9 +14,14 @@ import {
   removeWorkoutExercise,
   renameWorkout,
   reorderWorkoutExercises,
+  swapWorkoutExercise,
   toggleSetComplete,
 } from '@/db/workouts'
-import { clearRestTimer, startRestTimer } from '@/db/rest-timer'
+import { clearRestTimer, getRestTimer, startRestTimer } from '@/db/rest-timer'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { formatSetShort, nextSet, setLabels } from '@/lib/sets'
+import { formatWeight } from '@/lib/units'
+import { muscleGroup } from '@/lib/muscles'
 import { nextInSuperset, restsAfter, supersetLabels } from '@/lib/supersets'
 import { exerciseName } from '@/db/exercises'
 import type { WorkoutSet } from '@/db/types'
@@ -63,6 +68,9 @@ function ActiveWorkout({ workoutId }: { workoutId: string }) {
   const [reorderOpen, setReorderOpen] = useState(false)
   const [discardOpen, setDiscardOpen] = useState(false)
   const [finishPrompt, setFinishPrompt] = useState<FinishPrompt>(null)
+  const [swapping, setSwapping] = useState<WorkoutItem | null>(null)
+  // Live, so edits made while resting show up in "Next:".
+  const restTimer = useLiveQuery(getRestTimer, [])
   useWakeLock(true)
 
   if (!view) return null
@@ -88,7 +96,8 @@ function ActiveWorkout({ workoutId }: { workoutId: string }) {
       const pr = prFor(item, set)
       if (pr) return <PRBadge label={pr === 'reps-at-weight' ? 'Rep PR' : 'PR'} />
       const cmp = compareSet(set, prev, settings.unit)
-      return cmp ? <TrendBadge trend={cmp.trend} label={cmp.label} /> : null
+      // Only changes earn a badge; matching last time needs no comment.
+      return cmp && cmp.trend !== 'same' ? <TrendBadge trend={cmp.trend} label={cmp.label} /> : null
     }
 
   const onToggleSet = async (item: WorkoutItem, set: WorkoutSet) => {
@@ -102,22 +111,43 @@ function ActiveWorkout({ workoutId }: { workoutId: string }) {
       } else haptics.tick()
       const wes = items.map((i) => i.we)
       if (restsAfter(wes, item.we.id)) {
+        // What comes next, with this set counted as ticked.
+        const after = items.map((i) => ({
+          id: i.we.id,
+          supersetId: i.we.supersetId,
+          sets: i.sets.map((x) => (x.id === set.id ? { ...x, completed: true } : x)),
+          item: i,
+        }))
+        const next = nextSet(after, item.we.id)
         await startRestTimer(
           resolveRestSec(item.we.restSec, item.exercise?.defaultRestSec, settings.defaultRestSec),
           item.we.id,
+          next ? nextLabel(next.item.item, next.set) : undefined,
         )
+        // Last set of this exercise: bring the next one up.
+        // Wait for the finished card to fold first, or the scroll overshoots.
+        if (next && next.item.id !== item.we.id && !item.we.supersetId)
+          setTimeout(() => scrollToExercise(next.item.id), 250)
       } else {
         // Superset: straight on to the next exercise, rest after the round.
         const next = nextInSuperset(wes, item.we.id)
-        if (next)
-          document.getElementById(`we-${next.id}`)?.scrollIntoView({
-            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-            block: 'start',
-          })
+        if (next) scrollToExercise(next.id)
       }
     }
   }
   const supersetLabelMap = supersetLabels(items.map((i) => i.we))
+  const nextLabel = (i: WorkoutItem, s: WorkoutSet) => {
+    const label = setLabels(i.sets)[i.sets.indexOf(s)] ?? ''
+    const values =
+      s.reps !== null ? ` · ${formatSetShort(s, (kg) => formatWeight(kg, settings.unit))}` : ''
+    return `${exerciseName(i.exercise)} · ${s.type === 'warmup' ? 'warm-up' : `set ${label}`}${values}`
+  }
+  const upNext = restTimer
+    ? nextSet(
+        items.map((i) => ({ id: i.we.id, supersetId: i.we.supersetId, sets: i.sets, item: i })),
+        restTimer.workoutExerciseId,
+      )
+    : null
 
   const finish = async () => {
     const res = await finishWorkout(workoutId)
@@ -157,6 +187,8 @@ function ActiveWorkout({ workoutId }: { workoutId: string }) {
           </div>
           <Button
             onClick={() => setFinishPrompt(doneSets === 0 ? 'empty' : 'confirm')}
+            // Lime once everything is ticked; until then it shouldn't outshine the sets.
+            variant={doneSets > 0 && untickedWithValues === 0 ? 'primary' : 'secondary'}
             className="px-5"
           >
             Finish
@@ -186,6 +218,7 @@ function ActiveWorkout({ workoutId }: { workoutId: string }) {
                   ? supersetStyle(supersetLabelMap.get(item.we.supersetId)!)
                   : undefined
               }
+              onSwap={() => setSwapping(item)}
               canSupersetNext={
                 index < items.length - 1 &&
                 (!item.we.supersetId || items[index + 1]!.we.supersetId !== item.we.supersetId)
@@ -229,13 +262,28 @@ function ActiveWorkout({ workoutId }: { workoutId: string }) {
         </Button>
       </div>
 
-      <RestTimerBar />
+      <RestTimerBar next={upNext ? nextLabel(upNext.item.item, upNext.set) : undefined} />
 
       <ExercisePicker
         open={pickerOpen}
         onOpenChange={setPickerOpen}
         existingIds={items.map((i) => i.we.exerciseId)}
         onAdd={(ids) => void addExercisesToWorkout(workoutId, ids)}
+      />
+      <ExercisePicker
+        open={!!swapping}
+        onOpenChange={(o) => !o && setSwapping(null)}
+        title={swapping ? `Swap ${exerciseName(swapping.exercise)}` : 'Swap exercise'}
+        single
+        initialGroup={swapping?.exercise ? muscleGroup(swapping.exercise.primaryMuscle) : null}
+        existingIds={items.map((i) => i.we.exerciseId)}
+        onAdd={([id]) => {
+          if (!swapping || !id) return
+          const from = exerciseName(swapping.exercise)
+          void swapWorkoutExercise(swapping.we.id, id).then((ok) =>
+            ok ? toast(`Swapped ${from}`) : toast('Untick its sets first'),
+          )
+        }}
       />
       <ReorderSheet
         open={reorderOpen}
@@ -289,6 +337,13 @@ function ActiveWorkout({ workoutId }: { workoutId: string }) {
       />
     </div>
   )
+}
+
+function scrollToExercise(workoutExerciseId: string) {
+  document.getElementById(`we-${workoutExerciseId}`)?.scrollIntoView({
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    block: 'start',
+  })
 }
 
 const SUPERSET_COLOURS = ['#38bdf8', '#a78bfa', '#f472b6', '#2dd4bf']

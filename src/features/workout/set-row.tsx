@@ -193,22 +193,37 @@ export function SetRow({
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <button
-            type="button"
-            className="truncate rounded-sm px-1 text-left text-[13px] text-muted-foreground disabled:cursor-default"
-            disabled={!previous || set.completed}
-            aria-label={
-              previous
-                ? `Previous: ${formatSetShort(previous, fmt)}. Tap to copy`
-                : 'No previous set'
-            }
-            onClick={() =>
-              previous &&
-              save({ weightKg: previous.weightKg, reps: previous.reps, rir: previous.rir })
-            }
-          >
-            {formatSetShort(previous, fmt)}
-          </button>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <button
+              type="button"
+              className="min-w-0 truncate rounded-sm px-1 text-left text-[13px] text-muted-foreground disabled:cursor-default"
+              disabled={!previous || set.completed}
+              aria-label={
+                previous
+                  ? `Previous: ${formatSetShort(previous, fmt)}. Tap to copy`
+                  : 'No previous set'
+              }
+              onClick={() =>
+                previous &&
+                save({ weightKg: previous.weightKg, reps: previous.reps, rir: previous.rir })
+              }
+            >
+              {formatSetShort(previous, fmt)}
+            </button>
+            <AnimatePresence>
+              {set.completed && badge && (
+                <motion.span
+                  initial={reduce ? false : { opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="shrink-0"
+                >
+                  {badge}
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </div>
 
           <NumberField
             field="kg"
@@ -249,7 +264,7 @@ export function SetRow({
             />
           )}
 
-          <div className="relative">
+          <div>
             <button
               type="button"
               onClick={tick}
@@ -271,19 +286,6 @@ export function SetRow({
                 <Check className="size-5" strokeWidth={3} />
               </motion.span>
             </button>
-            <AnimatePresence>
-              {set.completed && badge && (
-                <motion.div
-                  initial={reduce ? false : { opacity: 0, y: 4, scale: 0.8 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="pointer-events-none absolute -top-2 right-[calc(100%-0.5rem)] z-10 whitespace-nowrap"
-                >
-                  {badge}
-                </motion.div>
-              )}
-            </AnimatePresence>
           </div>
         </motion.div>
       </div>

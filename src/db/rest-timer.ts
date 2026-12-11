@@ -8,9 +8,14 @@ export async function getRestTimer(): Promise<RestTimerState | null> {
 export async function startRestTimer(
   durationSec: number,
   workoutExerciseId?: string,
+  /** "Bench Press · set 2 · 65 × 9", for the notification. */
+  nextLabel?: string,
 ): Promise<void> {
   if (durationSec <= 0) return deleteMeta('restTimer')
-  await setMeta('restTimer', startRest(durationSec, new Date(), workoutExerciseId))
+  await setMeta('restTimer', {
+    ...startRest(durationSec, new Date(), workoutExerciseId),
+    ...(nextLabel ? { nextLabel } : {}),
+  })
 }
 
 export async function adjustRestTimer(deltaSec: number): Promise<void> {

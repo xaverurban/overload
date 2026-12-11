@@ -12,6 +12,7 @@ import {
   previousPerformance,
   removeWorkoutExercise,
   startWorkout,
+  swapWorkoutExercise,
   toggleSetComplete,
   updateSet,
 } from './workouts'
@@ -140,6 +141,36 @@ describe('workout lifecycle', () => {
     const left = await setsOf(id)
     expect(left.map((x) => x.we.id)).toEqual([row!.we.id])
     expect(left[0]!.we.order).toBe(0)
+  })
+})
+
+describe('swap exercise', () => {
+  it('swaps in place with the new exercise’s last session', async () => {
+    await logSession(ROW, [
+      [70, 8],
+      [70, 8],
+    ])
+    const id = await startWorkout()
+    await addExercisesToWorkout(id, [BENCH])
+    const [bench] = await setsOf(id)
+    expect(await swapWorkoutExercise(bench!.we.id, ROW)).toBe(true)
+    const [swapped] = await setsOf(id)
+    expect(swapped!.we.id).toBe(bench!.we.id)
+    expect(swapped!.we.exerciseId).toBe(ROW)
+    expect(swapped!.sets.map((s) => [s.weightKg, s.reps])).toEqual([
+      [70, 8],
+      [70, 8],
+      [70, 8],
+    ])
+  })
+
+  it('refuses once a set is ticked', async () => {
+    const id = await startWorkout()
+    await addExercisesToWorkout(id, [BENCH])
+    const [bench] = await setsOf(id)
+    await updateSet(bench!.sets[0]!.id, { weightKg: 60, reps: 5 })
+    await toggleSetComplete(bench!.sets[0]!.id)
+    expect(await swapWorkoutExercise(bench!.we.id, ROW)).toBe(false)
   })
 })
 

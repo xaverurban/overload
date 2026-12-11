@@ -249,6 +249,34 @@ export async function addExercisesToWorkout(
   })
 }
 
+/**
+ * Swaps an exercise that has no ticked sets for another (the machine is taken): same place,
+ * rep range, rest and superset; sets rebuilt from the new exercise's last session, keeping
+ * today's working-set count. Returns false if a set was already ticked.
+ */
+export async function swapWorkoutExercise(
+  workoutExerciseId: string,
+  exerciseId: string,
+): Promise<boolean> {
+  return db.transaction('rw', [...WORKOUT_TABLES, db.deletions], async () => {
+    const we = await db.workoutExercises.get(workoutExerciseId)
+    if (!we) return false
+    const sets = await db.sets.where('workoutExerciseId').equals(we.id).toArray()
+    if (sets.some((s) => s.completed)) return false
+    const workingCount = sets.filter((s) => s.type !== 'warmup').length || DEFAULT_SET_COUNT
+    await db.sets.bulkDelete(sets.map((s) => s.id))
+    await recordDeletions(
+      'sets',
+      sets.map((s) => s.id),
+    )
+    await db.workoutExercises.update(we.id, { exerciseId, updatedAt: nowIso() })
+    const prev = await previousPerformance(exerciseId, { excludeWorkoutId: we.workoutId })
+    await db.sets.bulkAdd(buildSets(we.id, prev?.sets ?? [], workingCount))
+    await touchWorkout(we.workoutId)
+    return true
+  })
+}
+
 export async function removeWorkoutExercise(workoutExerciseId: string): Promise<void> {
   await db.transaction(
     'rw',

@@ -88,3 +88,31 @@ export function formatSetShort(
   const w = s.weightKg === null || s.weightKg === 0 ? 'BW' : formatWeight(s.weightKg)
   return `${w} × ${s.reps}`
 }
+
+export interface NextSetItem {
+  id: string
+  supersetId?: string
+  sets: { completed: boolean }[]
+}
+
+/**
+ * The set to do next after resting from `fromId`: the first unticked set, searching from that
+ * exercise (from the start of its superset, so a round goes back to its first exercise) to the
+ * end of the workout, then from the top. Null when everything is ticked.
+ */
+export function nextSet<T extends NextSetItem>(
+  items: T[],
+  fromId?: string,
+): { item: T; set: T['sets'][number] } | null {
+  let start = Math.max(
+    0,
+    items.findIndex((i) => i.id === fromId),
+  )
+  const sid = items[start]?.supersetId
+  if (sid) start = items.findIndex((i) => i.supersetId === sid)
+  for (const item of [...items.slice(start), ...items.slice(0, start)]) {
+    const set = item.sets.find((s) => !s.completed)
+    if (set) return { item, set }
+  }
+  return null
+}

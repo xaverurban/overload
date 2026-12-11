@@ -34,6 +34,10 @@ interface ExercisePickerProps {
   title?: string
   /** Exercise ids already in the workout/template; shown with a subtle marker. */
   existingIds?: string[]
+  /** One tap picks one exercise (used to swap an exercise). */
+  single?: boolean
+  /** Muscle-group filter to start with. */
+  initialGroup?: MuscleGroup | null
 }
 
 export function ExercisePicker({
@@ -42,6 +46,8 @@ export function ExercisePicker({
   onAdd,
   title = 'Add exercises',
   existingIds = [],
+  single = false,
+  initialGroup = null,
 }: ExercisePickerProps) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -49,6 +55,8 @@ export function ExercisePicker({
         {open && (
           <PickerBody
             existingIds={existingIds}
+            single={single}
+            initialGroup={initialGroup}
             onAdd={(ids) => {
               onAdd(ids)
               onOpenChange(false)
@@ -63,9 +71,13 @@ export function ExercisePicker({
 function PickerBody({
   onAdd,
   existingIds,
+  single,
+  initialGroup,
 }: {
   onAdd: (ids: string[]) => void
   existingIds: string[]
+  single: boolean
+  initialGroup: MuscleGroup | null
 }) {
   const exercises = useLiveQuery(() => db.exercises.filter((e) => !e.archivedAt).toArray(), [])
   const recent = useLiveQuery(() => recentExerciseIds(10), [])
@@ -75,7 +87,7 @@ function PickerBody({
   )
   const { openGuide } = useGuide()
   const [query, setQuery] = useState('')
-  const [group, setGroup] = useState<MuscleGroup | null>(null)
+  const [group, setGroup] = useState<MuscleGroup | null>(initialGroup)
   const [equip, setEquip] = useState<string | null>(null)
   const [selected, setSelected] = useState<string[]>([])
   const [creating, setCreating] = useState(false)
@@ -96,7 +108,9 @@ function PickerBody({
   }, [exercises, recent, favourites, query, group, equip])
 
   const toggle = (id: string) =>
-    setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
+    single
+      ? onAdd([id])
+      : setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
 
   if (creating) {
     return (
@@ -106,7 +120,8 @@ function PickerBody({
         onSaved={(ex) => {
           setCreating(false)
           setQuery('')
-          setSelected((s) => [...s, ex.id])
+          if (single) onAdd([ex.id])
+          else setSelected((s) => [...s, ex.id])
         }}
       />
     )
@@ -119,7 +134,7 @@ function PickerBody({
         <button
           type="button"
           onClick={() => toggle(e.id)}
-          aria-pressed={isSel}
+          aria-pressed={single ? undefined : isSel}
           className={cn(
             'flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2 text-left transition-colors',
             isSel ? 'bg-accent/15' : 'hover:bg-muted',
@@ -136,6 +151,7 @@ function PickerBody({
           <span
             className={cn(
               'grid size-7 shrink-0 place-items-center rounded-full border-2 transition-colors',
+              single && 'hidden',
               isSel ? 'border-accent bg-accent text-accent-foreground' : 'border-input',
             )}
             aria-hidden
@@ -250,7 +266,7 @@ function PickerBody({
           </Button>
         </div>
       </div>
-      <div className="shrink-0 border-t px-5 pt-3 pb-3">
+      <div className={cn('shrink-0 border-t px-5 pt-3 pb-3', single && 'hidden')}>
         <Button
           size="lg"
           className="w-full"

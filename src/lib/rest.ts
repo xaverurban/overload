@@ -3,6 +3,8 @@ export interface RestTimerState {
   endsAt: string
   durationSec: number
   workoutExerciseId?: string
+  /** What comes after the rest, e.g. "Bench Press · set 2 · 65 × 9". */
+  nextLabel?: string
 }
 
 /**

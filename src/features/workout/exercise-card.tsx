@@ -2,6 +2,10 @@ import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
   ArrowUpDown,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Replace,
   Flame,
   Info,
   Link2,
@@ -42,10 +46,11 @@ import { useGuide } from '@/app/providers/guide'
 import type { WorkoutSet } from '@/db/types'
 import { useSettings } from '@/app/providers/settings'
 import { formatDuration } from '@/lib/dates'
-import { matchPrevious, setLabels } from '@/lib/sets'
+import { formatSetShort, matchPrevious, setLabels } from '@/lib/sets'
+import { isWorkingSet } from '@/lib/calc'
 import { resolveRestSec } from '@/lib/rest'
 import { muscleLabel } from '@/lib/muscles'
-import { kgToUnit, STEP_CHOICES, unitToKg } from '@/lib/units'
+import { formatWeight, kgToUnit, STEP_CHOICES, unitToKg } from '@/lib/units'
 import { setWeightStep } from '@/db/exercise-notes'
 import { useExerciseStep } from './use-exercise-step'
 import { SET_GRID, SetRow } from './set-row'
@@ -65,6 +70,8 @@ interface ExerciseCardProps {
   superset?: { label: string; color: string }
   /** Whether there is an exercise after this one to superset with. */
   canSupersetNext?: boolean
+  /** Swap for another exercise (offered until a set is ticked). */
+  onSwap?: () => void
 }
 
 export function ExerciseCard({
@@ -77,6 +84,7 @@ export function ExerciseCard({
   hint,
   superset,
   canSupersetNext,
+  onSwap,
 }: ExerciseCardProps) {
   const settings = useSettings()
   const { we, exercise, sets } = item
@@ -97,6 +105,9 @@ export function ExerciseCard({
         : `${we.repRangeMin}–${we.repRangeMax}`
       : undefined
   const done = sets.filter((s) => s.completed).length
+  const allDone = sets.length > 0 && done === sets.length
+  // Finished exercises fold to one line so the screen shows what's left; tap to reopen.
+  const [expanded, setExpanded] = useState(false)
   const { openGuide } = useGuide()
 
   /** Warm-ups from the first working weight, using the steps set in Settings. */
@@ -131,6 +142,37 @@ export function ExerciseCard({
     [exercise?.id],
   )
 
+  if (allDone && !expanded) {
+    const best = bestSet(sets)
+    return (
+      <section
+        className="rounded-lg border bg-card"
+        aria-label={superset ? `${name}, superset ${superset.label}` : name}
+        style={superset ? { borderLeft: `4px solid ${superset.color}` } : undefined}
+      >
+        <button
+          type="button"
+          onClick={() => setExpanded(true)}
+          aria-expanded={false}
+          className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left"
+        >
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
+            <Check className="size-4" strokeWidth={3} aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-bold">{name}</span>
+            <span className="block text-xs text-muted-foreground">
+              {sets.length} set{sets.length === 1 ? '' : 's'}
+              {best && ` · best ${formatSetShort(best, (kg) => formatWeight(kg, settings.unit))}`}
+            </span>
+          </span>
+          <ChevronDown className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+          <span className="sr-only">Show sets</span>
+        </button>
+      </section>
+    )
+  }
+
   return (
     <section
       className="rounded-lg border bg-card"
@@ -139,7 +181,7 @@ export function ExerciseCard({
     >
       <header className="flex items-start gap-2 px-4 pt-3 pb-1">
         <div className="min-w-0 flex-1">
-          <h2 className="text-[17px] leading-snug font-bold text-accent-ink">{name}</h2>
+          <h2 className="text-[17px] leading-snug font-bold">{name}</h2>
           {superset && (
             <span
               className="mb-0.5 inline-block rounded-full px-2 py-0.5 text-[11px] font-bold text-background"
@@ -201,6 +243,16 @@ export function ExerciseCard({
             {we.supersetId && (
               <DropdownMenuItem onSelect={() => void leaveSuperset(we.id)}>
                 <Unlink /> Remove from superset
+              </DropdownMenuItem>
+            )}
+            {onSwap && done === 0 && (
+              <DropdownMenuItem onSelect={onSwap}>
+                <Replace /> Swap exercise
+              </DropdownMenuItem>
+            )}
+            {allDone && (
+              <DropdownMenuItem onSelect={() => setExpanded(false)}>
+                <ChevronUp /> Fold away
               </DropdownMenuItem>
             )}
             <DropdownMenuItem onSelect={onReorder}>
@@ -339,4 +391,16 @@ export function ExerciseCard({
       </Dialog>
     </section>
   )
+}
+
+/** Heaviest working set (most reps on ties), for the folded summary. */
+function bestSet(sets: WorkoutSet[]): WorkoutSet | null {
+  let best: WorkoutSet | null = null
+  for (const s of sets) {
+    if (!s.completed || !isWorkingSet(s)) continue
+    const w = s.weightKg ?? 0
+    const bw = best?.weightKg ?? 0
+    if (!best || w > bw || (w === bw && (s.reps ?? 0) > (best.reps ?? 0))) best = s
+  }
+  return best
 }
