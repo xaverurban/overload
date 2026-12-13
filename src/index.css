@@ -24,7 +24,8 @@
   --accent-ink: #3f6212;
   --gold: #f5c542;
   --gold-ink: #92600a;
-  --up: #15803d;
+  /* Better / worse: blue and orange, apart for red-green colour blindness too. */
+  --up: #0369a1;
   --down: #c2410c;
   --warn: #b45309;
   --danger: #b91c1c;
@@ -51,8 +52,8 @@
   --accent-ink: #c6f432;
   --gold: #f5c542;
   --gold-ink: #f5c542;
-  --up: #4ade80;
-  --down: #f2777a;
+  --up: #5cc8ff;
+  --down: #ff8a4c;
   --warn: #fbbf24;
   --danger: #ef4444;
   --danger-foreground: #ffffff;

@@ -3,7 +3,10 @@ import { Settings as SettingsIcon } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { useSyncState } from '@/sync/store'
 
-/** A small dot on the Settings gear when signed in: green synced, amber offline, red error. */
+/**
+ * A small dot on the Settings gear when signed in: blue synced, amber offline, and an orange
+ * "!" for an error (a shape too, so it doesn't rely on colour).
+ */
 function SyncDot() {
   const { user, status } = useSyncState()
   if (!user) return null
@@ -23,6 +26,18 @@ function SyncDot() {
         : status === 'syncing'
           ? 'Syncing'
           : 'Synced'
+  if (status === 'error')
+    return (
+      <>
+        <span
+          className="absolute top-1.5 right-1.5 grid size-3.5 place-items-center rounded-full bg-down text-[9px] leading-none font-black text-background ring-2 ring-background"
+          aria-hidden
+        >
+          !
+        </span>
+        <span className="sr-only">, {label}</span>
+      </>
+    )
   return (
     <>
       <span

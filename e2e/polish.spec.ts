@@ -27,7 +27,8 @@ test('swap an exercise, fold a finished one, cut the session short safely', asyn
       .getByRole('region', { name: 'Bench Press (Barbell)' })
       .getByRole('button', { name: `Complete set ${n}` })
       .click()
-  await expect(page.getByText('4 sets · best 65 × 9')).toBeVisible()
+  // Demo data depends on today's date, so match the shape, not the numbers.
+  await expect(page.getByText(/^4 sets · best \d/)).toBeVisible()
   await expect(page.getByText(/^Next: Arnold Press \(Dumbbell\)/)).toBeVisible()
 
   // Finishing early doesn't offer to drop the skipped exercises from the template.

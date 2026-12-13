@@ -110,7 +110,10 @@ Key modules:
 - Calculation logic (e1RM, volume, PRs, EMA, BMI, goals, streaks, progression, comparisons) lives in
   `src/lib/` as pure functions with Vitest tests.
 - Styling: design tokens are CSS variables in `src/index.css` (dark is default, `.dark` on <html>).
-  Accent lime = primary actions/progress only; `gold` = PRs only; `up`/`down` = better/worse.
+  Accent lime = primary actions/progress only; `gold` = PRs only; `up`/`down` = better/worse,
+  blue and orange (not green and red) so they stay apart for red-green colour blindness. Every
+  colour signal also carries a sign, arrow, icon or word (lime and gold look alike to
+  deuteranopes, so PR badges keep their trophy and label).
   Use `text-accent-ink` (not `text-accent`) for accent-coloured text so light mode has contrast.
   Tap targets ≥ 44px (`h-11`/`size-11`). Digits are tabular everywhere (set on body).
 - Motion: 150–250ms; `prefers-reduced-motion` is honoured globally in index.css.
