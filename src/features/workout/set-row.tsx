@@ -15,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { removeSet, updateSet, type SetPatch } from '@/db/workouts'
+import { getSet, removeSet, updateSet, type SetPatch } from '@/db/workouts'
 import type { SetType, WorkoutSet } from '@/db/types'
 import { cn } from '@/lib/cn'
 import { PLATE_EQUIPMENT } from '@/lib/plates'
@@ -116,8 +116,14 @@ export function SetRow({
   const focusedName = focused === 'kg' ? 'weight' : focused === 'rir' ? 'RIR' : focusedDef?.spoken
   const focusedStep = focused === 'kg' ? weightStep : (focusedDef?.step ?? 1)
 
-  const tick = () => {
+  const tick = async () => {
     if (!set.completed && !canComplete(set, track)) {
+      // A value typed a moment ago may be saved but not rendered yet: check the saved set.
+      const saved = await getSet(set.id)
+      if (saved && canComplete(saved, track)) {
+        onToggle(saved)
+        return
+      }
       setShake((n) => n + 1)
       repsRef.current?.focus()
       return
@@ -313,7 +319,7 @@ export function SetRow({
           <div>
             <button
               type="button"
-              onClick={tick}
+              onClick={() => void tick()}
               aria-pressed={set.completed}
               aria-label={`${set.completed ? 'Untick' : 'Complete'} set ${label}`}
               className={cn(

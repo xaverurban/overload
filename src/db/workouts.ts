@@ -488,6 +488,11 @@ export async function removeSet(setId: string): Promise<void> {
 }
 
 /** Ticks or unticks a set. Returns the new completed state. */
+/** One set as saved (used to check values typed a moment ago). */
+export function getSet(setId: string): Promise<WorkoutSet | undefined> {
+  return db.sets.get(setId)
+}
+
 export async function toggleSetComplete(setId: string): Promise<boolean> {
   return db.transaction('rw', db.sets, async () => {
     const s = await db.sets.get(setId)

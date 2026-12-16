@@ -152,6 +152,8 @@ test('recovery: a hard chest session shows chest as recovering', async ({ page }
     await bench.getByLabel(`Weight in kg, set ${i}, Bench Press (Barbell)`).fill('60')
     await bench.getByLabel(`Reps, set ${i}, Bench Press (Barbell)`).fill('8')
     await bench.getByRole('button', { name: `Complete set ${i}` }).click()
+    // The last tick folds the card, so there's no Untick button to wait for.
+    if (i < 8) await expect(bench.getByRole('button', { name: `Untick set ${i}` })).toBeVisible()
   }
   await page.getByRole('button', { name: 'Skip' }).click()
   await page.getByRole('button', { name: 'Finish', exact: true }).click()
