@@ -111,8 +111,10 @@ export function ExerciseCard({
   const target = targetLabel(track, we.repRangeMin, we.repRangeMax)
   const done = sets.filter((s) => s.completed).length
   const allDone = sets.length > 0 && done === sets.length
-  // Finished exercises fold to one line so the screen shows what's left; tap to reopen.
-  const [expanded, setExpanded] = useState(false)
+  // Tap the title to fold a card to one line (or open it again). Untouched, a card folds by
+  // itself once every set is ticked, so the screen shows what's left.
+  const [foldOverride, setFoldOverride] = useState<boolean | null>(null)
+  const folded = foldOverride ?? allDone
   const { openGuide } = useGuide()
 
   /** Warm-ups from the first working weight, using the steps set in Settings. */
@@ -147,34 +149,45 @@ export function ExerciseCard({
     [exercise?.id],
   )
 
-  if (allDone && !expanded) {
+  if (folded) {
     const best = bestSet(sets.filter((s) => s.completed))
+    const fmtBest = best
+      ? `best ${formatSetShort(best, (kg) => formatWeight(kg, settings.unit), settings.unit)}`
+      : null
     return (
       <section
         className="rounded-lg border bg-card"
         aria-label={superset ? `${name}, superset ${superset.label}` : name}
         style={superset ? { borderLeft: `4px solid ${superset.color}` } : undefined}
       >
-        <button
-          type="button"
-          onClick={() => setExpanded(true)}
-          aria-expanded={false}
-          className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left"
-        >
-          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
-            <Check className="size-4" strokeWidth={3} aria-hidden />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate font-bold">{name}</span>
-            <span className="block text-xs text-muted-foreground">
-              {sets.length} set{sets.length === 1 ? '' : 's'}
-              {best &&
-                ` · best ${formatSetShort(best, (kg) => formatWeight(kg, settings.unit), settings.unit)}`}
+        <h2>
+          <button
+            type="button"
+            onClick={() => setFoldOverride(false)}
+            aria-expanded={false}
+            className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left select-none"
+          >
+            {allDone ? (
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
+                <Check className="size-4" strokeWidth={3} aria-hidden />
+              </span>
+            ) : (
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-[11px] font-bold text-muted-foreground">
+                {done}/{sets.length}
+              </span>
+            )}
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-bold">{name}</span>
+              <span className="block text-xs font-normal text-muted-foreground">
+                {allDone
+                  ? `${sets.length} set${sets.length === 1 ? '' : 's'}${fmtBest ? ` · ${fmtBest}` : ''}`
+                  : `${done}/${sets.length} done${fmtBest ? ` · ${fmtBest}` : target ? ` · ${target}` : ''}`}
+              </span>
             </span>
-          </span>
-          <ChevronDown className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-          <span className="sr-only">Show sets</span>
-        </button>
+            <ChevronDown className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+            <span className="sr-only">Show sets</span>
+          </button>
+        </h2>
       </section>
     )
   }
@@ -186,8 +199,19 @@ export function ExerciseCard({
       style={superset ? { borderLeft: `4px solid ${superset.color}` } : undefined}
     >
       <header className="flex items-start gap-2 px-4 pt-3 pb-1">
-        <div className="min-w-0 flex-1">
-          <h2 className="text-[17px] leading-snug font-bold">{name}</h2>
+        <div className="min-w-0 flex-1 select-none">
+          <h2 className="text-[17px] leading-snug font-bold">
+            <button
+              type="button"
+              onClick={() => setFoldOverride(true)}
+              aria-expanded={true}
+              aria-label={`${name}, hide sets`}
+              className="-my-2 flex min-h-11 w-full items-center gap-1.5 py-2 text-left"
+            >
+              <span className="min-w-0">{name}</span>
+              <ChevronUp className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+            </button>
+          </h2>
           {superset && (
             <span
               className="mb-0.5 inline-block rounded-full px-2 py-0.5 text-[11px] font-bold text-background"
@@ -255,11 +279,6 @@ export function ExerciseCard({
             {onSwap && done === 0 && (
               <DropdownMenuItem onSelect={onSwap}>
                 <Replace /> Swap exercise
-              </DropdownMenuItem>
-            )}
-            {allDone && (
-              <DropdownMenuItem onSelect={() => setExpanded(false)}>
-                <ChevronUp /> Fold away
               </DropdownMenuItem>
             )}
             <DropdownMenuItem onSelect={onReorder}>

@@ -21,6 +21,14 @@ test('swap an exercise, fold a finished one, cut the session short safely', asyn
   await expect(page.getByRole('region', { name: 'Arnold Press (Dumbbell)' })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Overhead Press (Barbell)' })).toHaveCount(0)
 
+  // Tap a title to fold the card to one line, and again to open it.
+  await page.getByRole('button', { name: 'Arnold Press (Dumbbell), hide sets' }).click()
+  const arnold = page.getByRole('region', { name: 'Arnold Press (Dumbbell)' })
+  await expect(arnold.getByText(/^0\/3 done/)).toBeVisible()
+  await expect(arnold.getByRole('button', { name: /Complete set/ })).toHaveCount(0)
+  await arnold.getByRole('button', { name: /Show sets/ }).click()
+  await expect(arnold.getByRole('button', { name: 'Complete set 1' })).toBeVisible()
+
   // Tick every bench set: the card folds to one line and "Next:" names the next set.
   for (const n of ['W', '1', '2', '3'])
     await page
