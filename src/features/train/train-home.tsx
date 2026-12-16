@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
+  ChevronRight,
   Copy,
   Dumbbell,
   LayoutList,
@@ -10,6 +11,7 @@ import {
   Play,
   Plus,
   Repeat,
+  Sparkles,
   Trash2,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -31,6 +33,7 @@ import { relativeDay } from '@/lib/dates'
 import { daysSinceLast, weeklyStreak, workoutsThisWeek } from '@/lib/streaks'
 import { daySeed, motivationLine } from '@/lib/motivation'
 import { upNextTemplate } from '@/lib/up-next'
+import { reviewYears, reviewYearToShow } from '@/lib/year-review'
 import { BackupNudge } from './backup-nudge'
 
 // Only loaded when opened, to keep the first screen light.
@@ -102,6 +105,10 @@ export default function TrainHome() {
     )
 
   const upNext = active ? null : upNextTemplate(templates ?? [], now)
+  // December and January: the year's review, once there's enough to show.
+  const shownYear = reviewYearToShow(now)
+  const reviewYear =
+    shownYear !== null && reviewYears(doneStarts ?? []).includes(shownYear) ? shownYear : null
 
   const begin = async (templateId?: string, fromWorkoutId?: string) => {
     unlockAudio()
@@ -124,6 +131,21 @@ export default function TrainHome() {
         <p className="-mt-2 -mb-3 min-h-[2lh] text-[15px] leading-snug font-medium text-muted-foreground">
           {line}
         </p>
+        {reviewYear && (
+          <Link
+            to={`/review/${reviewYear}`}
+            className="flex items-center gap-3 rounded-lg border border-accent/40 bg-accent/10 p-4"
+          >
+            <Sparkles className="size-6 shrink-0 text-accent-ink" aria-hidden />
+            <span className="min-w-0 flex-1">
+              <span className="block font-bold">Your {reviewYear} in review</span>
+              <span className="block text-sm text-muted-foreground">
+                Workouts, PRs and your biggest month
+              </span>
+            </span>
+            <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+          </Link>
+        )}
         {upNext && (
           <UpNextCard
             template={upNext}

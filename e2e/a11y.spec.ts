@@ -51,6 +51,12 @@ for (const theme of ['Dark', 'Light'] as const) {
       all.push(...(await scan(page, `${theme} ${name}`)))
     }
 
+    // Year in review: a story slide and the summary.
+    await page.goto('./progress')
+    await page.getByRole('region', { name: 'Year in review' }).getByRole('link').first().click()
+    await page.getByRole('button', { name: 'Next' }).waitFor()
+    all.push(...(await scan(page, `${theme} Year in review`)))
+
     // The exercise guide sheet (body map, steps, stats).
     await page.goto('./progress/exercise/seed-bench-press-barbell')
     await page.getByRole('button', { name: 'How to' }).click()

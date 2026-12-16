@@ -51,6 +51,10 @@ export const router = createBrowserRouter(
               lazy: lazyPage(() => import('@/features/history/workout-detail-page')),
             },
             {
+              path: 'review/:year',
+              lazy: lazyPage(() => import('@/features/review/year-review-page')),
+            },
+            {
               path: 'templates/:id',
               lazy: lazyPage(() => import('@/features/templates/template-editor')),
             },

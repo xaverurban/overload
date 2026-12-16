@@ -2,7 +2,8 @@ import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { format, parseISO } from 'date-fns'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronRight, LineChart, Star, Trophy } from 'lucide-react'
+import { ChevronRight, LineChart, Sparkles, Star, Trophy } from 'lucide-react'
+import { reviewYears } from '@/lib/year-review'
 import { db } from '@/db/db'
 import { cn } from '@/lib/cn'
 import type { ExerciseTrend } from '@/lib/progress'
@@ -110,6 +111,7 @@ export default function ProgressPage() {
   const listed = [...view.topExercises].sort(
     (a, b) => Number(favourites?.has(b[0]) ?? 0) - Number(favourites?.has(a[0]) ?? 0),
   )
+  const years = reviewYears(data.workouts.map((w) => w.startedAt))
   const untrained = view.muscles.filter((m) => m.totalSets === 0).map((m) => m.group)
 
   return (
@@ -246,6 +248,22 @@ export default function ProgressPage() {
             </p>
           )}
         </ChartCard>
+
+        {years.length > 0 && (
+          <ChartCard title="Year in review" subtitle="Your training year as a story you can share">
+            <div className="flex flex-wrap gap-2">
+              {years.map((y) => (
+                <Link
+                  key={y}
+                  to={`/review/${y}`}
+                  className={buttonVariants({ variant: 'secondary', size: 'sm' })}
+                >
+                  <Sparkles /> {y}
+                </Link>
+              ))}
+            </div>
+          </ChartCard>
+        )}
 
         <ChartCard title="Recent PRs" subtitle={range === 'All' ? 'All time' : `Last ${range}`}>
           {view.prs.length === 0 ? (
