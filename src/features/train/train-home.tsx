@@ -35,6 +35,7 @@ import { daySeed, motivationLine } from '@/lib/motivation'
 import { upNextTemplate } from '@/lib/up-next'
 import { reviewYears, reviewYearToShow } from '@/lib/year-review'
 import { BackupNudge } from './backup-nudge'
+import { RecoveryCard } from '@/features/recovery/recovery-card'
 
 // Only loaded when opened, to keep the first screen light.
 const StarterPlanSheet = lazy(() => import('@/features/templates/starter-plans'))
@@ -178,6 +179,8 @@ export default function TrainHome() {
             </p>
           </div>
         </section>
+
+        {doneStarts && doneStarts.length > 0 && <RecoveryCard />}
 
         <section>
           <div className="mb-2 flex min-h-9 items-center justify-between">

@@ -51,6 +51,14 @@ for (const theme of ['Dark', 'Light'] as const) {
       all.push(...(await scan(page, `${theme} ${name}`)))
     }
 
+    // Muscle recovery sheet on Train.
+    await page.goto('./train')
+    await page.getByRole('button', { name: /Recovery/ }).click()
+    await page.getByRole('dialog').getByText('Hamstrings').waitFor()
+    await page.waitForTimeout(600)
+    all.push(...(await scan(page, `${theme} Recovery`, '[role=dialog]')))
+    await page.keyboard.press('Escape')
+
     // Year in review: a story slide and the summary.
     await page.goto('./progress')
     await page.getByRole('region', { name: 'Year in review' }).getByRole('link').first().click()

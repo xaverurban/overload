@@ -138,3 +138,30 @@ test('year in review: a story of the year, ending in a shareable summary', async
   await page.getByRole('button', { name: 'Done' }).click()
   await expect(page).toHaveURL(/progress/)
 })
+
+test('recovery: a hard chest session shows chest as recovering', async ({ page }) => {
+  await page.goto('./train')
+  await page.getByRole('button', { name: 'Start empty workout' }).click()
+  await page.getByRole('button', { name: 'Add exercise' }).click()
+  await page.getByLabel('Search exercises').fill('bench press barbell')
+  await page.getByRole('button', { name: /^Bench Press \(Barbell\)/ }).click()
+  await page.getByRole('button', { name: 'Add 1 exercise' }).click()
+  const bench = page.getByRole('region', { name: 'Bench Press (Barbell)' })
+  for (let i = 0; i < 5; i++) await bench.getByRole('button', { name: 'Add set' }).click()
+  for (let i = 1; i <= 8; i++) {
+    await bench.getByLabel(`Weight in kg, set ${i}, Bench Press (Barbell)`).fill('60')
+    await bench.getByLabel(`Reps, set ${i}, Bench Press (Barbell)`).fill('8')
+    await bench.getByRole('button', { name: `Complete set ${i}` }).click()
+  }
+  await page.getByRole('button', { name: 'Skip' }).click()
+  await page.getByRole('button', { name: 'Finish', exact: true }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Finish' }).click()
+  await page.getByRole('link', { name: 'Done' }).click()
+
+  const card = page.getByRole('button', { name: /Recovery/ })
+  await expect(card).toContainText('Recovering: Chest')
+  await card.click()
+  const sheet = page.getByRole('dialog', { name: 'Muscle recovery' })
+  await expect(sheet.getByText(/^Recovering · \d+%$/).first()).toBeVisible()
+  await expect(sheet.getByText('Fresh · 100%').first()).toBeVisible()
+})
