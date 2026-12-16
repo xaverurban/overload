@@ -165,3 +165,20 @@ test('recovery: a hard chest session shows chest as recovering', async ({ page }
   await expect(sheet.getByText(/^Recovering · \d+%$/).first()).toBeVisible()
   await expect(sheet.getByText('Fresh · 100%').first()).toBeVisible()
 })
+
+test('strength levels: pick standards once, see each lift’s level, or turn it off', async ({
+  page,
+}) => {
+  await loadDemo(page)
+  await page.goto('./progress')
+  const card = page.getByRole('region', { name: 'Strength levels' })
+  await card.getByRole('button', { name: 'Men’s standards', exact: true }).click()
+  await expect(card.getByText(/× bodyweight/).first()).toBeVisible()
+  await expect(
+    card.getByText(/^(Starting out|Beginner|Novice|Intermediate|Advanced|Elite)$/).first(),
+  ).toBeVisible()
+  await card.getByRole('radio', { name: 'Off' }).click()
+  await expect(page.getByText('Strength levels are off.')).toBeVisible()
+  await page.getByRole('button', { name: 'Turn on' }).click()
+  await expect(page.getByRole('button', { name: 'Women’s standards' })).toBeVisible()
+})

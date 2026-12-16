@@ -17,6 +17,8 @@ export type MetaKey =
   | 'syncUserId'
   /** Sync: ISO time of the last successful sync. */
   | 'lastSyncAt'
+  /** Strength levels: which standards to compare with ('men' | 'women' | 'off'). Never synced. */
+  | 'strengthStandards'
 
 export async function getMeta<T>(key: MetaKey): Promise<T | undefined> {
   const row = await db.meta.get(key)

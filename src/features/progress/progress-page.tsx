@@ -34,6 +34,7 @@ import {
 import { weeklyStreak, workoutsThisWeek } from '@/lib/streaks'
 import { kgToUnit } from '@/lib/units'
 import { StatCard } from './stat-card'
+import { StrengthLevelsCard } from './strength-levels-card'
 import { useProgressData } from './use-progress-data'
 
 export default function ProgressPage() {
@@ -192,6 +193,8 @@ export default function ProgressPage() {
             Star an exercise in its guide to pin it here.
           </p>
         </ChartCard>
+
+        <StrengthLevelsCard workouts={data.workouts} />
 
         <ChartCard
           title="Weekly volume"

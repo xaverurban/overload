@@ -87,6 +87,15 @@ Key modules:
   (`lib/up-next.ts`: least recently done template used in the last 3 weeks).
 - Import from Strong / Hevy CSV: `lib/workout-import.ts` (pure parser + name matching) and
   `db/import-workouts.ts` (plan, then one transaction; duplicates by start time and name).
+- Year in Review (`lib/year-review.ts`, `/review/:year`): offered on Train in December and
+  January once a year has 5+ workouts; every such year is listed on Progress. Counts only
+  headline PRs (weight, e1RM, duration, distance); the heaviest lift prefers barbell lifts.
+- Recovery (`lib/recovery.ts`, `db/recovery.ts`): working sets of the last 7 days add fatigue
+  (main muscle 1, secondary 0.5) that fades with a 36 h time constant; shown on Train as an
+  estimate, with a body-map sheet loaded on demand.
+- Strength levels (`lib/strength-levels.ts`): e1RM ÷ trend bodyweight against rounded
+  bodyweight-ratio standards for 5 barbell lifts. The men's/women's choice is in
+  `meta.strengthStandards`, which never syncs.
 - Onboarding (`/welcome`) shows once on a fresh install (`db/onboarding.ts`); e2e tests start
   as a returning user via `storageState` in `playwright.config.ts`.
 - First-load budget: Train is the only eagerly loaded route. Keep `motion` and Radix
