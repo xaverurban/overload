@@ -31,7 +31,6 @@ export async function loadDemoData(now = new Date()): Promise<void> {
     return {
       id,
       name: t.name,
-      emoji: t.emoji,
       colour: t.colour,
       exercises: t.exercises.map((e, order) => ({
         exerciseId: e.exerciseId,

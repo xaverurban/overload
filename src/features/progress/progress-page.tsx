@@ -34,6 +34,7 @@ import {
 import { weeklyStreak, workoutsThisWeek } from '@/lib/streaks'
 import { kgToUnit } from '@/lib/units'
 import { StatCard } from './stat-card'
+import { Art3D } from '@/components/shared/art-3d'
 import { StrengthLevelsCard } from './strength-levels-card'
 import { useProgressData } from './use-progress-data'
 
@@ -124,7 +125,13 @@ export default function ProgressPage() {
           <StatCard
             label="Week streak"
             value={view.streak}
-            delta={view.streak > 0 ? '🔥 weeks on goal' : undefined}
+            delta={
+              view.streak > 0 ? (
+                <span className="flex items-center gap-1">
+                  <Art3D name="fire" className="size-4" /> weeks on goal
+                </span>
+              ) : undefined
+            }
           />
           <StatCard
             label={`Volume (${unit})`}

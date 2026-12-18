@@ -21,7 +21,6 @@ export interface DemoWorkout {
 export interface DemoTemplate {
   key: string
   name: string
-  emoji: string
   colour: string
   exercises: {
     exerciseId: string
@@ -37,7 +36,6 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
   {
     key: 'push',
     name: 'Push',
-    emoji: '🔥',
     colour: '#f97316',
     exercises: [
       {
@@ -85,7 +83,6 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
   {
     key: 'pull',
     name: 'Back & Biceps',
-    emoji: '🦍',
     colour: '#38bdf8',
     exercises: [
       { exerciseId: 'seed-deadlift-barbell', sets: 3, min: 3, max: 6, startKg: 100, stepKg: 5 },
@@ -98,7 +95,6 @@ export const DEMO_TEMPLATES: DemoTemplate[] = [
   {
     key: 'legs',
     name: 'Legs',
-    emoji: '🦵',
     colour: '#c6f432',
     exercises: [
       { exerciseId: 'seed-back-squat-barbell', sets: 3, min: 5, max: 8, startKg: 80, stepKg: 2.5 },

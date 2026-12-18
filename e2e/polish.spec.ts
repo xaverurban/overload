@@ -184,3 +184,14 @@ test('strength levels: pick standards once, see each lift’s level, or turn it 
   await page.getByRole('button', { name: 'Turn on' }).click()
   await expect(page.getByRole('button', { name: 'Women’s standards' })).toBeVisible()
 })
+
+test('template icons are muscle maps of what each template trains, not emoji', async ({ page }) => {
+  await loadDemo(page)
+  await page.goto('./train')
+  const push = page.getByRole('button', { name: /^Start Push/ })
+  await expect(push.locator('svg polygon').first()).toBeAttached()
+  await expect(push).not.toContainText('🔥')
+  // A new template with no exercises yet shows the 3D lifter.
+  await page.goto('./templates/new')
+  await expect(page.locator('img[src*="lifter"]')).toBeAttached()
+})

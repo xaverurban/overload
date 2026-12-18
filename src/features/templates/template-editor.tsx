@@ -5,6 +5,7 @@ import { Reorder, useDragControls } from 'motion/react'
 import { GripVertical, Info, ListPlus, Plus, Trash2 } from 'lucide-react'
 import { useGuide } from '@/app/providers/guide'
 import { toast } from 'sonner'
+import { MuscleTile } from '@/components/shared/muscle-tile'
 import { PageHeader } from '@/components/shared/page-header'
 import { BackButton } from '@/components/shared/back-button'
 import { EmptyState } from '@/components/shared/empty-state'
@@ -15,13 +16,7 @@ import { Label } from '@/components/ui/label'
 import { ConfirmDialog } from '@/components/ui/alert-dialog'
 import { ExercisePicker } from '@/features/exercises/exercise-picker'
 import { db } from '@/db/db'
-import {
-  createTemplate,
-  deleteTemplate,
-  TEMPLATE_COLOURS,
-  TEMPLATE_EMOJIS,
-  updateTemplate,
-} from '@/db/templates'
+import { createTemplate, deleteTemplate, TEMPLATE_COLOURS, updateTemplate } from '@/db/templates'
 import { exerciseName } from '@/db/exercises'
 import type { Exercise, Template, TemplateExercise } from '@/db/types'
 import { useSettings } from '@/app/providers/settings'
@@ -63,7 +58,6 @@ function Editor({ template }: { template: Template | null }) {
   const settings = useSettings()
   const [name, setName] = useState(template?.name ?? '')
   const [colour, setColour] = useState(template?.colour ?? TEMPLATE_COLOURS[0])
-  const [emoji, setEmoji] = useState<string | undefined>(template?.emoji ?? TEMPLATE_EMOJIS[0])
   const [items, setItems] = useState<DraftItem[]>(() =>
     [...(template?.exercises ?? [])].sort((a, b) => a.order - b.order).map(toDraft),
   )
@@ -81,7 +75,6 @@ function Editor({ template }: { template: Template | null }) {
     const input = {
       name: name.trim() || 'Untitled',
       colour,
-      emoji,
       exercises: items.map(({ key: _key, ...rest }, order) => ({ ...rest, order })),
     }
     if (template) {
@@ -119,23 +112,16 @@ function Editor({ template }: { template: Template | null }) {
 
         <fieldset className="space-y-2">
           <legend className="mb-1.5 text-sm font-medium">Look</legend>
-          <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Emoji">
-            {TEMPLATE_EMOJIS.map((e) => (
-              <button
-                key={e}
-                type="button"
-                role="radio"
-                aria-checked={emoji === e}
-                aria-label={`Emoji ${e}`}
-                onClick={() => setEmoji(e)}
-                className={cn(
-                  'grid size-11 place-items-center rounded-md text-xl transition',
-                  emoji === e ? 'bg-muted ring-2 ring-foreground' : 'hover:bg-muted',
-                )}
-              >
-                {e}
-              </button>
-            ))}
+          <div className="flex items-center gap-3">
+            <MuscleTile
+              muscles={items
+                .map((i) => exercises?.get(i.exerciseId))
+                .filter((e): e is Exercise => !!e)}
+              colour={colour}
+            />
+            <p className="text-sm text-muted-foreground">
+              The icon shows the muscles this template works. Pick its colour:
+            </p>
           </div>
           <div className="flex flex-wrap gap-2 pt-1" role="radiogroup" aria-label="Colour">
             {TEMPLATE_COLOURS.map((c) => (

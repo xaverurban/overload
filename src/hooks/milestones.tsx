@@ -1,5 +1,5 @@
-import { Medal } from 'lucide-react'
 import { toast } from 'sonner'
+import { Art3D } from '@/components/shared/art-3d'
 import { checkMilestones } from '@/db/milestones'
 import { celebrate } from './confetti'
 import { haptics } from './feedback'
@@ -17,7 +17,7 @@ export async function announceMilestones(): Promise<void> {
       () =>
         toast(m.title, {
           description: m.body,
-          icon: <Medal className="size-5 text-gold-ink" aria-hidden />,
+          icon: <Art3D name="medal" className="size-6" />,
           duration: 4500,
         }),
       i * 600,

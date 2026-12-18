@@ -12,8 +12,12 @@ import { cn } from '@/lib/cn'
 import { formatWeight, kgToUnit, type Unit } from '@/lib/units'
 import { REVIEW_MIN_WORKOUTS, yearReview, type YearReview } from '@/lib/year-review'
 import type { Exercise } from '@/db/types'
+import { Art3D } from '@/components/shared/art-3d'
+import type { Art3DName } from '@/lib/art-3d'
 
 interface Slide {
+  /** Optional 3D artwork above the slide. */
+  art?: Art3DName
   eyebrow: string
   big: string
   line: string
@@ -69,6 +73,7 @@ function slidesFor(r: YearReview, exercises: Map<string, Exercise>, unit: Unit):
         : undefined,
     })
   slides.push({
+    art: 'trophy',
     eyebrow: 'Personal records',
     big: n(r.prCount),
     line: r.prCount === 1 ? 'new personal best this year.' : 'new personal bests this year.',
@@ -188,6 +193,7 @@ export default function YearReviewPage() {
       <div className="relative flex flex-1 flex-col justify-center px-8 pb-10" aria-live="polite">
         {slide ? (
           <div key={index} className="animate-in-up space-y-4">
+            {slide.art && <Art3D name={slide.art} className="size-20" />}
             <p className="text-sm font-bold tracking-wider text-accent-ink uppercase">
               {slide.eyebrow}
             </p>

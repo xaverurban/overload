@@ -1,3 +1,4 @@
+import { ART_3D } from '@/lib/art-3d'
 import { formatSetShort } from '@/lib/sets'
 import { format, parseISO } from 'date-fns'
 import type { WorkoutStats } from '@/db/history'
@@ -117,9 +118,15 @@ export async function drawShareCard(
   // PRs, in gold.
   if (prs.length) {
     y += 24
+    const trophy = await loadImage(ART_3D.trophy)
+    if (trophy) ctx.drawImage(trophy, pad, y - 40, 48, 48)
     ctx.fillStyle = C.gold
     ctx.font = `800 34px ${FONT}`
-    ctx.fillText(`🏆 ${prs.length} PERSONAL RECORD${prs.length === 1 ? '' : 'S'}`, pad, y)
+    ctx.fillText(
+      `${prs.length} PERSONAL RECORD${prs.length === 1 ? '' : 'S'}`,
+      pad + (trophy ? 62 : 0),
+      y,
+    )
     y += 58
     const sorted = [...prs].sort(
       (a, b) => Number(!MAJOR_PR_TYPES.includes(a.type)) - Number(!MAJOR_PR_TYPES.includes(b.type)),
@@ -148,6 +155,18 @@ export async function drawShareCard(
   ctx.font = `500 28px ${FONT}`
   ctx.fillText('Logged with ' + appName, pad, H - 70)
   return canvas
+}
+
+/** Loads an image for the canvas; null if it can't (the card is drawn without it). */
+async function loadImage(src: string): Promise<HTMLImageElement | null> {
+  const img = new Image()
+  img.src = src
+  try {
+    await img.decode()
+    return img
+  } catch {
+    return null
+  }
 }
 
 function toBlob(canvas: HTMLCanvasElement): Promise<Blob> {

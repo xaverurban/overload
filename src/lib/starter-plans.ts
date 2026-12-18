@@ -15,7 +15,6 @@ export interface StarterExercise {
 
 export interface StarterTemplate {
   name: string
-  emoji: string
   colour: string
   exercises: StarterExercise[]
 }
@@ -44,7 +43,6 @@ export const STARTER_PLANS: StarterPlan[] = [
     templates: [
       {
         name: 'Full body A',
-        emoji: '💪',
         colour: '#c6f432',
         exercises: [
           e('back-squat-barbell', 3, 6, 10),
@@ -57,7 +55,6 @@ export const STARTER_PLANS: StarterPlan[] = [
       },
       {
         name: 'Full body B',
-        emoji: '🔥',
         colour: '#f97316',
         exercises: [
           e('romanian-deadlift-barbell', 3, 6, 10),
@@ -78,7 +75,6 @@ export const STARTER_PLANS: StarterPlan[] = [
     templates: [
       {
         name: 'Strength A',
-        emoji: '🏋️',
         colour: '#38bdf8',
         exercises: [
           e('back-squat-barbell', 3, 5),
@@ -89,7 +85,6 @@ export const STARTER_PLANS: StarterPlan[] = [
       },
       {
         name: 'Strength B',
-        emoji: '🧱',
         colour: '#a78bfa',
         exercises: [
           e('back-squat-barbell', 3, 5),
@@ -108,7 +103,6 @@ export const STARTER_PLANS: StarterPlan[] = [
     templates: [
       {
         name: 'Upper',
-        emoji: '💪',
         colour: '#38bdf8',
         exercises: [
           e('bench-press-barbell', 3, 6, 10),
@@ -121,7 +115,6 @@ export const STARTER_PLANS: StarterPlan[] = [
       },
       {
         name: 'Lower',
-        emoji: '🦵',
         colour: '#c6f432',
         exercises: [
           e('back-squat-barbell', 3, 6, 10),
@@ -142,7 +135,6 @@ export const STARTER_PLANS: StarterPlan[] = [
     templates: [
       {
         name: 'Push',
-        emoji: '🔥',
         colour: '#f97316',
         exercises: [
           e('bench-press-barbell', 3, 6, 10),
@@ -154,7 +146,6 @@ export const STARTER_PLANS: StarterPlan[] = [
       },
       {
         name: 'Pull',
-        emoji: '🦍',
         colour: '#38bdf8',
         exercises: [
           e('lat-pulldown-cable', 3, 8, 12),
@@ -167,7 +158,6 @@ export const STARTER_PLANS: StarterPlan[] = [
       },
       {
         name: 'Legs',
-        emoji: '🦵',
         colour: '#c6f432',
         exercises: [
           e('back-squat-barbell', 3, 6, 10),
@@ -187,7 +177,6 @@ export const STARTER_PLANS: StarterPlan[] = [
     templates: [
       {
         name: 'Home A',
-        emoji: '⚡',
         colour: '#facc15',
         exercises: [
           e('goblet-squat', 3, 8, 15),
@@ -200,7 +189,6 @@ export const STARTER_PLANS: StarterPlan[] = [
       },
       {
         name: 'Home B',
-        emoji: '🎯',
         colour: '#34d399',
         exercises: [
           e('reverse-lunge-dumbbell', 3, 8, 12),
@@ -232,7 +220,6 @@ export function recommendPlan(
 export function planTemplates(plan: StarterPlan) {
   return plan.templates.map((t) => ({
     name: t.name,
-    emoji: t.emoji,
     colour: t.colour,
     exercises: t.exercises.map((x, order) => ({
       exerciseId: `seed-${x.id}`,

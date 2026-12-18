@@ -14,21 +14,6 @@ export const TEMPLATE_COLOURS = [
   '#f87171',
 ] as const
 
-export const TEMPLATE_EMOJIS = [
-  '💪',
-  '🏋️',
-  '🦵',
-  '🔥',
-  '⚡',
-  '🎯',
-  '🦍',
-  '🚀',
-  '🧱',
-  '🐂',
-  '🌊',
-  '⭐',
-] as const
-
 export interface TemplateInput {
   name: string
   colour: string

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { motion, useReducedMotion } from 'motion/react'
-import { ArrowRight, Check, ListPlus, RefreshCw, Share2, Trophy } from 'lucide-react'
+import { ArrowRight, Check, ListPlus, RefreshCw, Share2 } from 'lucide-react'
+import { Art3D } from '@/components/shared/art-3d'
 import { toast } from 'sonner'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -136,7 +137,8 @@ function Summary({
           aria-label="Personal records"
         >
           <h2 className="mb-2 flex items-center gap-2 font-bold text-gold-ink">
-            <Trophy className="size-5" /> {prs.length} personal record{prs.length === 1 ? '' : 's'}
+            <Art3D name="trophy" className="size-7" /> {prs.length} personal record
+            {prs.length === 1 ? '' : 's'}
           </h2>
           <ul className="space-y-2">
             {prs.map((p) => (
@@ -315,7 +317,6 @@ function TemplatePrompt({
                   await updateTemplate(template.id, {
                     name: template.name,
                     colour: template.colour,
-                    emoji: template.emoji,
                     exercises: update.exercises,
                   })
                   setState('done')
@@ -343,7 +344,6 @@ function TemplatePrompt({
             await createTemplate({
               name,
               colour: TEMPLATE_COLOURS[0],
-              emoji: '💪',
               exercises: mergeTemplate([], shape),
             })
             toast.success('Template saved')

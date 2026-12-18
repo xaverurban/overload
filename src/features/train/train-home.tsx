@@ -35,6 +35,8 @@ import { daySeed, motivationLine } from '@/lib/motivation'
 import { upNextTemplate } from '@/lib/up-next'
 import { reviewYears, reviewYearToShow } from '@/lib/year-review'
 import { BackupNudge } from './backup-nudge'
+import { MuscleTile } from '@/components/shared/muscle-tile'
+import { Art3D } from '@/components/shared/art-3d'
 import { RecoveryCard } from '@/features/recovery/recovery-card'
 
 // Only loaded when opened, to keep the first screen light.
@@ -151,6 +153,7 @@ export default function TrainHome() {
           <UpNextCard
             template={upNext}
             exerciseNames={upNextNames(upNext, exercises)}
+            muscles={musclesOf(upNext, exercises)}
             onStart={() => begin(upNext.id)}
           />
         )}
@@ -172,7 +175,8 @@ export default function TrainHome() {
             <p className="text-lg leading-tight font-bold">
               {thisWeek >= goal ? 'Weekly goal hit' : `${goal - thisWeek} more to hit your goal`}
             </p>
-            <p className="mt-0.5 text-sm text-muted-foreground">
+            <p className="mt-0.5 flex items-center gap-1 text-sm text-muted-foreground">
+              {streak > 0 && <Art3D name="fire" className="size-4" />}
               {streak > 0
                 ? `${streak}-week streak${thisWeek >= goal ? '' : ' — keep it alive'}`
                 : 'Hit your weekly goal to start a streak'}
@@ -334,13 +338,7 @@ function TemplateCard({
         onClick={onStart}
         className="flex w-full items-start gap-3 py-4 pr-14 pl-5 text-left"
       >
-        <span
-          className="grid size-12 shrink-0 place-items-center rounded-md text-2xl"
-          style={{ backgroundColor: `${template.colour}22` }}
-          aria-hidden
-        >
-          {template.emoji ?? '💪'}
-        </span>
+        <MuscleTile muscles={musclesOf(template, exercises)} colour={template.colour} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-lg leading-tight font-bold">
             <span className="sr-only">Start </span>
@@ -455,10 +453,12 @@ function upNextNames(template: Template, exercises: Map<string, Exercise> | unde
 function UpNextCard({
   template,
   exerciseNames,
+  muscles,
   onStart,
 }: {
   template: Template
   exerciseNames: string
+  muscles: { primaryMuscle: string; secondaryMuscles: string[] }[]
   onStart: () => void
 }) {
   const count = template.exercises.length
@@ -476,13 +476,7 @@ function UpNextCard({
         Up next
       </p>
       <div className="mt-1 flex items-center gap-3">
-        <span
-          className="grid size-11 shrink-0 place-items-center rounded-md text-xl"
-          style={{ backgroundColor: `${template.colour}22` }}
-          aria-hidden
-        >
-          {template.emoji ?? '💪'}
-        </span>
+        <MuscleTile muscles={muscles} colour={template.colour} className="size-11" />
         <div className="min-w-0">
           <h2 className="truncate text-xl leading-tight font-extrabold">{template.name}</h2>
           <p className="text-sm text-muted-foreground">
@@ -499,4 +493,11 @@ function UpNextCard({
       </Button>
     </section>
   )
+}
+
+/** The muscles a template's exercises work, for its muscle-focus tile. */
+function musclesOf(template: Template, exercises: Map<string, Exercise> | undefined) {
+  return template.exercises
+    .map((e) => exercises?.get(e.exerciseId))
+    .filter((e): e is Exercise => !!e)
 }

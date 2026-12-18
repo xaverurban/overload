@@ -35,6 +35,7 @@ import { compareSet } from '@/lib/compare'
 import { livePR, prLabel } from '@/lib/prs'
 import { PRBadge, TrendBadge } from '@/components/shared/set-badge'
 import { ProgressionChip } from './progression-chip'
+import { Art3D } from '@/components/shared/art-3d'
 import { ExerciseCard } from './exercise-card'
 import { RestTimerBar } from './rest-timer-bar'
 import { ReorderSheet } from './reorder-sheet'
@@ -107,7 +108,9 @@ function ActiveWorkout({ workoutId }: { workoutId: string }) {
       const pr = prFor(item, { ...set, completed: true, weightKg: set.weightKg ?? 0 })
       if (pr) {
         haptics.pr()
-        toast(`${prLabel(pr)}: new personal record`, { icon: '🏆' })
+        toast(`${prLabel(pr)}: new personal record`, {
+          icon: <Art3D name="trophy" className="size-6" />,
+        })
       } else haptics.tick()
       const wes = items.map((i) => i.we)
       if (restsAfter(wes, item.we.id)) {

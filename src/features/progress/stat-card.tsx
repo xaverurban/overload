@@ -9,7 +9,7 @@ export function StatCard({
 }: {
   label: string
   value: React.ReactNode
-  delta?: string
+  delta?: React.ReactNode
   deltaTrend?: number
 }) {
   return (

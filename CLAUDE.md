@@ -96,6 +96,11 @@ Key modules:
 - Strength levels (`lib/strength-levels.ts`): e1RM ÷ trend bodyweight against rounded
   bodyweight-ratio standards for 5 barbell lifts. The men's/women's choice is in
   `meta.strengthStandards`, which never syncs.
+- Template icons are automatic "muscle focus" tiles (`components/shared/muscle-tile.tsx`,
+  `lib/muscle-focus.ts`): the body map on the side the template works most, zoomed to its main
+  muscles, in the template's colour. No emoji anywhere: big moments (PR toast, summary, share
+  image, streak, milestones, Year in Review) use the 3D Fluent Emoji artwork in
+  `src/assets/3d` via `<Art3D>`. Credits are in `public/licenses.txt` (linked from the terms).
 - Onboarding (`/welcome`) shows once on a fresh install (`db/onboarding.ts`); e2e tests start
   as a returning user via `storageState` in `playwright.config.ts`.
 - First-load budget: Train is the only eagerly loaded route. Keep `motion` and Radix
