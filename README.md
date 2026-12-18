@@ -1,36 +1,38 @@
-# Overload
+# Urban Workout
 
-A fast, offline gym tracker for your phone. Log a set in one tap, see at a glance whether you
-beat last time, and watch your strength and body-weight trends. No account and no server:
-everything stays on your device, and it keeps working in a basement gym with no signal.
+A fast gym tracker for your phone, on Android (Google Play) and the web. Log a set in one tap,
+see at a glance whether you beat last time, learn how to do every lift, and watch your
+strength and body-weight trends. No account needed: everything stays on your device and keeps
+working in a basement gym with no signal. (The code and repo are called `overload`.)
 
 <p>
-  <img src="docs/screenshots/train.png" width="200" alt="Train tab: weekly goal ring, streak and workout templates" />
-  <img src="docs/screenshots/workout.png" width="200" alt="Active workout: sets pre-filled from last time, ticked sets compared with last time, rest timer" />
-  <img src="docs/screenshots/progress.png" width="200" alt="Progress tab: weekly stats, consistency calendar and weekly volume chart" />
-  <img src="docs/screenshots/body.png" width="200" alt="Body tab: weight trend line against a goal plan" />
+  <img src="docs/play-store/graphics/screenshot-1-train.png" width="200" alt="Train: the workout that's up next, weekly goal and a muscle recovery estimate" />
+  <img src="docs/play-store/graphics/screenshot-2-workout.png" width="200" alt="Workout: sets pre-filled from last time, with PR badges as sets are ticked" />
+  <img src="docs/play-store/graphics/screenshot-4-progress.png" width="200" alt="Progress: a trend line per exercise and strength levels" />
+  <img src="docs/play-store/graphics/screenshot-5-guide.png" width="200" alt="Exercise guide: photos and plain steps" />
 </p>
 
 ## What it does
 
-- **Train.** Start from a template or an empty workout. Every set is pre-filled from last time,
-  so repeating it is one tap on ✓. Ticking a set shows how it compares (`+1 rep`, `+2.5 kg`,
-  `= same`, or a gold **PR**). A rest timer starts on its own, beeps and vibrates when done,
-  and survives a locked screen or a page reload. The screen stays awake during a workout.
-- **Progression hints.** If you hit the top of your rep range on every set last time, it
-  suggests the next weight up (double progression).
-- **Summary.** After you finish: duration, volume, sets, PRs with confetti, a comparison with
-  your last similar session, and an offer to update the template if you changed it.
-- **History.** Every workout, grouped by week, fully editable afterwards (PRs are recalculated).
-- **Progress.** Weekly streak, volume and workouts per week against your goal, sets per muscle
-  group, a consistency calendar, recent PRs, and a page per exercise with its estimated 1RM
-  trend. Every chart can also be read as a table.
-- **Body.** Daily weigh-ins with a smoothed trend line (the Hacker's Diet method), a goal with a
-  plan line ("ahead of plan by 0.3 kg"), projected goal date, BMI, gentle safety warnings, an
-  optional waist log, and CSV import (from smart-scale apps) and export.
-- **Backup.** One-tap JSON backup and restore. A reminder appears if you haven't backed up in
-  two weeks.
-- kg or lb, dark or light theme, installable as an app, works fully offline.
+- **Train.** Starter plans or your own templates; "Up next" picks the one that's due. Every set
+  is pre-filled from last time, so repeating it is one tap on ✓, and ticking it shows how it
+  compares (`+1 rep`, `+2.5 kg`, or a gold **PR**). Rest timer with a lock-screen notification
+  on Android, supersets, warm-ups, a plate calculator, swap an exercise, undo, and timed,
+  distance and cardio exercises. Tap an exercise's title to fold it away.
+- **Guides.** 173 exercises with start and end photos, plain steps, form cues and a body map.
+- **Progression hints** in the steps your equipment comes in, and a fair comparison with last
+  time even when you cut a session short.
+- **Summary** after each workout: duration, volume, sets, PRs with confetti, shareable as an
+  image.
+- **History**, grouped by week, searchable by exercise and fully editable afterwards.
+- **Progress.** A trend per exercise, strength levels for the big barbell lifts, weekly volume,
+  sets per muscle group, a consistency calendar and recent PRs. Every chart can also be read as
+  a table. A **Year in Review** tells the year's story.
+- **Recovery.** An estimate of which muscle groups are fresh, from the last 7 days of sets.
+- **Body.** Daily weigh-ins with a smoothed trend line, a goal plan, BMI and a waist log.
+- **Your data.** Backup and restore, import from Strong or Hevy, export every set as CSV, and
+  optional accounts with cloud sync (off until a Supabase project is connected).
+- kg or lb, dark or light theme, works fully offline.
 
 ## Run it locally
 
@@ -132,8 +134,8 @@ you open it.
 
 ## Your data
 
-- Everything is stored in your browser's IndexedDB on that device. There is no server and no
-  account, and nothing is sent anywhere.
+- Everything is stored on the device (IndexedDB). Without an account nothing is sent anywhere.
+  Signing in is optional and only syncs your own data to your own account.
 - The app asks the browser to keep its storage permanently. Even so, browsers can clear site
   data (for example clearing history, or Safari removing data for sites you haven't used in a
   long time), and data doesn't move between devices or browsers by itself.

@@ -18,6 +18,9 @@ Why this is accurate:
 - Data that never leaves the device isn't "collected" under Play's definition.
 - Android's own device backup is Google's service under the user's Google account, not
   collection by the developer.
+- Features added since then don't change this: strength levels keep the men's/women's
+  standards choice on the device (never synced), Strong/Hevy import and CSV export work on the
+  file the user picks, and share images go only where the user sends them.
 
 Then:
 

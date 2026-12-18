@@ -87,3 +87,12 @@ Work through these in order. The slow steps (identity verification, 14-day test)
 > Thank you!
 
 Replace `[OPT-IN LINK]` with the link from Closed testing → Testers.
+
+## Later: switching on accounts and sync
+
+- [ ] Set up Supabase as in `../accounts-setup.md`, and add `VITE_SUPABASE_URL` and
+      `VITE_SUPABASE_ANON_KEY` as GitHub Actions variables.
+- [ ] In the same change, publish the privacy wording in `privacy-sync-update.md`.
+- [ ] Switch the Data safety form to the "After sync" answers in `data-safety.md` before that
+      release goes out.
+- [ ] Add `• Optional account with cloud sync` to the release notes.
