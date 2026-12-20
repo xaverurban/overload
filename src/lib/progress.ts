@@ -225,8 +225,12 @@ export interface ExerciseTrend {
 function sessionScore(sets: CalcSet[]): number | null {
   const work = sets.filter(isWorkingSet)
   if (work.length === 0) return null
-  const e = bestE1rm(work)
-  if (e !== null && e > 0) return e
+  // Weighted sets: the Epley estimate for every set, high reps included. The e1RM shown
+  // elsewhere stops at 12 reps; here one measure must hold for all sessions, or a session of
+  // 13+ reps would fall through to a rep count and read as a huge drop.
+  const loaded = work.filter((s) => (s.weightKg ?? 0) > 0 && (s.reps ?? 0) > 0)
+  if (loaded.length > 0)
+    return Math.max(...loaded.map((s) => (s.weightKg ?? 0) * (1 + (s.reps ?? 0) / 30)))
   const best = Math.max(0, ...work.map((s) => s.distanceM ?? 0))
   if (best > 0) return best
   const time = Math.max(0, ...work.map((s) => s.durationSec ?? 0))

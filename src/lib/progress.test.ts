@@ -131,3 +131,17 @@ describe('exerciseTrends', () => {
     expect(t.get('plank')?.points).toEqual([40, 60])
   })
 })
+
+describe('exerciseTrends with high-rep sets', () => {
+  it('keeps one measure when reps go past 12, so the trend does not collapse', () => {
+    const w = (day: number, reps: number) => ({
+      id: `h${day}`,
+      startedAt: `2026-02-${String(day).padStart(2, '0')}T10:00:00Z`,
+      exercises: [
+        { exerciseId: 'press', sets: [{ type: 'working' as const, weightKg: 140, reps }] },
+      ],
+    })
+    const t = exerciseTrends([w(1, 11), w(8, 14)]).get('press')!
+    expect(t.changePct).toBeGreaterThan(0)
+  })
+})
